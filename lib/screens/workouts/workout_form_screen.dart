@@ -1,0 +1,304 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/app_colors.dart';
+import '../../models/exercise.dart';
+import '../../models/workout.dart';
+import '../../models/workout_exercise.dart';
+import '../../notifiers/workouts_notifier.dart';
+import '../../widgets/app_button.dart';
+import '../../widgets/app_text_field.dart';
+import '../../widgets/exercise_entry_card.dart';
+import '../../widgets/workout_form_header.dart';
+import 'exercise_entry.dart';
+
+/// What the workout form can be opened with: a saved workout to edit, or
+/// suggested exercises for a new workout. Both are null for an empty form.
+class WorkoutFormArgs {
+  const WorkoutFormArgs({this.existing, this.suggested});
+
+  final Workout? existing;
+  final List<WorkoutExercise>? suggested;
+}
+
+/// The form for a new workout, an edited workout or a suggested workout.
+class WorkoutFormScreen extends ConsumerStatefulWidget {
+  const WorkoutFormScreen({super.key, this.args});
+
+  final WorkoutFormArgs? args;
+
+  @override
+  ConsumerState<WorkoutFormScreen> createState() => _WorkoutFormScreenState();
+}
+
+class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _titleController = TextEditingController();
+  final _durationController = TextEditingController();
+  final _notesController = TextEditingController();
+  final List<ExerciseEntry> _entries = [];
+
+  DateTime _date = DateTime.now();
+  String? _headerError;
+  String? _exercisesError;
+  bool _isSaving = false;
+
+  Workout? get _existing => widget.args?.existing;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final existing = _existing;
+    if (existing != null) {
+      _titleController.text = existing.title;
+      _durationController.text = '${existing.durationMin}';
+      _notesController.text = existing.notes ?? '';
+      _date = existing.workoutDate;
+    }
+
+    final exercises = existing?.exercises ?? widget.args?.suggested ?? [];
+    for (final exercise in exercises) {
+      _entries.add(ExerciseEntry.fromExercise(exercise));
+    }
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _durationController.dispose();
+    _notesController.dispose();
+    for (final entry in _entries) {
+      entry.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _date,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(), // no future dates
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _date = picked);
+  }
+
+  Future<void> _addExercise() async {
+    final exercise = await context.push<Exercise>('/exercises/picker');
+
+    // null means the user went back without choosing
+    if (exercise == null || !mounted) return;
+
+    setState(() {
+      _entries.add(
+        ExerciseEntry(
+          exerciseId: exercise.id,
+          exerciseName: exercise.name,
+          muscleGroup: exercise.muscleGroup,
+          sets: '3',
+          reps: '10',
+          weight: '0',
+        ),
+      );
+      _exercisesError = null;
+    });
+  }
+
+  void _removeExercise(ExerciseEntry entry) {
+    setState(() => _entries.remove(entry));
+    entry.dispose();
+  }
+
+  /// Checks the fields in the header. Returns the first problem, or null.
+  String? _checkHeader() {
+    if (_titleController.text.trim().isEmpty) return 'Enter a workout title';
+    if (int.tryParse(_durationController.text) == null) {
+      return 'Enter the duration in minutes';
+    }
+    if (_date.isAfter(DateTime.now())) return 'The date is in the future';
+    return null;
+  }
+
+  /// Shows every problem in the form. Returns true when there are none.
+  bool _validate() {
+    final areNumbersValid = _formKey.currentState!.validate();
+
+    setState(() {
+      _headerError = _checkHeader();
+      _exercisesError = _entries.isEmpty ? 'Add at least one exercise' : null;
+    });
+
+    return areNumbersValid && _headerError == null && _exercisesError == null;
+  }
+
+  Workout _buildWorkout() {
+    final notes = _notesController.text.trim();
+    final List<WorkoutExercise> exercises = [];
+    for (final entry in _entries) {
+      exercises.add(entry.toExercise());
+    }
+
+    return Workout(
+      id: _existing?.id,
+      title: _titleController.text.trim(),
+      workoutDate: _date,
+      durationMin: int.parse(_durationController.text),
+      notes: notes.isEmpty ? null : notes,
+      exercises: exercises,
+    );
+  }
+
+  Future<void> _save() async {
+    if (_isSaving) return; // ignores a second tap
+    FocusScope.of(context).unfocus();
+
+    if (!_validate()) {
+      _showMessage('Please check the marked fields.');
+      return;
+    }
+
+    setState(() => _isSaving = true);
+    final notifier = ref.read(workoutsProvider.notifier);
+    final workout = _buildWorkout();
+
+    final bool isSaved;
+    if (_existing == null) {
+      isSaved = await notifier.addItem(workout);
+    } else {
+      isSaved = await notifier.editItem(workout);
+    }
+    if (!mounted) return;
+
+    if (isSaved) {
+      context.pop();
+      return;
+    }
+
+    // Stay on the form, so nothing the user typed is lost
+    setState(() => _isSaving = false);
+    _showMessage(
+      ref.read(workoutsProvider).error ?? 'Could not save the workout.',
+    );
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
+    // An error message needs one more line in the header
+    final headerHeight = (_headerError == null ? 236 : 260) * textScale;
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        body: Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Stack(
+                    children: [
+                      WorkoutFormHeader(
+                        heading: _existing == null
+                            ? 'New workout'
+                            : 'Edit workout',
+                        height: headerHeight,
+                        titleController: _titleController,
+                        durationController: _durationController,
+                        date: _date,
+                        error: _headerError,
+                        onDateTap: _pickDate,
+                        onBack: _isSaving ? null : () => context.pop(),
+                        onChanged: () => setState(() => _headerError = null),
+                      ),
+                      // Starts 24 higher, so the first card covers the edge
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          20,
+                          headerHeight - (_entries.isEmpty ? -20 : 24),
+                          20,
+                          20,
+                        ),
+                        child: _buildFields(),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SafeArea(
+                top: false,
+                minimum: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                child: AppButton(
+                  label: 'Save workout',
+                  isLoading: _isSaving,
+                  onPressed: _save,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The exercise cards, the add button and the notes.
+  /// This is a Column and not a ListView.builder, because a ListView removes
+  /// fields that are off the screen and the Form would then not check them.
+  Widget _buildFields() {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final entry in _entries)
+          Padding(
+            key: ObjectKey(entry),
+            padding: const EdgeInsets.only(bottom: 12),
+            child: ExerciseEntryCard(
+              entry: entry,
+              onRemove: _isSaving ? null : () => _removeExercise(entry),
+            ),
+          ),
+        OutlinedButton.icon(
+          onPressed: _isSaving ? null : _addExercise,
+          icon: const Icon(Icons.add_rounded),
+          label: const Text('Add exercise'),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppColors.blue,
+            textStyle: textTheme.labelLarge,
+            minimumSize: const Size.fromHeight(56),
+            side: const BorderSide(color: AppColors.blue, width: 2),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+            ),
+          ),
+        ),
+        if (_exercisesError != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              _exercisesError!,
+              style: textTheme.bodyMedium?.copyWith(color: AppColors.error),
+            ),
+          ),
+        const SizedBox(height: 16),
+        AppTextField(
+          label: 'Notes (optional)',
+          controller: _notesController,
+          maxLines: 3,
+        ),
+      ],
+    );
+  }
+}
