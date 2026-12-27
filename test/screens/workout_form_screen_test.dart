@@ -55,6 +55,24 @@ void main() {
     expect(find.text('Workouts'), findsOneWidget); // back on the history
   });
 
+  testWidgets('tapping "min" or the timer selects the minutes field', (
+    tester,
+  ) async {
+    await pumpApp(tester, notifier, formArgs: const WorkoutFormArgs());
+
+    for (final target in [find.text('min'), find.byIcon(Icons.timer_rounded)]) {
+      await tester.tap(find.byType(TextFormField).at(0)); // the title
+      await tester.pump();
+      await tester.tap(target);
+      await tester.pump();
+
+      final minutes = tester.widget<EditableText>(
+        find.byType(EditableText).at(1),
+      );
+      expect(minutes.focusNode.hasFocus, isTrue);
+    }
+  });
+
   testWidgets('cancelling the picker changes nothing', (tester) async {
     await pumpApp(tester, notifier, formArgs: const WorkoutFormArgs());
     await tester.tap(find.text('Add exercise'));
