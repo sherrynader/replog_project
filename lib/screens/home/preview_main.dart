@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app.dart';
 import '../../core/list_state.dart';
+import '../../notifiers/auth_notifier.dart';
 import 'sample_data.dart';
 
 /// Temporary start file to try Member 5's screens before main.dart has a
@@ -15,6 +16,8 @@ void main() {
   runApp(
     ProviderScope(
       overrides: [
+        // Nobody is signed in, so the real providers stay empty
+        currentUserIdProvider.overrideWithValue(null),
         if (isEmpty) ...[
           sampleWorkoutsProvider.overrideWithValue(const ListState()),
           sampleActivitiesProvider.overrideWithValue(const []),

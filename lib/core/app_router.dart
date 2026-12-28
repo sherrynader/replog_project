@@ -1,5 +1,10 @@
 import 'package:go_router/go_router.dart';
 
+import '../models/activity.dart';
+import '../models/goal.dart';
+import '../screens/activity/activity_form_screen.dart';
+import '../screens/activity/goal_form_screen.dart';
+import '../screens/activity/goals_screen.dart';
 import '../screens/home/home_theme.dart';
 import '../screens/home/main_shell.dart';
 import '../screens/home/placeholder_screen.dart';
@@ -56,18 +61,18 @@ final appRouter = GoRouter(
     // Member 4
     GoRoute(
       path: '/activity/form',
-      builder: (context, state) =>
-          const PlaceholderScreen(name: 'Activity form', owner: 4),
+      builder: (context, state) => HomeTheme(
+        child: ActivityFormScreen(activity: state.extra as Activity?),
+      ),
     ),
     GoRoute(
       path: '/goals',
-      builder: (context, state) =>
-          const PlaceholderScreen(name: 'Goals', owner: 4),
+      builder: (context, state) => const HomeTheme(child: GoalsScreen()),
     ),
     GoRoute(
       path: '/goals/form',
       builder: (context, state) =>
-          const PlaceholderScreen(name: 'Goal form', owner: 4),
+          HomeTheme(child: GoalFormScreen(goal: state.extra as Goal?)),
     ),
 
     // Member 5

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/app_colors.dart';
 import '../../notifiers/tab_index_notifier.dart';
 import '../../widgets/bottom_bar.dart';
+import '../activity/activity_screen.dart';
 import 'home_screen.dart';
 import 'home_theme.dart';
 import 'placeholder_screen.dart';
@@ -32,7 +33,7 @@ class MainShell extends ConsumerWidget {
             // TODO: WorkoutHistoryScreen, once the files it imports exist
             PlaceholderScreen(name: 'Workouts', owner: 3),
             PlaceholderScreen(name: 'Exercises', owner: 2),
-            PlaceholderScreen(name: 'Activity', owner: 4),
+            HomeTheme(child: ActivityScreen()),
             PlaceholderScreen(name: 'Profile', owner: 1),
           ],
         ),
