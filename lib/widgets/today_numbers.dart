@@ -4,14 +4,16 @@ import '../screens/home/home_colors.dart';
 import 'card_link.dart';
 import 'number_card.dart';
 
-/// Today's water and active minutes. Each has a bar, or a link while it is 0.
+/// Today's water and active minutes. Water's bar is today's; the active bar is
+/// the week's, and says so. A link shows while today's number is 0.
 class TodayNumbers extends StatelessWidget {
   const TodayNumbers({
     super.key,
     required this.waterMl,
     required this.waterShare,
     required this.minutes,
-    required this.minutesShare,
+    required this.weekMinutes,
+    required this.weekTarget,
     required this.onAddWater,
     required this.onLogActivity,
   });
@@ -19,9 +21,11 @@ class TodayNumbers extends StatelessWidget {
   final int waterMl;
   final int minutes;
 
-  /// How full each bar is, from 0 to 1.
+  /// How full the water bar is, from 0 to 1.
   final double waterShare;
-  final double minutesShare;
+
+  final int weekMinutes;
+  final int weekTarget;
 
   final VoidCallback onAddWater;
   final VoidCallback onLogActivity;
@@ -33,6 +37,21 @@ class TodayNumbers extends StatelessWidget {
       backgroundColor: HomeColors.surface,
       minHeight: 6,
       borderRadius: BorderRadius.circular(3),
+    );
+  }
+
+  /// The week's minutes against the weekly target, as a bar and in words.
+  Widget _week(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _bar(weekMinutes / weekTarget, HomeColors.orange),
+        const SizedBox(height: 4),
+        Text(
+          '$weekMinutes of $weekTarget min this week',
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+      ],
     );
   }
 
@@ -67,13 +86,18 @@ class TodayNumbers extends StatelessWidget {
               number: '$minutes',
               unit: 'min',
               color: HomeColors.orangeTint,
-              child: minutes == 0
-                  ? CardLink(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (minutes == 0)
+                    CardLink(
                       label: 'Log a walk',
                       color: HomeColors.ink,
                       onTap: onLogActivity,
-                    )
-                  : _bar(minutesShare, HomeColors.orange),
+                    ),
+                  if (weekMinutes > 0) _week(context),
+                ],
+              ),
             ),
           ),
         ],

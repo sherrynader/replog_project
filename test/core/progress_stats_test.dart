@@ -72,6 +72,20 @@ void main() {
     );
   });
 
+  test('counts weeks in a row, forgiving the week still open', () {
+    final lastWeek = workout(DateTime(2026, 12, 25));
+    final weekBefore = workout(DateTime(2026, 12, 18));
+    final thisWeek = workout(DateTime(2026, 12, 26));
+
+    expect(weekStreak([], now: now), 0);
+    expect(weekStreak([thisWeek], now: now), 1);
+    expect(weekStreak([lastWeek, weekBefore], now: now), 2);
+    expect(weekStreak([thisWeek, lastWeek, weekBefore], now: now), 3);
+    // A missed week ends it
+    expect(weekStreak([thisWeek, weekBefore], now: now), 1);
+    expect(weekStreak([weekBefore], now: now), 0);
+  });
+
   test('says what is left of the weekly goal', () {
     expect(goalMessage(2, 4), '2 more to reach your goal');
     expect(goalMessage(4, 4), 'Goal reached this week');

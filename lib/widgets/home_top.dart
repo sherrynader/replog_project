@@ -14,6 +14,7 @@ class HomeTop extends StatelessWidget {
     required this.name,
     required this.count,
     required this.goal,
+    required this.streak,
     required this.height,
     required this.onSetGoal,
   });
@@ -21,6 +22,9 @@ class HomeTop extends StatelessWidget {
   final String name;
   final int count;
   final int? goal;
+
+  /// Weeks in a row with a workout.
+  final int streak;
   final double height;
   final VoidCallback onSetGoal;
 
@@ -112,6 +116,8 @@ class HomeTop extends StatelessWidget {
                 ),
               ),
             ),
+          // One week is not a streak yet
+          if (streak >= 2) Text('$streak weeks in a row', style: small),
         ],
       ),
     );

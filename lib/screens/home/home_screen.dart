@@ -55,6 +55,7 @@ class HomeScreen extends ConsumerWidget {
             name: ref.watch(sampleProfileProvider).name,
             count: thisWeek.workoutCount,
             goal: goal,
+            streak: weekStreak(workouts),
             height: headerHeight,
             onSetGoal: () => context.push('/goals/form'),
           ),
@@ -103,7 +104,8 @@ class HomeScreen extends ConsumerWidget {
             workouts,
             ref.watch(sampleActivitiesProvider),
           ),
-          minutesShare: weekMinutes / ref.watch(sampleMinutesTargetProvider),
+          weekMinutes: weekMinutes,
+          weekTarget: ref.watch(sampleMinutesTargetProvider),
           // Water is added with the buttons on the Activity tab
           onAddWater: () => ref.read(tabIndexProvider.notifier).select(3),
           onLogActivity: () => context.push('/activity/form'),

@@ -6,6 +6,7 @@ import 'package:replog/core/app_router.dart';
 import 'package:replog/core/list_state.dart';
 import 'package:replog/screens/home/home_theme.dart';
 import 'package:replog/screens/home/sample_data.dart';
+import 'package:replog/widgets/week_strip.dart';
 
 const actions = [
   'Set a goal',
@@ -68,6 +69,27 @@ void main() {
       expect(find.text(entry.value), findsOneWidget);
     });
   }
+
+  testWidgets('the active card names the week it measures', (tester) async {
+    await pump(tester, isEmpty: false);
+    expect(find.textContaining('of 200 min this week'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox()); // start a fresh app
+    await pump(tester);
+    expect(find.textContaining('min this week'), findsNothing);
+  });
+
+  testWidgets('the week strip does not cover the streak', (tester) async {
+    await pump(tester, isEmpty: false, size: const Size(320, 640));
+
+    final streak = find.textContaining('weeks in a row');
+    expect(streak, findsOneWidget);
+    expect(
+      tester.getBottomLeft(streak).dy,
+      lessThanOrEqualTo(tester.getTopLeft(find.byType(WeekStrip)).dy),
+    );
+    expect(tester.takeException(), null);
+  });
 
   testWidgets('a user with data sees none of the actions', (tester) async {
     await pump(tester, isEmpty: false);

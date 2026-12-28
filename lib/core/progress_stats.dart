@@ -113,6 +113,26 @@ List<BestLift> bestLifts(List<Workout> workouts) {
   return lifts;
 }
 
+/// Weeks in a row with at least one workout. The current week is still open,
+/// so having no workout in it yet does not break the streak.
+int weekStreak(List<Workout> workouts, {DateTime? now}) {
+  final weeks = {
+    for (final workout in workouts) startOfWeek(workout.workoutDate),
+  };
+  var week = startOfWeek(now ?? DateTime.now());
+  DateTime before(DateTime start) =>
+      DateTime(start.year, start.month, start.day - 7);
+
+  if (!weeks.contains(week)) week = before(week);
+
+  var streak = 0;
+  while (weeks.contains(week)) {
+    streak++;
+    week = before(week);
+  }
+  return streak;
+}
+
 /// What is left of the weekly workout [goal].
 String goalMessage(int count, int goal) {
   if (count >= goal) return 'Goal reached this week';
