@@ -10,6 +10,7 @@ import 'package:replog/screens/home/home_theme.dart';
 import 'package:replog/widgets/exercise_entry_card.dart';
 
 import '../helpers/fake_workouts_notifier.dart';
+import '../helpers/number_wheel.dart';
 import '../helpers/test_app.dart';
 
 /// Checks that the workout screens are connected to the rest of the app.
@@ -62,10 +63,11 @@ void main() {
     expect(find.byType(ExerciseEntryCard), findsNWidgets(4));
 
     await tester.enterText(find.byType(TextFormField).at(0), 'Suggested');
-    await tester.enterText(find.byType(TextFormField).at(1), '30');
+    await pickNumber(tester, find.text('30 min'), 5);
     await tester.tap(find.text('Save workout'));
     await tester.pumpAndSettle();
 
+    expect(notifier.added.single.durationMin, 35);
     expect(notifier.added.single.exercises.length, 4);
   });
 

@@ -16,6 +16,8 @@ class Exercise {
     required this.muscleGroup,
     this.equipment = '',
     this.instructions = '',
+    this.videoUrl,
+    this.imageUrl,
   });
 
   // The database creates the id, so it is null before saving.
@@ -31,6 +33,12 @@ class Exercise {
   final String equipment;
   final String instructions;
 
+  // The demonstration video. Null when the exercise has none.
+  final String? videoUrl;
+
+  // The folder with the photos 0.jpg (start) and 1.jpg (finish), or null.
+  final String? imageUrl;
+
   /// True when a user added this exercise, so it can be edited or deleted.
   /// The security rules never send another user's exercises to the app.
   bool get isMine => userId != null;
@@ -45,10 +53,13 @@ class Exercise {
       // These columns can be empty in the database.
       equipment: map['equipment'] as String? ?? '',
       instructions: map['instructions'] as String? ?? '',
+      videoUrl: map['video_url'] as String?,
+      imageUrl: map['image_url'] as String?,
     );
   }
 
   /// The values to save. The database fills in id and user_id itself.
+  /// The two links are left out, because users cannot change them in the app.
   Map<String, dynamic> toMap() {
     return {
       'name': name,

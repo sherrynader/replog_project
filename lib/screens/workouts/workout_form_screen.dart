@@ -11,6 +11,7 @@ import '../../notifiers/workouts_notifier.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/exercise_entry_card.dart';
+import '../../widgets/number_wheel_picker.dart';
 import '../../widgets/workout_form_header.dart';
 import 'exercise_entry.dart';
 
@@ -34,13 +35,12 @@ class WorkoutFormScreen extends ConsumerStatefulWidget {
 }
 
 class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
-  final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
-  final _durationController = TextEditingController();
   final _notesController = TextEditingController();
   final List<ExerciseEntry> _entries = [];
 
   DateTime _date = DateTime.now();
+  int _durationMin = durationRange.initial.toInt();
   String? _headerError;
   String? _exercisesError;
   bool _isSaving = false;
@@ -54,7 +54,7 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
     final existing = _existing;
     if (existing != null) {
       _titleController.text = existing.title;
-      _durationController.text = '${existing.durationMin}';
+      _durationMin = existing.durationMin;
       _notesController.text = existing.notes ?? '';
       _date = existing.workoutDate;
     }
@@ -68,11 +68,7 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
   @override
   void dispose() {
     _titleController.dispose();
-    _durationController.dispose();
     _notesController.dispose();
-    for (final entry in _entries) {
-      entry.dispose();
-    }
     super.dispose();
   }
 
@@ -87,6 +83,18 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
     setState(() => _date = picked);
   }
 
+  Future<void> _pickDuration() async {
+    final picked = await showNumberWheel(
+      context,
+      title: 'Workout duration',
+      unit: 'min',
+      range: durationRange,
+      value: _durationMin.toDouble(),
+    );
+    if (picked == null || !mounted) return; // cancelled
+    setState(() => _durationMin = picked.toInt());
+  }
+
   Future<void> _addExercise() async {
     final exercise = await context.push<Exercise>('/exercises/picker');
 
@@ -99,9 +107,10 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
           exerciseId: exercise.id,
           exerciseName: exercise.name,
           muscleGroup: exercise.muscleGroup,
-          sets: '3',
-          reps: '10',
-          weight: '0',
+          sets: setsRange.initial.toInt(),
+          reps: repsRange.initial.toInt(),
+          weightKg: weightRange.initial,
+          isNew: true,
         ),
       );
       _exercisesError = null;
@@ -110,29 +119,23 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
 
   void _removeExercise(ExerciseEntry entry) {
     setState(() => _entries.remove(entry));
-    entry.dispose();
   }
 
   /// Checks the fields in the header. Returns the first problem, or null.
   String? _checkHeader() {
     if (_titleController.text.trim().isEmpty) return 'Enter a workout title';
-    if (int.tryParse(_durationController.text) == null) {
-      return 'Enter the duration in minutes';
-    }
     if (_date.isAfter(DateTime.now())) return 'The date is in the future';
     return null;
   }
 
   /// Shows every problem in the form. Returns true when there are none.
   bool _validate() {
-    final areNumbersValid = _formKey.currentState!.validate();
-
     setState(() {
       _headerError = _checkHeader();
       _exercisesError = _entries.isEmpty ? 'Add at least one exercise' : null;
     });
 
-    return areNumbersValid && _headerError == null && _exercisesError == null;
+    return _headerError == null && _exercisesError == null;
   }
 
   Workout _buildWorkout() {
@@ -146,7 +149,7 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
       id: _existing?.id,
       title: _titleController.text.trim(),
       workoutDate: _date,
-      durationMin: int.parse(_durationController.text),
+      durationMin: _durationMin,
       notes: notes.isEmpty ? null : notes,
       exercises: exercises,
     );
@@ -201,52 +204,50 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: AppColors.background,
-        body: Form(
-          key: _formKey,
-          child: Column(
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Stack(
-                    children: [
-                      WorkoutFormHeader(
-                        heading: _existing == null
-                            ? 'New workout'
-                            : 'Edit workout',
-                        height: headerHeight,
-                        titleController: _titleController,
-                        durationController: _durationController,
-                        date: _date,
-                        error: _headerError,
-                        onDateTap: _pickDate,
-                        onBack: _isSaving ? null : () => context.pop(),
-                        onChanged: () => setState(() => _headerError = null),
+        body: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                child: Stack(
+                  children: [
+                    WorkoutFormHeader(
+                      heading: _existing == null
+                          ? 'New workout'
+                          : 'Edit workout',
+                      height: headerHeight,
+                      titleController: _titleController,
+                      date: _date,
+                      durationMin: _durationMin,
+                      error: _headerError,
+                      onDateTap: _pickDate,
+                      onDurationTap: _pickDuration,
+                      onBack: _isSaving ? null : () => context.pop(),
+                      onChanged: () => setState(() => _headerError = null),
+                    ),
+                    // Starts 24 higher, so the first card covers the edge
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        20,
+                        headerHeight - (_entries.isEmpty ? -20 : 24),
+                        20,
+                        20,
                       ),
-                      // Starts 24 higher, so the first card covers the edge
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          20,
-                          headerHeight - (_entries.isEmpty ? -20 : 24),
-                          20,
-                          20,
-                        ),
-                        child: _buildFields(),
-                      ),
-                    ],
-                  ),
+                      child: _buildFields(),
+                    ),
+                  ],
                 ),
               ),
-              SafeArea(
-                top: false,
-                minimum: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                child: AppButton(
-                  label: 'Save workout',
-                  isLoading: _isSaving,
-                  onPressed: _save,
-                ),
+            ),
+            SafeArea(
+              top: false,
+              minimum: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+              child: AppButton(
+                label: 'Save workout',
+                isLoading: _isSaving,
+                onPressed: _save,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -254,7 +255,7 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
 
   /// The exercise cards, the add button and the notes.
   /// This is a Column and not a ListView.builder, because a ListView removes
-  /// fields that are off the screen and the Form would then not check them.
+  /// cards that are off the screen, which would stop and close their videos.
   Widget _buildFields() {
     final textTheme = Theme.of(context).textTheme;
 

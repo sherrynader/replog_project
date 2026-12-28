@@ -7,10 +7,10 @@ import '../../core/app_colors.dart';
 import '../../models/workout.dart';
 import '../../notifiers/workouts_notifier.dart';
 import '../../widgets/app_button.dart';
-import '../../widgets/app_card.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/exercise_details_card.dart';
 import '../../widgets/workout_details_header.dart';
+import '../../widgets/workout_summary_card.dart';
 import 'workout_form_screen.dart';
 
 /// Shows one workout with all of its exercises.
@@ -119,28 +119,13 @@ class _WorkoutDetailsScreenState extends ConsumerState<WorkoutDetailsScreen> {
 
   Widget _buildCards(Workout workout) {
     final textTheme = Theme.of(context).textTheme;
-    final notes = workout.notes ?? '';
-    final count = workout.exercises.length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                count == 1 ? '1 exercise' : '$count exercises',
-                style: textTheme.titleLarge,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                notes.isEmpty ? 'No notes for this workout.' : notes,
-                style: textTheme.bodyLarge?.copyWith(color: AppColors.muted),
-              ),
-            ],
-          ),
-        ),
+        WorkoutSummaryCard(workout: workout),
+        const SizedBox(height: 24),
+        Text('Exercises', style: textTheme.titleLarge),
         for (final exercise in workout.exercises)
           Padding(
             padding: const EdgeInsets.only(top: 12),

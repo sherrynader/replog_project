@@ -1,20 +1,17 @@
-import 'package:flutter/material.dart';
-
 import '../../models/workout_exercise.dart';
 
-/// One exercise while the user is still typing in the workout form.
-/// It keeps the text of the three number fields.
+/// One exercise while the user is still filling in the workout form.
+/// Each entry keeps its own numbers, and the wheels change them.
 class ExerciseEntry {
   ExerciseEntry({
     required this.exerciseId,
     required this.exerciseName,
     required this.muscleGroup,
-    required String sets,
-    required String reps,
-    required String weight,
-  }) : setsController = TextEditingController(text: sets),
-       repsController = TextEditingController(text: reps),
-       weightController = TextEditingController(text: weight);
+    required this.sets,
+    required this.reps,
+    required this.weightKg,
+    this.isNew = false,
+  });
 
   /// Used when editing a workout or opening a suggested one.
   factory ExerciseEntry.fromExercise(WorkoutExercise exercise) {
@@ -22,34 +19,31 @@ class ExerciseEntry {
       exerciseId: exercise.exerciseId,
       exerciseName: exercise.exerciseName,
       muscleGroup: exercise.muscleGroup,
-      sets: '${exercise.sets}',
-      reps: '${exercise.reps}',
-      weight: exercise.weightText,
+      sets: exercise.sets,
+      reps: exercise.reps,
+      weightKg: exercise.weightKg,
     );
   }
 
   final String? exerciseId;
   final String exerciseName;
   final String muscleGroup;
-  final TextEditingController setsController;
-  final TextEditingController repsController;
-  final TextEditingController weightController;
 
-  /// Call this only after the form has been validated.
+  /// True when it was just picked, so its demonstration starts open.
+  final bool isNew;
+
+  int sets;
+  int reps;
+  double weightKg;
+
   WorkoutExercise toExercise() {
     return WorkoutExercise(
       exerciseId: exerciseId,
       exerciseName: exerciseName,
       muscleGroup: muscleGroup,
-      sets: int.parse(setsController.text),
-      reps: int.parse(repsController.text),
-      weightKg: double.parse(weightController.text),
+      sets: sets,
+      reps: reps,
+      weightKg: weightKg,
     );
-  }
-
-  void dispose() {
-    setsController.dispose();
-    repsController.dispose();
-    weightController.dispose();
   }
 }

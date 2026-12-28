@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_colors.dart';
-import '../models/exercise.dart';
 import '../models/workout_exercise.dart';
 import 'app_card.dart';
+import 'exercise_card_title.dart';
+import 'exercise_demo.dart';
 
-/// One exercise on the details screen, with its sets, reps and weight.
+/// One exercise on the details screen, with its demonstration, sets, reps and weight.
 class ExerciseDetailsCard extends StatelessWidget {
   const ExerciseDetailsCard({super.key, required this.exercise});
 
@@ -19,12 +20,12 @@ class ExerciseDetailsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(exercise.exerciseName, style: textTheme.titleLarge),
-          const SizedBox(height: 4),
-          Text(
-            muscleGroupLabel(exercise.muscleGroup),
-            style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+          ExerciseCardTitle(
+            exerciseId: exercise.exerciseId,
+            name: exercise.exerciseName,
+            muscleGroup: exercise.muscleGroup,
           ),
+          ExerciseDemo(exerciseId: exercise.exerciseId, startsOpen: true),
           const SizedBox(height: 12),
           Row(
             children: [

@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_colors.dart';
-import '../models/exercise.dart';
-import '../models/workout_exercise.dart';
 import '../screens/workouts/exercise_entry.dart';
 import 'app_card.dart';
+import 'exercise_card_title.dart';
+import 'exercise_demo.dart';
 import 'number_input.dart';
+import 'number_wheel_picker.dart';
 
-/// One exercise in the workout form: its name, a remove button and three
-/// number fields.
-class ExerciseEntryCard extends StatelessWidget {
+/// One exercise in the workout form: its name, a remove button, a
+/// demonstration and three numbers.
+class ExerciseEntryCard extends StatefulWidget {
   const ExerciseEntryCard({
     super.key,
     required this.entry,
@@ -19,76 +20,73 @@ class ExerciseEntryCard extends StatelessWidget {
   final ExerciseEntry entry;
   final VoidCallback? onRemove;
 
-  String? _checkWholeNumber(String? value, String name) {
-    final number = int.tryParse(value ?? '');
-    if (number == null || number <= 0) return '$name: above 0';
-    return null;
-  }
+  @override
+  State<ExerciseEntryCard> createState() => _ExerciseEntryCardState();
+}
 
-  String? _checkWeight(String? value) {
-    final number = double.tryParse(value ?? '');
-    if (number == null || number < 0) return 'Kg: 0 or more';
-    if (number > maxWeightKg) return 'Kg: too high';
-    return null;
-  }
-
+class _ExerciseEntryCardState extends State<ExerciseEntryCard> {
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final entry = widget.entry;
 
     return AppCard(
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(entry.exerciseName, style: textTheme.titleLarge),
-                    const SizedBox(height: 4),
-                    Text(
-                      muscleGroupLabel(entry.muscleGroup),
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: AppColors.muted,
-                      ),
-                    ),
-                  ],
+                child: ExerciseCardTitle(
+                  exerciseId: entry.exerciseId,
+                  name: entry.exerciseName,
+                  muscleGroup: entry.muscleGroup,
                 ),
               ),
               IconButton(
-                onPressed: onRemove,
+                onPressed: widget.onRemove,
                 tooltip: 'Remove ${entry.exerciseName}',
                 icon: const Icon(Icons.close_rounded, color: AppColors.muted),
               ),
             ],
           ),
+          ExerciseDemo(exerciseId: entry.exerciseId, startsOpen: entry.isNew),
           const SizedBox(height: 8),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: NumberInput(
-                  controller: entry.setsController,
+                  title: 'Sets',
                   label: 'sets',
-                  validator: (value) => _checkWholeNumber(value, 'Sets'),
+                  range: setsRange,
+                  value: entry.sets.toDouble(),
+                  onChanged: (number) {
+                    setState(() => entry.sets = number.toInt());
+                  },
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: NumberInput(
-                  controller: entry.repsController,
+                  title: 'Reps',
                   label: 'reps',
-                  validator: (value) => _checkWholeNumber(value, 'Reps'),
+                  range: repsRange,
+                  value: entry.reps.toDouble(),
+                  onChanged: (number) {
+                    setState(() => entry.reps = number.toInt());
+                  },
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: NumberInput(
-                  controller: entry.weightController,
+                  title: 'Weight',
                   label: 'kg',
-                  allowDecimal: true,
-                  validator: _checkWeight,
+                  range: weightRange,
+                  value: entry.weightKg,
+                  onChanged: (number) {
+                    setState(() => entry.weightKg = number);
+                  },
                 ),
               ),
             ],

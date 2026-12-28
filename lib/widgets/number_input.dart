@@ -1,67 +1,75 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../core/app_colors.dart';
+import '../models/workout_exercise.dart';
+import 'number_wheel_picker.dart';
 
-/// A tinted box with a number to type and a small label under it.
+/// A tinted box with a number and a small label under it.
+/// Tapping it opens the number wheel.
 class NumberInput extends StatelessWidget {
   const NumberInput({
     super.key,
-    required this.controller,
+    required this.title,
     required this.label,
-    required this.validator,
-    this.allowDecimal = false,
+    required this.range,
+    required this.value,
+    required this.onChanged,
   });
 
-  final TextEditingController controller;
+  final String title;
   final String label;
-  final String? Function(String? value) validator;
-  final bool allowDecimal;
+  final NumberRange range;
+  final double value;
+  final ValueChanged<double> onChanged;
+
+  Future<void> _openWheel(BuildContext context) async {
+    final number = await showNumberWheel(
+      context,
+      title: title,
+      unit: label,
+      range: range,
+      value: value,
+    );
+    // null means the user cancelled
+    if (number != null && context.mounted) onChanged(number);
+  }
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: TextFormField(
-        controller: controller,
-        validator: validator,
-        // Flutter shows the error in the same place as the label
-        errorBuilder: (context, error) {
-          return _buildSmallText(error, textTheme, AppColors.error);
-        },
-        textAlign: TextAlign.center,
-        textInputAction: TextInputAction.next,
-        keyboardType: TextInputType.numberWithOptions(decimal: allowDecimal),
-        inputFormatters: [
-          FilteringTextInputFormatter.allow(
-            RegExp(allowDecimal ? '[0-9.]' : '[0-9]'),
+    return Material(
+      color: AppColors.background,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _openWheel(context),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+          child: Column(
+            children: [
+              // Made smaller if the number is too wide for the box
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  children: [
+                    Text(formatNumber(value), style: textTheme.titleLarge),
+                    const SizedBox(width: 4),
+                    const Icon(
+                      Icons.unfold_more_rounded,
+                      size: 18,
+                      color: AppColors.orange,
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                label,
+                style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+              ),
+            ],
           ),
-          LengthLimitingTextInputFormatter(allowDecimal ? 6 : 3),
-        ],
-        style: textTheme.titleLarge,
-        decoration: InputDecoration(
-          isDense: true,
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.only(top: 8),
-          helper: _buildSmallText(label, textTheme, AppColors.muted),
         ),
-      ),
-    );
-  }
-
-  Widget _buildSmallText(String text, TextTheme textTheme, Color color) {
-    return SizedBox(
-      width: double.infinity,
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: textTheme.bodyMedium?.copyWith(color: color),
       ),
     );
   }

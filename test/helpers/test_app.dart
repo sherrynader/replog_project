@@ -5,9 +5,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:replog/core/list_state.dart';
 import 'package:replog/models/exercise.dart';
 import 'package:replog/models/workout.dart';
 import 'package:replog/models/workout_exercise.dart';
+import 'package:replog/notifiers/exercises_notifier.dart';
 import 'package:replog/notifiers/workouts_notifier.dart';
 import 'package:replog/screens/workouts/workout_details_screen.dart';
 import 'package:replog/screens/workouts/workout_form_screen.dart';
@@ -23,6 +25,39 @@ const squat = WorkoutExercise(
   reps: 10,
   weightKg: 32.5,
 );
+
+/// The exercise library. Squat has photos and a video, Plank has only photos,
+/// and Lunge has nothing.
+class FakeLibrary extends ExercisesNotifier {
+  @override
+  ListState<Exercise> build() => const ListState(
+    items: [
+      Exercise(
+        id: 'e1',
+        name: 'Squat',
+        muscleGroup: 'legs',
+        equipment: 'Barbell',
+        instructions: 'Bend your knees. Stand up.',
+        videoUrl: 'https://wger.de/squat.mp4',
+        imageUrl: 'https://example.com/squat',
+      ),
+      Exercise(
+        id: 'e2',
+        name: 'Plank',
+        muscleGroup: 'core',
+        instructions: 'Rest on your forearms. Keep breathing.',
+        imageUrl: 'https://example.com/plank',
+      ),
+      Exercise(
+        id: 'e3',
+        name: 'Pull-up',
+        muscleGroup: 'back',
+        videoUrl: 'https://example.com/pull-up.mp4',
+      ),
+      Exercise(id: 'e9', name: 'Lunge', muscleGroup: 'legs'),
+    ],
+  );
+}
 
 Workout makeWorkout(String id, String title, DateTime date, {int min = 45}) {
   return Workout(
@@ -89,6 +124,12 @@ Future<void> pumpApp(
                 child: const Text('Pick Lunge'),
               ),
               TextButton(
+                onPressed: () => context.pop(
+                  const Exercise(id: 'e1', name: 'Squat', muscleGroup: 'legs'),
+                ),
+                child: const Text('Pick Squat'),
+              ),
+              TextButton(
                 onPressed: () => context.pop(),
                 child: const Text('Cancel picking'),
               ),
@@ -101,7 +142,10 @@ Future<void> pumpApp(
 
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [workoutsProvider.overrideWith(() => notifier)],
+      overrides: [
+        workoutsProvider.overrideWith(() => notifier),
+        exercisesProvider.overrideWith(FakeLibrary.new),
+      ],
       child: MaterialApp.router(
         // The sizes from the design, without downloading the fonts
         theme: ThemeData(

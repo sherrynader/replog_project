@@ -1,6 +1,12 @@
 /// The most the weight_kg column can hold: numeric(6, 2) in schema.sql.
 const double maxWeightKg = 9999.99;
 
+/// Writes a number without a useless .0, such as 30 or 32.5.
+String formatNumber(double number) {
+  if (number == number.roundToDouble()) return number.toStringAsFixed(0);
+  return number.toString();
+}
+
 /// One exercise inside a workout: a row of the workout_exercises table.
 class WorkoutExercise {
   const WorkoutExercise({
@@ -32,12 +38,7 @@ class WorkoutExercise {
   final double weightKg;
 
   /// The weight without a useless .0, such as 30 or 32.5.
-  String get weightText {
-    if (weightKg == weightKg.roundToDouble()) {
-      return weightKg.toStringAsFixed(0);
-    }
-    return weightKg.toString();
-  }
+  String get weightText => formatNumber(weightKg);
 
   factory WorkoutExercise.fromMap(Map<String, dynamic> map) {
     return WorkoutExercise(

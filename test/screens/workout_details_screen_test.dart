@@ -37,9 +37,11 @@ void main() {
     expect(find.text('Leg day'), findsOneWidget);
     expect(find.text(formatDate(today)), findsOneWidget);
     expect(find.text('45 min'), findsOneWidget);
-    expect(find.text('1 exercise'), findsOneWidget);
+    expect(find.text('exercise'), findsOneWidget);
+    expect(find.text('975'), findsOneWidget); // 3 x 10 x 32.5 kg lifted
+    expect(find.text('No notes for this workout.'), findsOneWidget);
     expect(find.text('Squat'), findsOneWidget);
-    expect(find.text('Legs'), findsOneWidget);
+    expect(find.text('Legs, barbell'), findsOneWidget);
     expect(find.text('32.5'), findsOneWidget);
   });
 

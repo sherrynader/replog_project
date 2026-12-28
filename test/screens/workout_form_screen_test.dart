@@ -3,8 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:replog/core/list_state.dart';
 import 'package:replog/screens/workouts/workout_form_screen.dart';
 import 'package:replog/widgets/exercise_entry_card.dart';
+import 'package:replog/widgets/number_wheel_picker.dart';
 
 import '../helpers/fake_workouts_notifier.dart';
+import '../helpers/number_wheel.dart';
 import '../helpers/test_app.dart';
 
 void main() {
@@ -23,10 +25,10 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// The title is field 0 and the duration is field 1.
+  /// The duration starts at 30, so 15 steps up gives 45.
   Future<void> fillHeader(WidgetTester tester) async {
     await tester.enterText(find.byType(TextFormField).at(0), 'Leg day');
-    await tester.enterText(find.byType(TextFormField).at(1), '45');
+    await pickNumber(tester, find.byIcon(Icons.timer_rounded), 15);
   }
 
   Future<void> save(WidgetTester tester) async {
@@ -42,6 +44,8 @@ void main() {
     await addLunge(tester);
     await addLunge(tester);
     await addLunge(tester);
+    // Every number box is still there under the demonstrations
+    expect(find.text('sets'), findsNWidgets(3));
     await save(tester);
 
     final workout = notifier.added.single;
@@ -55,33 +59,85 @@ void main() {
     expect(find.text('Workouts'), findsOneWidget); // back on the history
   });
 
-  testWidgets('tapping "min" or the timer selects the minutes field', (
+  testWidgets('starts with the default numbers', (tester) async {
+    await pumpApp(tester, notifier, formArgs: const WorkoutFormArgs());
+    await addLunge(tester);
+    await tester.enterText(find.byType(TextFormField).at(0), 'Leg day');
+    await save(tester);
+
+    final workout = notifier.added.single;
+    expect(workout.durationMin, 30);
+    expect(workout.exercises.single.sets, 3);
+    expect(workout.exercises.single.reps, 12);
+    expect(workout.exercises.single.weightKg, 0);
+  });
+
+  testWidgets('Cancel and closing the wheel keep the old number', (
     tester,
   ) async {
     await pumpApp(tester, notifier, formArgs: const WorkoutFormArgs());
 
-    for (final target in [find.text('min'), find.byIcon(Icons.timer_rounded)]) {
-      await tester.tap(find.byType(TextFormField).at(0)); // the title
-      await tester.pump();
-      await tester.tap(target);
-      await tester.pump();
+    await openAndScroll(tester, find.text('30 min'), 5);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('30 min'), findsOneWidget);
 
-      final minutes = tester.widget<EditableText>(
-        find.byType(EditableText).at(1),
-      );
-      expect(minutes.focusNode.hasFocus, isTrue);
-    }
+    await openAndScroll(tester, find.text('30 min'), 5);
+    await tester.tapAt(const Offset(10, 10)); // outside the sheet
+    await tester.pumpAndSettle();
+    expect(find.byType(NumberWheelPicker), findsNothing);
+    expect(find.text('30 min'), findsOneWidget);
   });
 
-  testWidgets('the minutes line up with "min"', (tester) async {
+  testWidgets('the wheel closes the keyboard and it stays closed', (
+    tester,
+  ) async {
+    await pumpApp(tester, notifier, formArgs: const WorkoutFormArgs());
+    await tester.showKeyboard(find.byType(TextFormField).at(0));
+    expect(tester.testTextInput.isVisible, isTrue);
+
+    await openAndScroll(tester, find.text('30 min'), 1);
+    expect(tester.testTextInput.isVisible, isFalse);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isFalse);
+    expect(find.text('31 min'), findsOneWidget);
+  });
+
+  testWidgets('each exercise keeps its own numbers', (tester) async {
     await pumpApp(tester, notifier, formArgs: const WorkoutFormArgs());
     await fillHeader(tester);
-    await tester.pump();
+    await addLunge(tester);
+    await pickNumber(tester, find.text('sets'), 1);
+    await pickNumber(tester, find.text('reps'), -4);
+    await pickNumber(tester, find.text('kg'), 25);
 
-    final number = tester.getRect(find.byType(EditableText).at(1));
-    final unit = tester.getRect(find.text('min'));
-    expect((number.center.dy - unit.center.dy).abs(), lessThan(1.5));
-    expect(unit.left - number.right, lessThan(12)); // right next to it
+    // The first numbers stay when another exercise is added
+    await addLunge(tester);
+    await pickNumber(tester, find.text('kg').last, 5);
+    await save(tester);
+
+    final exercises = notifier.added.single.exercises;
+    expect(exercises.first.sets, 4);
+    expect(exercises.first.reps, 8);
+    expect(exercises.first.weightKg, 12.5);
+    expect(exercises.last.sets, 3);
+    expect(exercises.last.reps, 12);
+    expect(exercises.last.weightKg, 2.5);
+  });
+
+  testWidgets('editing starts the wheels at the saved numbers', (tester) async {
+    final old = makeWorkout('1', 'Old day', DateTime(2026, 11, 2));
+    notifier = FakeWorkoutsNotifier(ListState(items: [old]));
+    await pumpApp(tester, notifier, formArgs: WorkoutFormArgs(existing: old));
+    expect(find.text('45 min'), findsOneWidget);
+
+    // One step from 45 and 32.5, not from the defaults
+    await pickNumber(tester, find.text('45 min'), 1);
+    await pickNumber(tester, find.text('kg'), -1);
+
+    expect(find.text('46 min'), findsOneWidget);
+    expect(find.text('32'), findsOneWidget);
   });
 
   testWidgets('cancelling the picker changes nothing', (tester) async {
@@ -103,36 +159,24 @@ void main() {
     expect(notifier.added, isEmpty);
   });
 
-  testWidgets('checks sets, reps and weight', (tester) async {
+  testWidgets('the wheels stop at the lowest and highest numbers', (
+    tester,
+  ) async {
     await pumpApp(
       tester,
       notifier,
       formArgs: const WorkoutFormArgs(suggested: [squat]),
     );
     await fillHeader(tester);
-    await tester.enterText(find.byType(TextFormField).at(2), '0');
-    await tester.enterText(find.byType(TextFormField).at(3), '');
-    await tester.enterText(find.byType(TextFormField).at(4), '1.2.3');
+    await pickNumber(tester, find.text('sets'), -40);
+    await pickNumber(tester, find.text('reps'), 200);
+    await pickNumber(tester, find.text('kg'), 700);
     await save(tester);
 
-    expect(find.text('Sets: above 0'), findsOneWidget);
-    expect(find.text('Reps: above 0'), findsOneWidget);
-    expect(find.text('Kg: 0 or more'), findsOneWidget);
-    expect(notifier.added, isEmpty);
-  });
-
-  testWidgets('refuses a weight the database cannot hold', (tester) async {
-    await pumpApp(
-      tester,
-      notifier,
-      formArgs: const WorkoutFormArgs(suggested: [squat]),
-    );
-    await fillHeader(tester);
-    await tester.enterText(find.byType(TextFormField).at(4), '10000');
-    await save(tester);
-
-    expect(find.text('Kg: too high'), findsOneWidget);
-    expect(notifier.added, isEmpty);
+    final exercise = notifier.added.single.exercises.single;
+    expect(exercise.sets, 1);
+    expect(exercise.reps, 100);
+    expect(exercise.weightKg, 300);
   });
 
   testWidgets('prefills suggested exercises for a new workout', (tester) async {
@@ -154,9 +198,10 @@ void main() {
       formArgs: const WorkoutFormArgs(suggested: [squat]),
     );
     await addLunge(tester);
-    // Typing first checks that a focused field can be removed safely
-    await tester.ensureVisible(find.text('Squat'));
-    await tester.enterText(find.byType(TextFormField).at(2), '7');
+    await pickNumber(tester, find.text('sets').first, 4); // 3 becomes 7
+    expect(find.text('7'), findsOneWidget);
+    await tester.ensureVisible(find.byTooltip('Remove Squat'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Remove Squat'));
     await tester.pumpAndSettle();
 
@@ -166,7 +211,7 @@ void main() {
     expect(tester.takeException(), null);
   });
 
-  testWidgets('a failed save keeps everything typed', (tester) async {
+  testWidgets('a failed save keeps everything filled in', (tester) async {
     notifier.shouldFail = true;
     await pumpApp(
       tester,
@@ -177,6 +222,8 @@ void main() {
     await save(tester);
 
     expect(find.text('Fake failure'), findsOneWidget);
+    expect(find.text('45 min'), findsOneWidget);
+    expect(find.text('32.5'), findsOneWidget);
     expect(find.text('Leg day'), findsOneWidget);
     expect(find.text('Squat'), findsOneWidget);
   });
@@ -211,6 +258,24 @@ void main() {
     await save(tester); // also shows every error message
 
     expect(find.text('Enter a workout title'), findsOneWidget);
+    expect(tester.takeException(), null);
+  });
+
+  testWidgets('the wheel fits small phones and large text', (tester) async {
+    await pumpApp(
+      tester,
+      notifier,
+      size: const Size(320, 568),
+      textScale: 1.3,
+      formArgs: const WorkoutFormArgs(suggested: [squat]),
+    );
+    await openAndScroll(tester, find.text('kg'), 200);
+
+    expect(find.text('132.5'), findsOneWidget);
+    expect(tester.takeException(), null);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.text('132.5'), findsOneWidget);
     expect(tester.takeException(), null);
   });
 }

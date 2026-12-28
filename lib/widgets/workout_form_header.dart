@@ -6,18 +6,19 @@ import '../core/app_dates.dart';
 import 'header_back_button.dart';
 import 'top_header.dart';
 
-/// The navy block on the workout form. The title and the minutes are typed
-/// straight into it, and tapping the date opens the date picker.
+/// The navy block on the workout form. The title is typed straight into it.
+/// Tapping the date or the minutes opens a picker.
 class WorkoutFormHeader extends StatelessWidget {
   const WorkoutFormHeader({
     super.key,
     required this.heading,
     required this.height,
     required this.titleController,
-    required this.durationController,
+    required this.durationMin,
     required this.date,
     required this.error,
     required this.onDateTap,
+    required this.onDurationTap,
     required this.onBack,
     required this.onChanged,
   });
@@ -25,10 +26,11 @@ class WorkoutFormHeader extends StatelessWidget {
   final String heading;
   final double height;
   final TextEditingController titleController;
-  final TextEditingController durationController;
+  final int durationMin;
   final DateTime date;
   final String? error;
   final VoidCallback onDateTap;
+  final VoidCallback onDurationTap;
   final VoidCallback? onBack;
   final VoidCallback onChanged;
 
@@ -54,19 +56,18 @@ class WorkoutFormHeader extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          _buildField(
-            controller: titleController,
-            hint: 'Workout title',
-            style: textTheme.displaySmall,
-            formatter: LengthLimitingTextInputFormatter(60),
-          ),
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              _buildDate(textTheme),
-              const SizedBox(width: 16),
-              _buildDuration(textTheme),
-            ],
+          _buildTitleField(textTheme.displaySmall),
+          const SizedBox(height: 8),
+          // Made smaller if the two boxes are too wide for a small phone
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              children: [
+                _buildDate(textTheme),
+                const SizedBox(width: 8),
+                _buildDuration(textTheme),
+              ],
+            ),
           ),
           if (error != null)
             Text(
@@ -79,47 +80,54 @@ class WorkoutFormHeader extends StatelessWidget {
   }
 
   Widget _buildDate(TextTheme textTheme) {
-    return InkWell(
+    return _buildPill(
+      textTheme,
+      icon: Icons.calendar_today_rounded,
+      text: formatDate(date),
       onTap: onDateTap,
-      child: SizedBox(
-        height: 40,
-        child: Row(
-          children: [
-            const Icon(
-              Icons.calendar_today_rounded,
-              size: 18,
-              color: AppColors.surface,
-            ),
-            const SizedBox(width: 8),
-            Text(
-              formatDate(date),
-              style: textTheme.bodyMedium?.copyWith(color: AppColors.surface),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
-  /// The icon and "min" are inside the field, so tapping them works too.
-  /// Without this, the empty field is too small to tap.
   Widget _buildDuration(TextTheme textTheme) {
-    return IntrinsicWidth(
-      child: _buildField(
-        controller: durationController,
-        hint: '0',
-        style: textTheme.bodyMedium,
-        isNumber: true,
-        formatter: LengthLimitingTextInputFormatter(3),
-        before: const Padding(
-          padding: EdgeInsets.only(right: 8),
-          child: Icon(Icons.timer_rounded, size: 18, color: AppColors.surface),
-        ),
-        after: Padding(
-          padding: const EdgeInsets.only(left: 4),
-          child: Text(
-            'min',
-            style: textTheme.bodyMedium?.copyWith(color: AppColors.surface),
+    return _buildPill(
+      textTheme,
+      icon: Icons.timer_rounded,
+      text: '$durationMin min',
+      onTap: onDurationTap,
+    );
+  }
+
+  /// A lighter box, so the user sees that the date and minutes can be changed.
+  Widget _buildPill(
+    TextTheme textTheme, {
+    required IconData icon,
+    required String text,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: AppColors.inkLane,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          height: 40,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            children: [
+              Icon(icon, size: 18, color: AppColors.surface),
+              const SizedBox(width: 8),
+              Text(
+                text,
+                style: textTheme.bodyMedium?.copyWith(color: AppColors.surface),
+              ),
+              const SizedBox(width: 4),
+              const Icon(
+                Icons.unfold_more_rounded,
+                size: 18,
+                color: AppColors.orange,
+              ),
+            ],
           ),
         ),
       ),
@@ -127,26 +135,13 @@ class WorkoutFormHeader extends StatelessWidget {
   }
 
   /// A white text field without a border, so it looks like normal text.
-  Widget _buildField({
-    required TextEditingController controller,
-    required String hint,
-    required TextStyle? style,
-    required TextInputFormatter formatter,
-    bool isNumber = false,
-    Widget? before,
-    Widget? after,
-  }) {
+  Widget _buildTitleField(TextStyle? style) {
     return TextFormField(
-      controller: controller,
+      controller: titleController,
       onChanged: (value) => onChanged(),
-      keyboardType: isNumber ? TextInputType.number : TextInputType.text,
       textCapitalization: TextCapitalization.sentences,
-      inputFormatters: [
-        if (isNumber) FilteringTextInputFormatter.digitsOnly,
-        formatter,
-      ],
+      inputFormatters: [LengthLimitingTextInputFormatter(60)],
       style: style?.copyWith(color: AppColors.surface),
-      textAlignVertical: TextAlignVertical.center,
       cursorColor: AppColors.orange,
       decoration: InputDecoration(
         isDense: true,
@@ -155,11 +150,7 @@ class WorkoutFormHeader extends StatelessWidget {
         enabledBorder: InputBorder.none,
         focusedBorder: InputBorder.none,
         contentPadding: EdgeInsets.zero,
-        prefixIcon: before,
-        suffixIcon: after,
-        prefixIconConstraints: const BoxConstraints(minHeight: 40),
-        suffixIconConstraints: const BoxConstraints(),
-        hintText: hint,
+        hintText: 'Workout title',
         hintStyle: style?.copyWith(
           color: AppColors.blueTint.withValues(alpha: 0.5),
         ),

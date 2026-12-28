@@ -28,7 +28,11 @@ create table public.exercises (
     muscle_group in ('chest', 'back', 'legs', 'shoulders', 'arms', 'core')
   ),
   equipment text,
-  instructions text
+  instructions text,
+  -- Link to a demonstration video. Empty when the exercise has none.
+  video_url text,
+  -- Folder with two photos: 0.jpg is the start and 1.jpg the finish.
+  image_url text
 );
 
 create table public.favorite_exercises (

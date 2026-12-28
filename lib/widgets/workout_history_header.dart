@@ -44,9 +44,19 @@ class WorkoutHistoryHeader extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Row(
               children: [
-                _buildNumber(textTheme, '$workoutCount', 'this week'),
-                const SizedBox(width: 32),
-                _buildNumber(textTheme, '$totalMinutes', 'minutes'),
+                _buildNumber(
+                  textTheme,
+                  Icons.fitness_center_rounded,
+                  '$workoutCount',
+                  'this week',
+                ),
+                const SizedBox(width: 24),
+                _buildNumber(
+                  textTheme,
+                  Icons.timer_rounded,
+                  '$totalMinutes',
+                  'minutes',
+                ),
               ],
             ),
           ),
@@ -55,8 +65,13 @@ class WorkoutHistoryHeader extends StatelessWidget {
     );
   }
 
-  Widget _buildNumber(TextTheme textTheme, String number, String label) {
-    return Column(
+  Widget _buildNumber(
+    TextTheme textTheme,
+    IconData icon,
+    String number,
+    String label,
+  ) {
+    final numbers = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
@@ -68,6 +83,22 @@ class WorkoutHistoryHeader extends StatelessWidget {
           label,
           style: textTheme.bodyMedium?.copyWith(color: AppColors.blueTint),
         ),
+      ],
+    );
+
+    return Row(
+      children: [
+        Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: AppColors.inkLane,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Icon(icon, color: AppColors.orange),
+        ),
+        const SizedBox(width: 12),
+        numbers,
       ],
     );
   }
