@@ -11,6 +11,7 @@ import '../../widgets/home_top.dart';
 import '../../widgets/last_workout_card.dart';
 import '../../widgets/suggestion_card.dart';
 import '../../widgets/today_numbers.dart';
+import '../../widgets/weather_tip_card.dart';
 import '../../widgets/week_strip.dart';
 import 'data_state.dart';
 import 'sample_data.dart';
@@ -112,6 +113,7 @@ class HomeScreen extends ConsumerWidget {
           onAddWater: () => ref.read(tabIndexProvider.notifier).select(3),
           onLogActivity: () => context.push('/activity/form'),
         ),
+        const WeatherTipCard(),
         const SizedBox(height: 12),
         LastWorkoutCard(
           workout: workouts.firstOrNull,
