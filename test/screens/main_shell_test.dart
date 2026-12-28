@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:replog/app.dart';
 import 'package:replog/core/app_router.dart';
+import 'package:replog/notifiers/auth_notifier.dart';
 import 'package:replog/screens/home/home_theme.dart';
 
 void main() {
@@ -11,7 +12,13 @@ void main() {
   /// ProviderScope is added here because main.dart does not have it yet.
   Future<void> pumpApp(WidgetTester tester) async {
     appRouter.go('/');
-    await tester.pumpWidget(const ProviderScope(child: MyApp()));
+    await tester.pumpWidget(
+      ProviderScope(
+        // Signed out, so the tabs with real data do not need Supabase
+        overrides: [currentUserIdProvider.overrideWithValue(null)],
+        child: const MyApp(),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -31,7 +38,7 @@ void main() {
 
     await tester.tap(tab('Activity'));
     await tester.pumpAndSettle();
-    expect(find.text('Activity: Member 4'), findsOneWidget);
+    expect(find.text('Weekly goals'), findsOneWidget);
 
     await tester.tap(tab('Profile'));
     await tester.pumpAndSettle();
