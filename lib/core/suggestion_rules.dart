@@ -26,9 +26,17 @@ String dayTitle(String muscle) {
   return '${names[muscle] ?? 'Workout'} day';
 }
 
+/// Sets per muscle to aim for in 7 days: a common muscle-building target.
+const int weeklySetTarget = 10;
+
 /// Why a muscle was chosen. [sets] is what it got in the last 7 days.
+/// Pass the fewest sets of any muscle: at the target, all of them reached it.
 String suggestionReason(String muscle, int sets, {required bool isNewUser}) {
   if (isNewUser) return 'Start with $muscle';
+  if (sets >= weeklySetTarget) {
+    final name = muscle[0].toUpperCase() + muscle.substring(1);
+    return 'All muscles hit $weeklySetTarget sets. $name has the fewest';
+  }
   // We say "leg sets" and "arm sets", not "legs sets"
   final word = dayTitle(muscle).replaceAll(' day', '').toLowerCase();
   if (sets == 0) return 'No $word sets in the last 7 days';

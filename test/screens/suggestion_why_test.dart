@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:replog/core/list_state.dart';
 import 'package:replog/core/suggestion_rules.dart';
 import 'package:replog/models/workout.dart';
+import 'package:replog/models/workout_exercise.dart';
 import 'package:replog/screens/home/home_theme.dart';
 import 'package:replog/screens/home/sample_data.dart';
 import 'package:replog/screens/home/suggestion_screen.dart';
@@ -48,6 +49,10 @@ void main() {
       suggestionReason('shoulders', 3, isNewUser: false),
       'Only 3 shoulder sets in the last 7 days',
     );
+    expect(
+      suggestionReason('legs', 10, isNewUser: false),
+      'All muscles hit 10 sets. Legs has the fewest',
+    );
   });
 
   testWidgets('shows all six muscles and why legs was chosen', (tester) async {
@@ -55,8 +60,8 @@ void main() {
     await pump(tester);
 
     expect(find.text('No leg sets in the last 7 days'), findsOneWidget);
-    expect(find.bySemanticsLabel('Legs, 0 sets, suggested'), findsOneWidget);
-    expect(find.bySemanticsLabel('Chest, 3 sets'), findsOneWidget);
+    expect(find.bySemanticsLabel('Legs, 0 of 10 sets, suggested'), findsOneWidget);
+    expect(find.bySemanticsLabel('Chest, 3 of 10 sets'), findsOneWidget);
     for (final name in [
       'Chest',
       'Back',
@@ -67,6 +72,52 @@ void main() {
     ]) {
       expect(find.text(name), findsOneWidget);
     }
+    handle.dispose();
+  });
+
+  testWidgets('fills the bars towards 10 and ticks a reached target', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    const setsByMuscle = {'chest': 3, 'back': 10, 'shoulders': 12};
+    await pump(
+      tester,
+      workouts: ListState(
+        items: [
+          Workout(
+            title: 'Test',
+            workoutDate: DateTime.now(),
+            durationMin: 30,
+            exercises: [
+              for (final entry in setsByMuscle.entries)
+                WorkoutExercise(
+                  exerciseName: entry.key,
+                  muscleGroup: entry.key,
+                  sets: entry.value,
+                  reps: 10,
+                  weightKg: 0,
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    final bars = tester
+        .widgetList<LinearProgressIndicator>(
+          find.byType(LinearProgressIndicator),
+        )
+        .map((bar) => bar.value)
+        .toList();
+    // chest, back, legs, shoulders, arms, core
+    expect(bars, [0.3, 1.0, 0.0, 1.0, 0.0, 0.0]);
+    expect(find.byIcon(Icons.check_rounded), findsNWidgets(2));
+    expect(find.text('3/10'), findsOneWidget);
+    expect(find.text('12'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Shoulders, 12 of 10 sets, target reached'),
+      findsOneWidget,
+    );
     handle.dispose();
   });
 

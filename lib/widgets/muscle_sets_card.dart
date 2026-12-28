@@ -1,11 +1,10 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 
 import '../core/suggestion_rules.dart';
 import 'muscle_sets_row.dart';
 
-/// The sets each muscle got in the last 7 days. The suggested one is orange.
+/// The sets each muscle got in the last 7 days, against the target.
+/// The suggested muscle is orange.
 class MuscleSetsCard extends StatelessWidget {
   const MuscleSetsCard({super.key, required this.sets, required this.chosen});
 
@@ -15,9 +14,6 @@ class MuscleSetsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The busiest muscle fills its whole bar
-    final most = sets.values.fold(1, max);
-
     return Card(
       // Keeps each row a separate item for screen readers
       semanticContainer: false,
@@ -30,12 +26,12 @@ class MuscleSetsCard extends StatelessWidget {
               'Sets in the last 7 days',
               style: Theme.of(context).textTheme.titleLarge,
             ),
+            const Text('Target: $weeklySetTarget sets each'),
             const SizedBox(height: 8),
             for (final muscle in muscleGroups)
               MuscleSetsRow(
                 muscle: muscle,
                 sets: sets[muscle] ?? 0,
-                share: (sets[muscle] ?? 0) / most,
                 isChosen: muscle == chosen,
               ),
           ],
