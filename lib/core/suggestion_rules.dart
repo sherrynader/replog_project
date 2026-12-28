@@ -57,8 +57,9 @@ String _setsReason(String muscle, int sets, int? daysSince) {
   }
   // Said as what is next or done so far, never as what was missed
   if (sets == 0) {
-    if (daysSince == null)
+    if (daysSince == null) {
       return 'Time for your first ${_setWord(muscle)} sets';
+    }
     return 'Time for $muscle: last trained $daysSince days ago';
   }
   final word = _setWord(muscle);

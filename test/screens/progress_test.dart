@@ -32,6 +32,25 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Opens the cards kept behind "More detail".
+  Future<void> openDetail(WidgetTester tester) async {
+    await tester.scrollUntilVisible(find.text('More detail'), 150);
+    await tester.ensureVisible(find.text('More detail'));
+    await tester.pump();
+    await tester.tap(find.text('More detail'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('keeps the extra cards back until asked', (tester) async {
+    await pump(tester);
+    expect(find.text('Personal records'), findsNothing);
+    expect(find.byType(MuscleRadar), findsNothing);
+
+    await openDetail(tester);
+    expect(find.text('Personal records'), findsOneWidget);
+    expect(find.byType(MuscleRadar), findsOneWidget);
+  });
+
   testWidgets('draws the goal line only when there is a goal', (tester) async {
     await pump(tester);
     expect(find.text('Workouts per week. Line: goal of 4'), findsOneWidget);
@@ -65,6 +84,7 @@ void main() {
 
   testWidgets('lists records with their date', (tester) async {
     await pump(tester);
+    await openDetail(tester);
 
     expect(find.text('Personal records'), findsOneWidget);
     expect(find.text('Bench press'), findsWidgets);
@@ -74,14 +94,19 @@ void main() {
 
   testWidgets('long lists show three rows until "See all"', (tester) async {
     await pump(tester);
+    await openDetail(tester);
     // The sample has five exercises with weights
     expect(find.text('See all 5'), findsOneWidget);
     expect(find.text('30 kg'), findsNWidgets(3));
 
+    await tester.ensureVisible(find.text('See all 5'));
+    await tester.pump();
     await tester.tap(find.text('See all 5'));
     await tester.pumpAndSettle();
     expect(find.text('30 kg'), findsNWidgets(5));
 
+    await tester.ensureVisible(find.text('Show less'));
+    await tester.pump();
     await tester.tap(find.text('Show less'));
     await tester.pumpAndSettle();
     expect(find.text('30 kg'), findsNWidgets(3));
@@ -130,6 +155,7 @@ void main() {
 
     await tester.scrollUntilVisible(find.text('Target weight'), 150);
     expect(tester.takeException(), null);
+    await openDetail(tester);
     await tester.scrollUntilVisible(find.byType(MuscleRadar), 150);
     expect(tester.takeException(), null);
     await tester.scrollUntilVisible(find.text('Personal records'), 150);
