@@ -74,6 +74,56 @@ void main() {
     expect(leastTrainedMuscle(done, now: now), 'back');
   });
 
+  test('skips a muscle trained today or yesterday', () {
+    final done = [
+      // Arms has the fewest sets, but was trained yesterday
+      workout(DateTime(2026, 12, 27), {'arms': 2}),
+      workout(DateTime(2026, 12, 26), {
+        'chest': 6,
+        'back': 6,
+        'legs': 4,
+        'shoulders': 6,
+        'core': 6,
+      }),
+    ];
+
+    expect(leastTrainedMuscle(done, now: now), 'legs');
+    expect(skippedResting(done, 'legs', now: now), ['arms']);
+    expect(
+      suggestionReason('legs', 4, isNewUser: false, resting: ['arms']),
+      'Only 4 leg sets in the last 7 days. Resting: arms',
+    );
+  });
+
+  test('a muscle is rested again after two days', () {
+    final done = [
+      workout(DateTime(2026, 12, 26), {'chest': 3}),
+    ];
+
+    expect(isResting(done, 'chest', now: now), false);
+  });
+
+  test('when every muscle is resting, the fewest sets still wins', () {
+    final done = workout(now, {
+      'chest': 3,
+      'back': 3,
+      'legs': 2,
+      'shoulders': 3,
+      'arms': 3,
+      'core': 3,
+    });
+
+    expect(leastTrainedMuscle([done], now: now), 'legs');
+    expect(skippedResting([done], 'legs', now: now), isEmpty);
+  });
+
+  test('does not claim every muscle hit the target when one is resting', () {
+    expect(
+      suggestionReason('legs', 10, isNewUser: false, resting: ['arms']),
+      'Legs is next. Resting: arms',
+    );
+  });
+
   test('counts today and the 6 days before only', () {
     final sets = recentSets([
       workout(DateTime(2026, 12, 22), {'chest': 3}), // 6 days ago
@@ -145,6 +195,54 @@ void main() {
     expect(picks.first.sets, 3);
     expect(picks.first.reps, 10);
     expect(picks.first.weightKg, 0);
+  });
+
+  /// A workout with these chest exercises, by their number in library().
+  Workout chestDay(DateTime date, List<int> numbers) {
+    return Workout(
+      title: 'Test',
+      workoutDate: date,
+      durationMin: 30,
+      exercises: [
+        for (final number in numbers)
+          WorkoutExercise(
+            exerciseId: 'chest-$number',
+            exerciseName: 'chest $number',
+            muscleGroup: 'chest',
+            sets: 3,
+            reps: 10,
+            weightKg: 20,
+          ),
+      ],
+    );
+  }
+
+  List<String> ids(List<Workout> done) => [
+    for (final choice in rotateExercises(done, library('chest'))) choice.id,
+  ];
+
+  test('brings in the exercise that was left out last time', () {
+    final done = [
+      chestDay(DateTime(2026, 12, 20), [1, 2, 3, 4]),
+    ];
+
+    expect(ids(done), ['chest-1', 'chest-2', 'chest-3', 'chest-5']);
+  });
+
+  test('keeps two familiar exercises and rotates the other two', () {
+    final done = [
+      chestDay(DateTime(2026, 12, 14), [1, 2, 3, 4]),
+      chestDay(DateTime(2026, 12, 20), [1, 2, 3, 5]),
+    ];
+
+    // 4 waited longest, then 3 comes before 5 in the library
+    expect(ids(done), ['chest-1', 'chest-2', 'chest-3', 'chest-4']);
+  });
+
+  test('suggests every exercise when there are four or fewer', () {
+    final picks = rotateExercises([], library('chest').take(3).toList());
+
+    expect(picks.length, 3);
   });
 
   test('suggests nothing when the library has no exercise for the group', () {

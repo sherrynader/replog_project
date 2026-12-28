@@ -56,6 +56,7 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
             sets[muscle]!,
             isNewUser: workouts.isEmpty,
             daysSince: daysSinceTrained(workouts, muscle),
+            resting: skippedResting(workouts, muscle),
           )
         : choiceReason(muscle, sets[muscle]!);
 

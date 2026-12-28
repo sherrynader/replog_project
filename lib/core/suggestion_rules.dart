@@ -30,18 +30,30 @@ String dayTitle(String muscle) {
 const int weeklySetTarget = 10;
 
 /// Why a muscle was chosen. [sets] is what it got in the last 7 days.
-/// Pass the fewest sets of any muscle: at the target, all of them reached it.
-/// [daysSince] is from daysSinceTrained().
+/// [daysSince] is from daysSinceTrained(), and [resting] from skippedResting().
 String suggestionReason(
   String muscle,
   int sets, {
   required bool isNewUser,
   int? daysSince,
+  List<String> resting = const [],
 }) {
   if (isNewUser) return 'Start with $muscle';
+  if (resting.isEmpty) return _setsReason(muscle, sets, daysSince);
+
+  // "All muscles hit the target" would be wrong when a skipped one has not
+  final first = sets >= weeklySetTarget
+      ? '${_capital(muscle)} is next'
+      : _setsReason(muscle, sets, daysSince);
+  return '$first. Resting: ${resting.join(', ')}';
+}
+
+String _capital(String word) => word[0].toUpperCase() + word.substring(1);
+
+String _setsReason(String muscle, int sets, int? daysSince) {
   if (sets >= weeklySetTarget) {
-    final name = muscle[0].toUpperCase() + muscle.substring(1);
-    return 'All muscles hit $weeklySetTarget sets. $name has the fewest';
+    return 'All muscles hit $weeklySetTarget sets. '
+        '${_capital(muscle)} has the fewest';
   }
   if (sets == 0) {
     final word = _setWord(muscle);
@@ -103,16 +115,42 @@ int? daysSinceTrained(List<Workout> workouts, String muscle, {DateTime? now}) {
 
     // Counted in UTC, so a clock change cannot lose a day
     final date = workout.workoutDate;
-    final days = DateTime.utc(today.year, today.month, today.day)
-        .difference(DateTime.utc(date.year, date.month, date.day))
-        .inDays;
+    final days = DateTime.utc(
+      today.year,
+      today.month,
+      today.day,
+    ).difference(DateTime.utc(date.year, date.month, date.day)).inDays;
     if (days >= 0 && (fewest == null || days < fewest)) fewest = days;
   }
   return fewest;
 }
 
-/// The muscle group with the fewest recent sets. A tie goes to the one that
-/// has rested longest, then to the first in the list.
+/// A muscle trained today or yesterday needs rest before it is suggested.
+const int restDays = 2;
+
+bool isResting(List<Workout> workouts, String muscle, {DateTime? now}) {
+  final days = daysSinceTrained(workouts, muscle, now: now);
+  return days != null && days < restDays;
+}
+
+/// The muscles passed over for [chosen]: still resting, with fewer sets.
+List<String> skippedResting(
+  List<Workout> workouts,
+  String chosen, {
+  DateTime? now,
+}) {
+  final sets = recentSets(workouts, now: now);
+  return [
+    for (final muscle in muscleGroups)
+      if (sets[muscle]! < sets[chosen]! &&
+          isResting(workouts, muscle, now: now))
+        muscle,
+  ];
+}
+
+/// The rested muscle group with the fewest recent sets. A tie goes to the one
+/// that has rested longest, then to the first in the list. When every muscle
+/// is resting, all of them are compared.
 String leastTrainedMuscle(List<Workout> workouts, {DateTime? now}) {
   final sets = recentSets(workouts, now: now);
 
@@ -122,8 +160,14 @@ String leastTrainedMuscle(List<Workout> workouts, {DateTime? now}) {
     return days?.toDouble() ?? double.infinity;
   }
 
-  var least = muscleGroups.first;
-  for (final muscle in muscleGroups) {
+  final rested = [
+    for (final muscle in muscleGroups)
+      if (!isResting(workouts, muscle, now: now)) muscle,
+  ];
+  final candidates = rested.isEmpty ? muscleGroups : rested;
+
+  var least = candidates.first;
+  for (final muscle in candidates) {
     final isFewer = sets[muscle]! < sets[least]!;
     final isLongerRested =
         sets[muscle] == sets[least] && rest(muscle) > rest(least);
@@ -190,6 +234,57 @@ double nextWeight(
   return isReady ? last.weightKg + weightStepKg : last.weightKg;
 }
 
+/// The day the exercise was last done, or null if never.
+DateTime? lastDoneDate(List<Workout> workouts, String exerciseId) {
+  DateTime? latest;
+
+  for (final workout in workouts) {
+    if (!workout.exercises.any((item) => item.exerciseId == exerciseId)) {
+      continue;
+    }
+    final date = workout.workoutDate;
+    if (latest == null || date.isAfter(latest)) latest = date;
+  }
+  return latest;
+}
+
+/// Up to 4 of [choices], in library order: the 2 done most recently stay, so
+/// their weight can go up. The rest are those waiting longest, never done
+/// first. A tie goes to the first in the library.
+List<ExerciseChoice> rotateExercises(
+  List<Workout> workouts,
+  List<ExerciseChoice> choices,
+) {
+  final dates = {
+    for (final choice in choices) choice.id: lastDoneDate(workouts, choice.id),
+  };
+  // Where each one is in the library, to settle ties
+  final order = {for (final (index, item) in choices.indexed) item.id: index};
+  int byLibrary(ExerciseChoice a, ExerciseChoice b) =>
+      order[a.id]!.compareTo(order[b.id]!);
+
+  final done = choices.where((choice) => dates[choice.id] != null).toList()
+    ..sort((a, b) {
+      final newest = dates[b.id]!.compareTo(dates[a.id]!);
+      return newest != 0 ? newest : byLibrary(a, b);
+    });
+  final familiar = done.take(2).toList();
+
+  final others = choices.where((choice) => !familiar.contains(choice)).toList()
+    ..sort((a, b) {
+      final first = dates[a.id];
+      final second = dates[b.id];
+      if (first == null || second == null) {
+        if (first == second) return byLibrary(a, b);
+        return first == null ? -1 : 1;
+      }
+      final oldest = first.compareTo(second);
+      return oldest != 0 ? oldest : byLibrary(a, b);
+    });
+
+  return [...familiar, ...others.take(4 - familiar.length)]..sort(byLibrary);
+}
+
 /// Up to 4 exercises for [muscle], or for the least-trained group when it is
 /// left out. Empty when the library has none for that group.
 List<WorkoutExercise> suggestWorkout({
@@ -206,7 +301,7 @@ List<WorkoutExercise> suggestWorkout({
   final reps = repsForGoal(fitnessGoal);
 
   return [
-    for (final choice in choices.take(4))
+    for (final choice in rotateExercises(workouts, choices.toList()))
       WorkoutExercise(
         exerciseId: choice.id,
         exerciseName: choice.name,

@@ -136,8 +136,9 @@ void main() {
     }
 
     // Old enough that legs is still not trained in the last 7 days.
-    // legs-1 reached the target, legs-2 fell short, legs-3 had no weight and
-    // legs-4 was never done. Other muscles are trained today.
+    // legs-1 reached the target and legs-2 fell short, so both stay. legs-3
+    // had no weight and has waited longer. legs-4 was never done.
+    // Other muscles are trained today.
     await pump(
       tester,
       size: const Size(360, 1600),
@@ -166,8 +167,13 @@ void main() {
             exercises: [
               done('legs-1'),
               done('legs-2', reps: 6),
-              done('legs-3', kg: 0),
             ],
+          ),
+          Workout(
+            title: 'Older legs',
+            workoutDate: DateTime.now().subtract(const Duration(days: 40)),
+            durationMin: 30,
+            exercises: [done('legs-3', kg: 0), done('legs-5')],
           ),
         ],
       ),

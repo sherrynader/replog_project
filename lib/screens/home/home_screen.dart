@@ -93,6 +93,7 @@ class HomeScreen extends ConsumerWidget {
             sets,
             isNewUser: workouts.isEmpty,
             daysSince: daysSinceTrained(workouts, muscle),
+            resting: skippedResting(workouts, muscle),
           ),
           onTap: () => context.push('/suggestion'),
         ),
