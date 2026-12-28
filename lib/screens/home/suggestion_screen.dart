@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/suggestion_rules.dart';
+import '../../models/workout.dart';
 import '../../models/workout_exercise.dart';
 import '../../widgets/exercise_pick_card.dart';
+import '../../widgets/muscle_sets_card.dart';
 import '../../widgets/page_header.dart';
 import 'data_state.dart';
 import 'home_colors.dart';
@@ -29,39 +31,65 @@ class SuggestionScreen extends ConsumerWidget {
       body: DataState(
         state: state,
         onRetry: () => ref.invalidate(sampleWorkoutsProvider),
-        child: _buildContent(context, leastTrainedMuscle(state.items), picks),
+        child: _buildContent(context, state.items, picks),
       ),
     );
   }
 
   Widget _buildContent(
     BuildContext context,
-    String muscle,
+    List<Workout> workouts,
     List<WorkoutExercise> picks,
   ) {
     final textTheme = Theme.of(context).textTheme;
+    final muscle = leastTrainedMuscle(workouts);
+    final sets = recentSets(workouts);
+    final reason = suggestionReason(
+      muscle,
+      sets[muscle]!,
+      isNewUser: workouts.isEmpty,
+    );
 
     return Column(
       children: [
         PageHeader(
           color: HomeColors.blue,
           laneColor: HomeColors.blueLane,
-          height: 200,
           heading: 'Suggested workout',
-          child: Text(
-            dayTitle(muscle),
-            style: textTheme.displaySmall?.copyWith(color: HomeColors.surface),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                dayTitle(muscle),
+                style: textTheme.displaySmall?.copyWith(
+                  color: HomeColors.surface,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                reason,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: HomeColors.blueTint,
+                ),
+              ),
+            ],
           ),
         ),
         Expanded(
-          child: picks.isEmpty
-              ? const Center(child: Text('No exercises to suggest yet.'))
-              : ListView.separated(
-                  padding: const EdgeInsets.all(20),
-                  itemCount: picks.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 12),
-                  itemBuilder: (_, i) => ExercisePickCard(pick: picks[i]),
+          child: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              MuscleSetsCard(sets: sets, chosen: muscle),
+              const SizedBox(height: 12),
+              if (picks.isEmpty) const Text('No exercises to suggest yet.'),
+              for (final pick in picks)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: ExercisePickCard(pick: pick),
                 ),
+            ],
+          ),
         ),
         if (picks.isNotEmpty)
           SafeArea(

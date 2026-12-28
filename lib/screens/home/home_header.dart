@@ -7,13 +7,14 @@ class HomeHeader extends StatelessWidget {
     super.key,
     required this.color,
     required this.laneColor,
-    required this.height,
+    this.height,
     required this.child,
   });
 
   final Color color;
   final Color laneColor;
-  final double height;
+  /// Leave out to make the block as tall as its content.
+  final double? height;
   final Widget child;
 
   @override

@@ -26,6 +26,15 @@ String dayTitle(String muscle) {
   return '${names[muscle] ?? 'Workout'} day';
 }
 
+/// Why a muscle was chosen. [sets] is what it got in the last 7 days.
+String suggestionReason(String muscle, int sets, {required bool isNewUser}) {
+  if (isNewUser) return 'Start with $muscle';
+  // We say "leg sets" and "arm sets", not "legs sets"
+  final word = dayTitle(muscle).replaceAll(' day', '').toLowerCase();
+  if (sets == 0) return 'No $word sets in the last 7 days';
+  return 'Only $sets $word ${sets == 1 ? 'set' : 'sets'} in the last 7 days';
+}
+
 /// An exercise from the library that can be suggested.
 typedef ExerciseChoice = ({String id, String name, String muscleGroup});
 

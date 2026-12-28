@@ -10,14 +10,15 @@ class PageHeader extends StatelessWidget {
     super.key,
     required this.color,
     required this.laneColor,
-    required this.height,
+    this.height,
     required this.heading,
     required this.child,
   });
 
   final Color color;
   final Color laneColor;
-  final double height;
+  /// Leave out to make the block as tall as its content.
+  final double? height;
   final String heading;
   final Widget child;
 
@@ -29,8 +30,9 @@ class PageHeader extends StatelessWidget {
     return HomeHeader(
       color: color,
       laneColor: laneColor,
-      height: height * textScale,
+      height: height == null ? null : height! * textScale,
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Back button and heading
