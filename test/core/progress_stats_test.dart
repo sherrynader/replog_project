@@ -72,6 +72,12 @@ void main() {
     );
   });
 
+  test('says what is left of the weekly goal', () {
+    expect(goalMessage(2, 4), '2 more to reach your goal');
+    expect(goalMessage(4, 4), 'Goal reached this week');
+    expect(goalMessage(5, 4), 'Goal reached this week');
+  });
+
   test('keeps the heaviest lift per exercise, heaviest first', () {
     final lifts = bestLifts([
       workout(now, kg: 40),

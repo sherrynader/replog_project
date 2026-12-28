@@ -52,7 +52,7 @@ void main() {
 
   testWidgets('a new user sees helpful empty cards', (tester) async {
     await pump(tester, const HomeScreen(), const ListState());
-    expect(find.text('no goal set'), findsOneWidget);
+    expect(find.text('Set a goal'), findsOneWidget);
     expect(find.text('Chest day'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('No workouts yet'), 200);
     expect(tester.takeException(), null);

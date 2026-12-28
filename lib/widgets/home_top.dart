@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_dates.dart';
+import '../core/progress_stats.dart';
 import '../screens/home/home_colors.dart';
 import '../screens/home/home_header.dart';
+import 'card_link.dart';
 import 'progress_ring.dart';
 
 /// The blue block on Home: greeting, this week's workouts and the goal ring.
@@ -13,12 +15,14 @@ class HomeTop extends StatelessWidget {
     required this.count,
     required this.goal,
     required this.height,
+    required this.onSetGoal,
   });
 
   final String name;
   final int count;
   final int? goal;
   final double height;
+  final VoidCallback onSetGoal;
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +79,7 @@ class HomeTop extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        goal == null ? 'no goal set' : 'of $goal',
+                        goal == null ? 'done' : 'of $goal',
                         style: textTheme.displaySmall?.copyWith(color: white),
                       ),
                     ],
@@ -94,6 +98,20 @@ class HomeTop extends StatelessWidget {
             ],
           ),
           Text('workouts this week', style: small),
+          if (goal == null)
+            CardLink(label: 'Set a goal', color: white, onTap: onSetGoal)
+          else
+            // Shrinks rather than wrapping into the week strip
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                goalMessage(count, goal!),
+                style: small?.copyWith(
+                  color: white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
         ],
       ),
     );

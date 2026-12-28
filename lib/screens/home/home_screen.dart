@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/progress_stats.dart';
 import '../../core/suggestion_rules.dart';
 import '../../models/workout.dart';
+import '../../notifiers/tab_index_notifier.dart';
 import '../../widgets/home_top.dart';
 import '../../widgets/last_workout_card.dart';
 import '../../widgets/suggestion_card.dart';
@@ -43,7 +44,9 @@ class HomeScreen extends ConsumerWidget {
     ).single;
     // Makes the block taller when the user chose a larger font size
     final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
-    final headerHeight = 304 * textScale;
+    final goal = ref.watch(sampleGoalProvider);
+    // The "Set a goal" link needs one more line
+    final headerHeight = (goal == null ? 344 : 304) * textScale;
 
     return SingleChildScrollView(
       child: Stack(
@@ -51,8 +54,9 @@ class HomeScreen extends ConsumerWidget {
           HomeTop(
             name: ref.watch(sampleProfileProvider).name,
             count: thisWeek.workoutCount,
-            goal: ref.watch(sampleGoalProvider),
+            goal: goal,
             height: headerHeight,
+            onSetGoal: () => context.push('/goals/form'),
           ),
           // Starts higher, so the week strip covers the edge
           Padding(
@@ -100,9 +104,15 @@ class HomeScreen extends ConsumerWidget {
             ref.watch(sampleActivitiesProvider),
           ),
           minutesShare: weekMinutes / ref.watch(sampleMinutesTargetProvider),
+          // Water is added with the buttons on the Activity tab
+          onAddWater: () => ref.read(tabIndexProvider.notifier).select(3),
+          onLogActivity: () => context.push('/activity/form'),
         ),
         const SizedBox(height: 12),
-        LastWorkoutCard(workout: workouts.firstOrNull),
+        LastWorkoutCard(
+          workout: workouts.firstOrNull,
+          onRecord: () => context.push('/workouts/form'),
+        ),
         const SizedBox(height: 12),
         FilledButton(
           style: FilledButton.styleFrom(

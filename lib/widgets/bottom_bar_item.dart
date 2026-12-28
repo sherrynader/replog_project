@@ -27,20 +27,32 @@ class BottomBarItem extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           height: 48,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          // 12 around a lone icon makes it 48 wide, enough to tap
+          padding: EdgeInsets.symmetric(horizontal: isSelected ? 8 : 12),
           decoration: BoxDecoration(
             color: isSelected ? HomeColors.surface : HomeColors.ink,
             borderRadius: BorderRadius.circular(24),
           ),
           child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
                 icon,
                 color: isSelected ? HomeColors.ink : HomeColors.blueTint,
               ),
               if (isSelected) ...[
-                const SizedBox(width: 8),
-                Text(name, style: Theme.of(context).textTheme.bodyMedium),
+                const SizedBox(width: 4),
+                Flexible(
+                  // Shrinks a long name instead of overflowing
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      name,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ),
+                ),
               ],
             ],
           ),

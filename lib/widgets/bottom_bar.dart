@@ -19,9 +19,11 @@ class BottomBar extends ConsumerWidget {
       (icon: Icons.person_rounded, name: 'Profile'),
     ];
     final selected = ref.watch(tabIndexProvider);
+    // A narrow phone gives up some margin, so the open tab's name fits
+    final margin = MediaQuery.sizeOf(context).width < 360 ? 12.0 : 20.0;
 
     return SafeArea(
-      minimum: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+      minimum: EdgeInsets.fromLTRB(margin, 8, margin, 16),
       child: Container(
         height: 64,
         padding: const EdgeInsets.all(8),
@@ -33,12 +35,16 @@ class BottomBar extends ConsumerWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             for (final (index, tab) in tabs.indexed)
-              BottomBarItem(
-                icon: tab.icon,
-                name: tab.name,
-                isSelected: index == selected,
-                onTap: () =>
-                    ref.read(tabIndexProvider.notifier).select(index),
+              // Only the open tab may shrink to the room that is left
+              Flexible(
+                flex: index == selected ? 1 : 0,
+                child: BottomBarItem(
+                  icon: tab.icon,
+                  name: tab.name,
+                  isSelected: index == selected,
+                  onTap: () =>
+                      ref.read(tabIndexProvider.notifier).select(index),
+                ),
               ),
           ],
         ),

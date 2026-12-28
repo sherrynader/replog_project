@@ -113,6 +113,12 @@ List<BestLift> bestLifts(List<Workout> workouts) {
   return lifts;
 }
 
+/// What is left of the weekly workout [goal].
+String goalMessage(int count, int goal) {
+  if (count >= goal) return 'Goal reached this week';
+  return '${goal - count} more to reach your goal';
+}
+
 /// A weight without a useless .0, such as 63 or 62.5.
 String formatKg(double kg) {
   return kg == kg.roundToDouble() ? kg.toStringAsFixed(0) : kg.toString();
