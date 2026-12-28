@@ -9,6 +9,7 @@ import '../../notifiers/exercises_notifier.dart';
 import 'exercise_actions.dart';
 import 'exercise_details_header.dart';
 import 'exercise_info_card.dart';
+import 'exercise_media.dart';
 import 'exercise_step_card.dart';
 import 'muscle_style.dart';
 
@@ -52,6 +53,9 @@ class ExerciseDetailsScreen extends ConsumerWidget {
                   spacing: 24,
                   children: [
                     _buildInfoCards(current),
+                    // Only exercises with a photo or a video show this card.
+                    if (current.imageUrl != null || current.videoUrl != null)
+                      ExerciseMedia(exercise: current),
                     _buildSteps(context, current),
                     // Starter exercises cannot be changed.
                     if (current.isMine) ExerciseActions(exercise: current),
