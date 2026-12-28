@@ -104,3 +104,7 @@ typedef SampleProfile = ({String name, String? fitnessGoal, String? level});
 final sampleProfileProvider = Provider<SampleProfile>(
   (ref) => (name: 'Sara', fitnessGoal: 'build_muscle', level: 'beginner'),
 );
+
+/// Daily water and weekly active minute targets, from goalsProvider later.
+final sampleWaterTargetProvider = Provider<int>((ref) => 2000);
+final sampleMinutesTargetProvider = Provider<int>((ref) => 200);

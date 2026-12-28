@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import '../screens/home/home_theme.dart';
 import '../screens/home/main_shell.dart';
 import '../screens/home/placeholder_screen.dart';
 import '../screens/home/progress_screen.dart';
@@ -72,11 +73,11 @@ final appRouter = GoRouter(
     // Member 5
     GoRoute(
       path: '/progress',
-      builder: (context, state) => const ProgressScreen(),
+      builder: (context, state) => const HomeTheme(child: ProgressScreen()),
     ),
     GoRoute(
       path: '/suggestion',
-      builder: (context, state) => const SuggestionScreen(),
+      builder: (context, state) => const HomeTheme(child: SuggestionScreen()),
     ),
   ],
 );

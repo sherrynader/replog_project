@@ -1,0 +1,101 @@
+import 'package:flutter/material.dart';
+
+import '../core/app_dates.dart';
+import '../screens/home/home_colors.dart';
+import '../screens/home/home_header.dart';
+import 'progress_ring.dart';
+
+/// The blue block on Home: greeting, this week's workouts and the goal ring.
+class HomeTop extends StatelessWidget {
+  const HomeTop({
+    super.key,
+    required this.name,
+    required this.count,
+    required this.goal,
+    required this.height,
+  });
+
+  final String name;
+  final int count;
+  final int? goal;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final small = textTheme.bodyMedium?.copyWith(color: HomeColors.blueTint);
+    final white = HomeColors.surface;
+
+    return HomeHeader(
+      color: HomeColors.blue,
+      laneColor: HomeColors.blueLane,
+      height: height,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Date, greeting and the user's initial
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(formatDate(DateTime.now()), style: small),
+                    Text(
+                      'Hi $name',
+                      style: textTheme.titleLarge?.copyWith(color: white),
+                    ),
+                  ],
+                ),
+              ),
+              CircleAvatar(
+                backgroundColor: white,
+                child: Text(
+                  name.isEmpty ? '' : name[0],
+                  style: textTheme.titleLarge,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          // The big number with the ring beside it
+          Row(
+            children: [
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text(
+                        '$count',
+                        style: textTheme.displayLarge?.copyWith(color: white),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        goal == null ? 'no goal set' : 'of $goal',
+                        style: textTheme.displaySmall?.copyWith(color: white),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              ProgressRing(
+                value: count.toDouble(),
+                target: (goal ?? 0).toDouble(),
+                color: HomeColors.orange,
+                trackColor: HomeColors.blueLane,
+                size: 88,
+                strokeWidth: 12,
+                child: Icon(Icons.fitness_center_rounded, color: white),
+              ),
+            ],
+          ),
+          Text('workouts this week', style: small),
+        ],
+      ),
+    );
+  }
+}

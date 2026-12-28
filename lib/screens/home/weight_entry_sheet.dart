@@ -7,13 +7,18 @@ import '../../core/progress_stats.dart';
 import '../../models/weight_log.dart';
 import '../../notifiers/weight_notifier.dart';
 import 'delete_weight_dialog.dart';
+import 'home_colors.dart';
+import 'home_theme.dart';
 
 /// Opens the sheet: empty for a new weight, or filled to edit [existing].
 Future<void> showWeightEntrySheet(BuildContext context, [WeightLog? existing]) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true, // lets the sheet move above the keyboard
-    builder: (context) => WeightEntrySheet(existing: existing),
+    backgroundColor: HomeColors.background,
+    // The theme goes around the sheet, so its dialogs use it too
+    builder: (context) =>
+        HomeTheme(child: WeightEntrySheet(existing: existing)),
   );
 }
 
@@ -152,6 +157,9 @@ class _WeightEntrySheetState extends ConsumerState<WeightEntrySheet> {
             ),
             if (!isNew)
               TextButton(
+                style: TextButton.styleFrom(
+                  foregroundColor: theme.colorScheme.error,
+                ),
                 onPressed: _isBusy ? null : _delete,
                 child: const Text('Delete weight'),
               ),

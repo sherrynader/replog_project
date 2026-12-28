@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// The card on Home that opens the suggested workout.
+import '../screens/home/home_colors.dart';
+
+/// The ink card on Home that opens the suggested workout.
 class SuggestionCard extends StatelessWidget {
   const SuggestionCard({
     super.key,
@@ -16,13 +18,42 @@ class SuggestionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final small = textTheme.bodyMedium?.copyWith(color: HomeColors.blueTint);
 
-    return Card(
-      child: ListTile(
+    return Material(
+      color: HomeColors.ink,
+      borderRadius: BorderRadius.circular(24),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
         onTap: onTap,
-        title: Text(title, style: textTheme.titleLarge),
-        subtitle: Text('Suggested for you. $reason'),
-        trailing: const Icon(Icons.arrow_forward_rounded),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Suggested for you', style: small),
+                    Text(
+                      title,
+                      style: textTheme.displaySmall?.copyWith(
+                        color: HomeColors.surface,
+                      ),
+                    ),
+                    Text(reason, style: small),
+                  ],
+                ),
+              ),
+              const CircleAvatar(
+                radius: 24,
+                backgroundColor: HomeColors.orange,
+                foregroundColor: HomeColors.ink,
+                child: Icon(Icons.arrow_forward_rounded),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

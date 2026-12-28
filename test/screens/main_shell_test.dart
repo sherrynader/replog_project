@@ -1,10 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:replog/app.dart';
 import 'package:replog/core/app_router.dart';
+import 'package:replog/screens/home/home_theme.dart';
 
 void main() {
+  setUpAll(() => HomeTheme.useGoogleFonts = false);
+
   /// ProviderScope is added here because main.dart does not have it yet.
   Future<void> pumpApp(WidgetTester tester) async {
     appRouter.go('/');
@@ -12,14 +14,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder tab(String label) => find.descendant(
-    of: find.byType(NavigationBar),
-    matching: find.text(label),
-  );
+  Finder tab(String label) => find.byTooltip(label);
 
   testWidgets('each bottom tab opens its screen', (tester) async {
     await pumpApp(tester);
-    expect(find.text('Workouts this week'), findsOneWidget);
+    expect(find.text('workouts this week'), findsOneWidget);
 
     await tester.tap(tab('Workouts'));
     await tester.pumpAndSettle();
@@ -39,7 +38,7 @@ void main() {
 
     await tester.tap(tab('Home'));
     await tester.pumpAndSettle();
-    expect(find.text('Workouts this week'), findsOneWidget);
+    expect(find.text('workouts this week'), findsOneWidget);
   });
 
   testWidgets('Home opens progress and the weight sheet', (tester) async {

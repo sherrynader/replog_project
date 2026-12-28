@@ -3,10 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/app_dates.dart';
 import '../../core/progress_stats.dart';
+import '../../models/weight_log.dart';
 import '../../models/workout.dart';
 import '../../notifiers/weight_notifier.dart';
+import '../../widgets/minutes_card.dart';
+import '../../widgets/page_header.dart';
+import '../../widgets/progress_highlights.dart';
 import '../../widgets/stat_list.dart';
+import '../../widgets/week_bar_chart.dart';
 import 'data_state.dart';
+import 'home_colors.dart';
 import 'sample_data.dart';
 import 'weight_entry_sheet.dart';
 
@@ -19,43 +25,84 @@ class ProgressScreen extends ConsumerWidget {
     final state = ref.watch(sampleWorkoutsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Progress')),
       body: DataState(
         state: state,
         onRetry: () => ref.invalidate(sampleWorkoutsProvider),
-        child: _buildLists(context, ref, state.items),
+        child: _buildContent(context, ref, state.items),
       ),
     );
   }
 
-  Widget _buildLists(
+  Widget _buildContent(
     BuildContext context,
     WidgetRef ref,
     List<Workout> workouts,
   ) {
     final weeks = weeklyStats(workouts, ref.watch(sampleActivitiesProvider));
     final weights = ref.watch(weightLogsProvider).items;
+    final lifts = bestLifts(workouts);
+    final white = Theme.of(context).textTheme.bodyMedium?.copyWith(
+      color: HomeColors.surface,
+    );
 
-    return ListView(
-      padding: const EdgeInsets.all(20),
+    return Column(
       children: [
-        StatList(
-          title: 'Workouts per week',
-          rows: [
-            for (final week in weeks)
-              (
-                label: formatDate(week.weekStart),
-                value: '${week.workoutCount}',
+        Expanded(
+          child: ListView(
+            padding: EdgeInsets.zero,
+            children: [
+              // Ink block with the workouts chart
+              PageHeader(
+                color: HomeColors.ink,
+                laneColor: HomeColors.inkLane,
+                height: 320,
+                heading: 'Progress',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Workouts per week', style: white),
+                    const SizedBox(height: 8),
+                    // Fixed room, so the bars grow up from the bottom
+                    SizedBox(height: 152, child: WeekBarChart(weeks: weeks)),
+                  ],
+                ),
               ),
-          ],
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: _buildCards(context, weeks, weights, lifts),
+              ),
+            ],
+          ),
         ),
-        StatList(
-          title: 'Minutes per week',
-          rows: [
-            for (final week in weeks)
-              (label: formatDate(week.weekStart), value: '${week.minutes} min'),
-          ],
+        SafeArea(
+          top: false,
+          minimum: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          child: FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: HomeColors.ink,
+              foregroundColor: HomeColors.surface,
+            ),
+            onPressed: () => showWeightEntrySheet(context),
+            child: const Text('Add weight'),
+          ),
         ),
+      ],
+    );
+  }
+
+  Widget _buildCards(
+    BuildContext context,
+    List<WeekStats> weeks,
+    List<WeightLog> weights,
+    List<BestLift> lifts,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ProgressHighlights(weights: weights, lifts: lifts),
+        const SizedBox(height: 12),
+        MinutesCard(weeks: weeks),
+        const SizedBox(height: 12),
         StatList(
           title: 'Weights',
           emptyText: 'Add your first weight.',
@@ -68,21 +115,17 @@ class ProgressScreen extends ConsumerWidget {
           ],
           onRowTap: (index) => showWeightEntrySheet(context, weights[index]),
         ),
+        const SizedBox(height: 12),
         StatList(
           title: 'Best lifts',
           emptyText: 'Record a workout with weights to see these.',
           rows: [
-            for (final lift in bestLifts(workouts))
+            for (final lift in lifts)
               (
                 label: lift.exerciseName,
                 value: '${formatKg(lift.weightKg)} kg',
               ),
           ],
-        ),
-        const SizedBox(height: 16),
-        FilledButton(
-          onPressed: () => showWeightEntrySheet(context),
-          child: const Text('Add weight'),
         ),
       ],
     );
