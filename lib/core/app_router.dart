@@ -1,0 +1,83 @@
+import 'package:go_router/go_router.dart';
+
+import '../screens/home/home_theme.dart';
+import '../screens/home/main_shell.dart';
+import '../screens/home/placeholder_screen.dart';
+import '../screens/home/progress_screen.dart';
+import '../screens/home/suggestion_screen.dart';
+
+/// Every route in the app. Open screens only by these paths.
+/// A PlaceholderScreen is replaced by the real screen when its owner adds it.
+/// The five tabs are not routes: they sit inside / (see MainShell).
+final appRouter = GoRouter(
+  routes: [
+    // Member 1: becomes AuthGate, which shows MainShell after login
+    GoRoute(path: '/', builder: (context, state) => const MainShell()),
+    GoRoute(
+      path: '/register',
+      builder: (context, state) =>
+          const PlaceholderScreen(name: 'Register', owner: 1),
+    ),
+    GoRoute(
+      path: '/profile/edit',
+      builder: (context, state) =>
+          const PlaceholderScreen(name: 'Edit profile', owner: 1),
+    ),
+
+    // Member 2
+    GoRoute(
+      path: '/exercises/details',
+      builder: (context, state) =>
+          const PlaceholderScreen(name: 'Exercise details', owner: 2),
+    ),
+    GoRoute(
+      path: '/exercises/form',
+      builder: (context, state) =>
+          const PlaceholderScreen(name: 'Exercise form', owner: 2),
+    ),
+    GoRoute(
+      path: '/exercises/picker',
+      builder: (context, state) =>
+          const PlaceholderScreen(name: 'Exercise picker', owner: 2),
+    ),
+
+    // Member 3: these screens exist, but import files that are still missing
+    GoRoute(
+      path: '/workouts/details',
+      builder: (context, state) =>
+          const PlaceholderScreen(name: 'Workout details', owner: 3),
+    ),
+    GoRoute(
+      path: '/workouts/form',
+      builder: (context, state) =>
+          const PlaceholderScreen(name: 'Workout form', owner: 3),
+    ),
+
+    // Member 4
+    GoRoute(
+      path: '/activity/form',
+      builder: (context, state) =>
+          const PlaceholderScreen(name: 'Activity form', owner: 4),
+    ),
+    GoRoute(
+      path: '/goals',
+      builder: (context, state) =>
+          const PlaceholderScreen(name: 'Goals', owner: 4),
+    ),
+    GoRoute(
+      path: '/goals/form',
+      builder: (context, state) =>
+          const PlaceholderScreen(name: 'Goal form', owner: 4),
+    ),
+
+    // Member 5
+    GoRoute(
+      path: '/progress',
+      builder: (context, state) => const HomeTheme(child: ProgressScreen()),
+    ),
+    GoRoute(
+      path: '/suggestion',
+      builder: (context, state) => const HomeTheme(child: SuggestionScreen()),
+    ),
+  ],
+);
