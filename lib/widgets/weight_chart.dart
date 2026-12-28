@@ -53,10 +53,13 @@ class WeightChart extends StatelessWidget {
         ),
         Text('${formatKg(kilos.reduce(min))} kg lowest'),
         const SizedBox(height: 4),
-        // The first and last day under the two ends
-        Row(
+        // The first and last day under the two ends. With very large text
+        // they go on two lines.
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 12,
           children: [
-            Expanded(child: Text(formatDate(shown.first.logDate))),
+            Text(formatDate(shown.first.logDate)),
             Text(formatDate(shown.last.logDate)),
           ],
         ),

@@ -60,31 +60,50 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
 
     return Column(
       children: [
-        _buildHeader(muscle, reason),
         Expanded(
+          // The header scrolls too, so large text never runs out of room
           child: ListView(
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.zero,
             children: [
-              MuscleSetsCard(
-                sets: sets,
-                suggested: suggested,
-                selected: muscle,
-                onSelect: (tapped) => setState(() => _picked = tapped),
+              _buildHeader(muscle, reason),
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: _buildCards(workouts, sets, suggested, muscle, picks),
               ),
-              const SizedBox(height: 12),
-              if (picks.isEmpty) const Text('No exercises to suggest yet.'),
-              for (final pick in picks)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: ExercisePickCard(
-                    pick: pick,
-                    last: lastDone(workouts, pick.exerciseId!),
-                  ),
-                ),
             ],
           ),
         ),
         if (picks.isNotEmpty) _buildButton(picks),
+      ],
+    );
+  }
+
+  Widget _buildCards(
+    List<Workout> workouts,
+    Map<String, int> sets,
+    String suggested,
+    String muscle,
+    List<WorkoutExercise> picks,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MuscleSetsCard(
+          sets: sets,
+          suggested: suggested,
+          selected: muscle,
+          onSelect: (tapped) => setState(() => _picked = tapped),
+        ),
+        const SizedBox(height: 12),
+        if (picks.isEmpty) const Text('No exercises to suggest yet.'),
+        for (final pick in picks)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: ExercisePickCard(
+              pick: pick,
+              last: lastDone(workouts, pick.exerciseId!),
+            ),
+          ),
       ],
     );
   }

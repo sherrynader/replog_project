@@ -78,11 +78,12 @@ class _StatListState extends State<StatList> {
 
     return InkWell(
       onTap: widget.onRowTap == null ? null : () => widget.onRowTap!(index),
-      child: Padding(
-        // Taller when tappable, so it is easy to hit
-        padding: EdgeInsets.symmetric(
-          vertical: widget.onRowTap == null ? 4 : 12,
+      child: Container(
+        // A tappable row is at least 48 high, so it is easy to hit
+        constraints: BoxConstraints(
+          minHeight: widget.onRowTap == null ? 0 : 48,
         ),
+        padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(
           children: [
             Expanded(

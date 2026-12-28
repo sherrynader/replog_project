@@ -14,21 +14,30 @@ class MainShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      backgroundColor: HomeColors.background,
-      // IndexedStack keeps every tab alive, so scroll positions are not lost
-      body: IndexedStack(
-        index: ref.watch(tabIndexProvider),
-        children: const [
-          HomeTheme(child: HomeScreen()),
-          // TODO: WorkoutHistoryScreen, once the files it imports exist
-          PlaceholderScreen(name: 'Workouts', owner: 3),
-          PlaceholderScreen(name: 'Exercises', owner: 2),
-          PlaceholderScreen(name: 'Activity', owner: 4),
-          PlaceholderScreen(name: 'Profile', owner: 1),
-        ],
+    final tab = ref.watch(tabIndexProvider);
+
+    return PopScope(
+      // Back leaves the app only from Home; other tabs go to Home first
+      canPop: tab == 0,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) ref.read(tabIndexProvider.notifier).select(0);
+      },
+      child: Scaffold(
+        backgroundColor: HomeColors.background,
+        // IndexedStack keeps every tab alive, so scroll positions are not lost
+        body: IndexedStack(
+          index: tab,
+          children: const [
+            HomeTheme(child: HomeScreen()),
+            // TODO: WorkoutHistoryScreen, once the files it imports exist
+            PlaceholderScreen(name: 'Workouts', owner: 3),
+            PlaceholderScreen(name: 'Exercises', owner: 2),
+            PlaceholderScreen(name: 'Activity', owner: 4),
+            PlaceholderScreen(name: 'Profile', owner: 1),
+          ],
+        ),
+        bottomNavigationBar: const HomeTheme(child: BottomBar()),
       ),
-      bottomNavigationBar: const HomeTheme(child: BottomBar()),
     );
   }
 }

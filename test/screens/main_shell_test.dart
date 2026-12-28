@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:replog/app.dart';
@@ -39,6 +40,39 @@ void main() {
     await tester.tap(tab('Home'));
     await tester.pumpAndSettle();
     expect(find.text('workouts this week'), findsOneWidget);
+  });
+
+  testWidgets('screen readers hear which tab is selected', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpApp(tester);
+    await tester.tap(tab('Activity'));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Activity').last),
+      isSemantics(isSelected: true, isButton: true, hasTapAction: true),
+    );
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Home').last),
+      isSemantics(isSelected: false, isButton: true),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('back goes to Home before leaving the app', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(tab('Activity'));
+    await tester.pumpAndSettle();
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('workouts this week'), findsOneWidget);
+
+    // On Home nothing holds the app back any more
+    final scope = tester.widget<PopScope>(
+      find.byWidgetPredicate((widget) => widget is PopScope).first,
+    );
+    expect(scope.canPop, isTrue);
   });
 
   testWidgets('Home opens progress and the weight sheet', (tester) async {

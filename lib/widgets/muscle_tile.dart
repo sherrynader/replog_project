@@ -53,27 +53,34 @@ class MuscleTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Name on the left, sets on the right
-                Row(
+                // Name on the left, sets on the right. With very large text
+                // the sets move to a second line.
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 4,
                   children: [
-                    Expanded(
-                      // Shrinks a long name instead of breaking it
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(name, style: style),
-                      ),
+                    // Shrinks a long name instead of breaking it
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(name, style: style),
                     ),
-                    const SizedBox(width: 4),
-                    if (isReached)
-                      const Icon(
-                        Icons.check_rounded,
-                        size: 16,
-                        color: HomeColors.teal,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (isReached)
+                            const Icon(
+                              Icons.check_rounded,
+                              size: 16,
+                              color: HomeColors.teal,
+                            ),
+                          Text(
+                            isReached ? '$sets' : '$sets/$weeklySetTarget',
+                            style: style,
+                          ),
+                        ],
                       ),
-                    Text(
-                      isReached ? '$sets' : '$sets/$weeklySetTarget',
-                      style: style,
                     ),
                   ],
                 ),
