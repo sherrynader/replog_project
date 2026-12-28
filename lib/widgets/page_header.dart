@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../screens/home/home_colors.dart';
+import '../core/app_colors.dart';
 import '../screens/home/home_header.dart';
 
 /// The top block of a page you can go back from.
@@ -42,7 +42,7 @@ class PageHeader extends StatelessWidget {
                 onPressed: () => context.canPop() ? context.pop() : null,
                 tooltip: 'Back',
                 icon: const Icon(Icons.arrow_back_rounded),
-                color: HomeColors.surface,
+                color: AppColors.surface,
                 style: IconButton.styleFrom(backgroundColor: laneColor),
               ),
               const SizedBox(width: 12),
@@ -50,7 +50,7 @@ class PageHeader extends StatelessWidget {
                 child: Text(
                   heading,
                   style: textTheme.titleLarge?.copyWith(
-                    color: HomeColors.surface,
+                    color: AppColors.surface,
                   ),
                 ),
               ),

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/app_colors.dart';
 import '../../notifiers/tab_index_notifier.dart';
 import '../../widgets/bottom_bar.dart';
-import 'home_colors.dart';
 import 'home_screen.dart';
 import 'home_theme.dart';
 import 'placeholder_screen.dart';
@@ -23,7 +23,7 @@ class MainShell extends ConsumerWidget {
         if (!didPop) ref.read(tabIndexProvider.notifier).select(0);
       },
       child: Scaffold(
-        backgroundColor: HomeColors.background,
+        backgroundColor: AppColors.background,
         // IndexedStack keeps every tab alive, so scroll positions are not lost
         body: IndexedStack(
           index: tab,

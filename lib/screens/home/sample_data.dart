@@ -74,10 +74,7 @@ final sampleWorkoutsProvider = Provider<ListState<Workout>>(
 );
 
 final sampleActivitiesProvider = Provider<List<DatedMinutes>>(
-  (ref) => [
-    (date: _daysAgo(0), minutes: 42),
-    (date: _daysAgo(8), minutes: 30),
-  ],
+  (ref) => [(date: _daysAgo(0), minutes: 42), (date: _daysAgo(8), minutes: 30)],
 );
 
 final sampleWaterProvider = Provider<List<DatedWater>>(

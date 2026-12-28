@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/app_colors.dart';
 import '../../core/suggestion_rules.dart';
 import '../../models/workout.dart';
 import '../../models/workout_exercise.dart';
+import '../../widgets/app_button.dart';
 import '../../widgets/exercise_pick_card.dart';
 import '../../widgets/muscle_sets_card.dart';
 import '../../widgets/page_header.dart';
 import 'data_state.dart';
-import 'home_colors.dart';
 import 'sample_data.dart';
 
 /// Up to 4 exercises for the least-trained muscle group, or the one tapped.
@@ -112,8 +113,8 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     return PageHeader(
-      color: HomeColors.blue,
-      laneColor: HomeColors.blueLane,
+      color: AppColors.blue,
+      laneColor: AppColors.blueLane,
       heading: 'Suggested workout',
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -121,12 +122,12 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
         children: [
           Text(
             dayTitle(muscle),
-            style: textTheme.displaySmall?.copyWith(color: HomeColors.surface),
+            style: textTheme.displaySmall?.copyWith(color: AppColors.surface),
           ),
           const SizedBox(height: 4),
           Text(
             reason,
-            style: textTheme.bodyMedium?.copyWith(color: HomeColors.blueTint),
+            style: textTheme.bodyMedium?.copyWith(color: AppColors.blueTint),
           ),
         ],
       ),
@@ -137,11 +138,11 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-      child: FilledButton(
+      child: AppButton(
+        label: 'Use this workout',
         // TODO: pass extra: WorkoutFormArgs(suggested: picks) once
         // Member 3's form compiles.
         onPressed: () => context.push('/workouts/form'),
-        child: const Text('Use this workout'),
       ),
     );
   }

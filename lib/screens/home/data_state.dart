@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../core/list_state.dart';
+import '../../widgets/state_views.dart';
 
-/// Temporary loading and error views, until Member 2 adds state_views.dart.
-/// Shows [child] once there is data to show.
+/// Picks what a screen shows: the shared loading view, the shared error view
+/// with Retry, or [child] once there is data to show.
 class DataState extends StatelessWidget {
   const DataState({
     super.key,
@@ -28,25 +29,13 @@ class DataState extends StatelessWidget {
     return SafeArea(
       child: Stack(
         children: [
+          state.isLoading
+              ? const LoadingView()
+              : ErrorView(message: error!, onRetry: onRetry),
+          // Screens opened from Home still need a way back
           if (Navigator.canPop(context)) const BackButton(),
-          Center(
-            child: state.isLoading
-                ? const CircularProgressIndicator()
-                : _buildError(error!),
-          ),
         ],
       ),
-    );
-  }
-
-  Widget _buildError(String error) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(error, textAlign: TextAlign.center),
-        const SizedBox(height: 12),
-        TextButton(onPressed: onRetry, child: const Text('Retry')),
-      ],
     );
   }
 }

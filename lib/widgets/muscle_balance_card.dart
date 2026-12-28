@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../core/suggestion_rules.dart';
+import 'app_card.dart';
 import 'muscle_radar.dart';
 
 /// Which muscles got the most sets in the last 30 days.
@@ -27,33 +28,30 @@ class MuscleBalanceCard extends StatelessWidget {
     // At least the weekly target, so a few sets do not look like a lot
     final most = max(busiest, weeklySetTarget);
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('Muscle balance', style: textTheme.titleLarge),
-            if (busiest == 0)
-              const Text('Record a workout to see your balance.')
-            else ...[
-              Text('Sets in 30 days. Outer ring: $most'),
-              LayoutBuilder(
-                builder: (context, box) => Center(
-                  child: Semantics(
-                    label: _spoken,
-                    excludeSemantics: true,
-                    child: MuscleRadar(
-                      sets: sets,
-                      most: most,
-                      side: min(box.maxWidth, 280),
-                    ),
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Muscle balance', style: textTheme.titleLarge),
+          if (busiest == 0)
+            const Text('Record a workout to see your balance.')
+          else ...[
+            Text('Sets in 30 days. Outer ring: $most'),
+            LayoutBuilder(
+              builder: (context, box) => Center(
+                child: Semantics(
+                  label: _spoken,
+                  excludeSemantics: true,
+                  child: MuscleRadar(
+                    sets: sets,
+                    most: most,
+                    side: min(box.maxWidth, 280),
                   ),
                 ),
               ),
-            ],
+            ),
           ],
-        ),
+        ],
       ),
     );
   }

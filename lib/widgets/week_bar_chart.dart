@@ -2,9 +2,9 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../core/app_colors.dart';
 import '../core/app_dates.dart';
 import '../core/progress_stats.dart';
-import '../screens/home/home_colors.dart';
 
 /// Workouts per week as bars, with a line at the weekly goal. The last bar is
 /// this week, in orange. A bar is 20 high per workout, less if that won't fit.
@@ -26,7 +26,7 @@ class WeekBarChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final white = textTheme.bodyMedium?.copyWith(color: HomeColors.surface);
+    final white = textTheme.bodyMedium?.copyWith(color: AppColors.surface);
     // The goal counts too, so its line is always inside the chart
     final most = weeks.map((week) => week.workoutCount).fold(goal ?? 0, max);
     final step = most > 5 ? 100 / most : 20.0;
@@ -54,7 +54,7 @@ class WeekBarChart extends StatelessWidget {
                   bottom: 4 + goal! * step,
                   // Taps go through the line to the bar
                   child: IgnorePointer(
-                    child: Container(height: 2, color: HomeColors.blueTint),
+                    child: Container(height: 2, color: AppColors.blueTint),
                   ),
                 ),
             ],
@@ -82,8 +82,8 @@ class WeekBarChart extends StatelessWidget {
   Widget _buildBar(int index, WeekStats week, double step, TextStyle? style) {
     final isSelected = index == selected;
     final color = index == weeks.length - 1
-        ? HomeColors.orange
-        : HomeColors.blueLane;
+        ? AppColors.orange
+        : AppColors.blueLane;
 
     return Semantics(
       button: true,
@@ -126,7 +126,7 @@ class WeekBarChart extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
             // A white edge marks the tapped week
             border: isSelected
-                ? Border.all(color: HomeColors.surface, width: 2)
+                ? Border.all(color: AppColors.surface, width: 2)
                 : null,
           ),
         ),

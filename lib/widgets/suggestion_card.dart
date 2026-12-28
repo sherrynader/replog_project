@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../screens/home/home_colors.dart';
+import '../core/app_colors.dart';
+import 'app_card.dart';
 
 /// The ink card on Home that opens the suggested workout.
 class SuggestionCard extends StatelessWidget {
@@ -18,42 +19,35 @@ class SuggestionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final small = textTheme.bodyMedium?.copyWith(color: HomeColors.blueTint);
+    final small = textTheme.bodyMedium?.copyWith(color: AppColors.blueTint);
 
-    return Material(
-      color: HomeColors.ink,
-      borderRadius: BorderRadius.circular(24),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Suggested for you', style: small),
-                    Text(
-                      title,
-                      style: textTheme.displaySmall?.copyWith(
-                        color: HomeColors.surface,
-                      ),
-                    ),
-                    Text(reason, style: small),
-                  ],
+    return AppCard(
+      color: AppColors.ink,
+      onTap: onTap,
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Suggested for you', style: small),
+                Text(
+                  title,
+                  style: textTheme.displaySmall?.copyWith(
+                    color: AppColors.surface,
+                  ),
                 ),
-              ),
-              const CircleAvatar(
-                radius: 24,
-                backgroundColor: HomeColors.orange,
-                foregroundColor: HomeColors.ink,
-                child: Icon(Icons.arrow_forward_rounded),
-              ),
-            ],
+                Text(reason, style: small),
+              ],
+            ),
           ),
-        ),
+          const CircleAvatar(
+            radius: 24,
+            backgroundColor: AppColors.orange,
+            foregroundColor: AppColors.ink,
+            child: Icon(Icons.arrow_forward_rounded),
+          ),
+        ],
       ),
     );
   }

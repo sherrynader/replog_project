@@ -2,10 +2,10 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../core/app_colors.dart';
 import '../core/app_dates.dart';
 import '../core/progress_stats.dart';
 import '../models/weight_log.dart';
-import '../screens/home/home_colors.dart';
 import 'line_segment.dart';
 
 /// A dot for each weigh-in and a line through the 7-day averages, for the
@@ -94,7 +94,7 @@ class WeightChart extends StatelessWidget {
           LineSegment(
             from: line[i - 1],
             to: line[i],
-            color: HomeColors.teal,
+            color: AppColors.teal,
             thickness: 3,
           ),
         for (final log in shown)
@@ -104,7 +104,7 @@ class WeightChart extends StatelessWidget {
             top: point(log, log.weightKg).dy - 5,
             child: const CircleAvatar(
               radius: 5,
-              backgroundColor: HomeColors.blue,
+              backgroundColor: AppColors.blue,
             ),
           ),
       ],

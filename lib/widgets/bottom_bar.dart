@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/app_colors.dart';
 import '../notifiers/tab_index_notifier.dart';
-import '../screens/home/home_colors.dart';
 import 'bottom_bar_item.dart';
 
 /// The floating ink pill with the five tabs.
@@ -28,7 +28,7 @@ class BottomBar extends ConsumerWidget {
         height: 64,
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: HomeColors.ink,
+          color: AppColors.ink,
           borderRadius: BorderRadius.circular(32),
         ),
         child: Row(

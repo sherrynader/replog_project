@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../core/app_colors.dart';
 import '../core/progress_stats.dart';
 import '../models/weight_log.dart';
-import '../screens/home/home_colors.dart';
+import 'app_card.dart';
 import 'card_link.dart';
 
 /// How far the latest weight is from the target.
@@ -23,16 +24,13 @@ class TargetWeightCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('Target weight', style: textTheme.titleLarge),
-            ..._buildBody(),
-          ],
-        ),
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Target weight', style: textTheme.titleLarge),
+          ..._buildBody(),
+        ],
       ),
     );
   }
@@ -55,8 +53,8 @@ class TargetWeightCard extends StatelessWidget {
       const SizedBox(height: 8),
       LinearProgressIndicator(
         value: targetShare(start, now, goal),
-        color: HomeColors.teal,
-        backgroundColor: HomeColors.background,
+        color: AppColors.teal,
+        backgroundColor: AppColors.background,
         minHeight: 10,
         borderRadius: BorderRadius.circular(5),
       ),

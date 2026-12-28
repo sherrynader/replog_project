@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../core/app_colors.dart';
 import '../core/app_dates.dart';
 import '../core/progress_stats.dart';
-import '../screens/home/home_colors.dart';
 import '../screens/home/home_header.dart';
 import 'card_link.dart';
 import 'progress_ring.dart';
@@ -31,12 +31,12 @@ class HomeTop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final small = textTheme.bodyMedium?.copyWith(color: HomeColors.blueTint);
-    final white = HomeColors.surface;
+    final small = textTheme.bodyMedium?.copyWith(color: AppColors.blueTint);
+    final white = AppColors.surface;
 
     return HomeHeader(
-      color: HomeColors.blue,
-      laneColor: HomeColors.blueLane,
+      color: AppColors.blue,
+      laneColor: AppColors.blueLane,
       height: height,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,8 +93,8 @@ class HomeTop extends StatelessWidget {
               ProgressRing(
                 value: count.toDouble(),
                 target: (goal ?? 0).toDouble(),
-                color: HomeColors.orange,
-                trackColor: HomeColors.blueLane,
+                color: AppColors.orange,
+                trackColor: AppColors.blueLane,
                 size: 88,
                 strokeWidth: 12,
                 child: Icon(Icons.fitness_center_rounded, color: white),

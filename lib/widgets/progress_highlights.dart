@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../core/app_colors.dart';
 import '../core/app_dates.dart';
 import '../core/progress_stats.dart';
 import '../models/weight_log.dart';
-import '../screens/home/home_colors.dart';
 import 'number_card.dart';
 
 /// The latest weight and the heaviest lift, side by side.
@@ -47,7 +47,7 @@ class ProgressHighlights extends StatelessWidget {
               icon: Icons.monitor_weight_rounded,
               number: latest == null ? '0' : formatKg(latest.weightKg),
               unit: 'kg',
-              color: HomeColors.tealTint,
+              color: AppColors.tealTint,
               child: Text(_change),
             ),
           ),
@@ -58,7 +58,7 @@ class ProgressHighlights extends StatelessWidget {
               icon: Icons.emoji_events_rounded,
               number: best == null ? '0' : formatKg(best.weightKg),
               unit: 'kg',
-              color: HomeColors.orangeTint,
+              color: AppColors.orangeTint,
               child: Text(best?.exerciseName ?? 'No lifts yet'),
             ),
           ),
