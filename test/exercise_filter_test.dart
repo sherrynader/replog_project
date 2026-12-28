@@ -3,9 +3,13 @@ import 'package:replog/models/exercise.dart';
 import 'package:replog/screens/exercises/exercise_filter.dart';
 
 void main() {
-  const squat = Exercise(name: 'Squat', muscleGroup: 'legs');
-  const legPress = Exercise(name: 'Leg press', muscleGroup: 'legs');
-  const benchPress = Exercise(name: 'Bench press', muscleGroup: 'chest');
+  const squat = Exercise(id: '1', name: 'Squat', muscleGroup: 'legs');
+  const legPress = Exercise(id: '2', name: 'Leg press', muscleGroup: 'legs');
+  const benchPress = Exercise(
+    id: '3',
+    name: 'Bench press',
+    muscleGroup: 'chest',
+  );
   const all = [squat, legPress, benchPress];
 
   test('no search and no muscle keeps every exercise', () {
@@ -22,6 +26,24 @@ void main() {
 
   test('search and muscle must both match', () {
     expect(filterExercises(all, search: 'press', muscle: 'legs'), [legPress]);
+  });
+
+  test('favourites, search and muscle must all match', () {
+    const favoriteIds = {'2', '3'};
+    expect(filterExercises(all, favoriteIds: favoriteIds), [
+      legPress,
+      benchPress,
+    ]);
+    expect(
+      filterExercises(
+        all,
+        search: 'press',
+        muscle: 'legs',
+        favoriteIds: favoriteIds,
+      ),
+      [legPress],
+    );
+    expect(filterExercises(all, favoriteIds: {}), isEmpty);
   });
 
   test('the result is empty when nothing matches', () {

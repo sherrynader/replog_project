@@ -65,6 +65,65 @@ class ExercisesNotifier extends Notifier<ListState<Exercise>> {
     }
   }
 
+  /// Saves a new exercise. Returns true when it worked.
+  Future<bool> addItem(Exercise exercise) {
+    return _save('Adding', () async {
+      // The database fills in the id and the owner.
+      await supabase.from('exercises').insert(exercise.toMap());
+    });
+  }
+
+  /// Saves the changes to one of the user's own exercises.
+  Future<bool> editItem(Exercise exercise) async {
+    if (!_canChange(exercise.id)) return false;
+
+    return _save('Editing', () async {
+      // single() fails when the database did not change exactly one row.
+      await supabase
+          .from('exercises')
+          .update(exercise.toMap())
+          .eq('id', exercise.id!)
+          .select('id')
+          .single();
+    });
+  }
+
+  /// Deletes one of the user's own exercises.
+  Future<bool> deleteItem(String id) async {
+    if (!_canChange(id)) return false;
+
+    return _save('Deleting', () async {
+      await supabase
+          .from('exercises')
+          .delete()
+          .eq('id', id)
+          .select('id')
+          .single();
+    });
+  }
+
+  /// Runs one change, then loads the list again. When the change fails, the
+  /// list stays as it was and the screen gets false.
+  Future<bool> _save(String action, Future<void> Function() change) async {
+    if (_userId == null) return false;
+
+    try {
+      await change();
+    } catch (error) {
+      debugPrint('$action the exercise failed: $error');
+      return false;
+    }
+
+    await load();
+    return true;
+  }
+
+  /// Starter exercises belong to nobody, so the app may not change them.
+  /// The security rules in the database check this again.
+  bool _canChange(String? id) {
+    return state.items.any((item) => item.id == id && item.isMine);
+  }
+
   bool _isCurrentUser(String userId) => ref.mounted && userId == _userId;
 
   /// Sorts from A to Z. Small and capital letters count as the same.

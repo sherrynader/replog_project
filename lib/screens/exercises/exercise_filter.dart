@@ -1,11 +1,13 @@
 import '../../models/exercise.dart';
 
-/// Returns the exercises that match the search text and the muscle group.
-/// An empty [search] matches every name, and a null [muscle] every group.
+/// Returns the exercises that match the search text, the muscle group and
+/// the favourites. An empty [search] matches every name, a null [muscle]
+/// every group, and null [favoriteIds] means the favourites filter is off.
 List<Exercise> filterExercises(
   List<Exercise> exercises, {
   String search = '',
   String? muscle,
+  Set<String>? favoriteIds,
 }) {
   final text = search.trim().toLowerCase();
 
@@ -13,9 +15,11 @@ List<Exercise> filterExercises(
   for (final exercise in exercises) {
     final nameMatches = exercise.name.toLowerCase().contains(text);
     final muscleMatches = muscle == null || exercise.muscleGroup == muscle;
+    final favoriteMatches =
+        favoriteIds == null || favoriteIds.contains(exercise.id);
 
-    // Both must be true for the exercise to stay in the list.
-    if (nameMatches && muscleMatches) result.add(exercise);
+    // All three must be true for the exercise to stay in the list.
+    if (nameMatches && muscleMatches && favoriteMatches) result.add(exercise);
   }
   return result;
 }

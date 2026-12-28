@@ -1,25 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/app_colors.dart';
 import '../../models/exercise.dart';
+import '../../notifiers/exercises_notifier.dart';
+import 'exercise_actions.dart';
 import 'exercise_details_header.dart';
 import 'exercise_info_card.dart';
 import 'exercise_step_card.dart';
 import 'muscle_style.dart';
 
 /// Everything about one exercise.
-class ExerciseDetailsScreen extends StatelessWidget {
+class ExerciseDetailsScreen extends ConsumerWidget {
   const ExerciseDetailsScreen({super.key, required this.exercise});
 
   final Exercise exercise;
 
   @override
-  Widget build(BuildContext context) {
-    // Makes the header taller when the user chose a larger font size.
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Use the newest version from the list, so an edit shows here at once.
+    var current = exercise;
+    for (final item in ref.watch(exercisesProvider).items) {
+      if (item.id == exercise.id) current = item;
+    }
+
+    // Makes the header taller for a larger font size or a long name.
     final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
-    final headerHeight = 320 * textScale;
+    final headerHeight = (current.name.length > 30 ? 376 : 336) * textScale;
 
     // Dark status bar icons, because the header has a light colour.
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -31,7 +40,7 @@ class ExerciseDetailsScreen extends StatelessWidget {
             children: [
               // Back layer: the coloured top.
               ExerciseDetailsHeader(
-                exercise: exercise,
+                exercise: current,
                 height: headerHeight,
                 onBack: () => context.pop(),
               ),
@@ -40,10 +49,12 @@ class ExerciseDetailsScreen extends StatelessWidget {
                 padding: EdgeInsets.fromLTRB(20, headerHeight - 36, 20, 24),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 24,
                   children: [
-                    _buildInfoCards(),
-                    const SizedBox(height: 24),
-                    _buildSteps(context),
+                    _buildInfoCards(current),
+                    _buildSteps(context, current),
+                    // Starter exercises cannot be changed.
+                    if (current.isMine) ExerciseActions(exercise: current),
                   ],
                 ),
               ),
@@ -55,7 +66,7 @@ class ExerciseDetailsScreen extends StatelessWidget {
   }
 
   /// Two cards next to each other: the muscle group and the equipment.
-  Widget _buildInfoCards() {
+  Widget _buildInfoCards(Exercise exercise) {
     final color = muscleColor(exercise.muscleGroup);
 
     // IntrinsicHeight makes both cards as tall as the taller one.
@@ -86,7 +97,7 @@ class ExerciseDetailsScreen extends StatelessWidget {
   }
 
   /// The title and one numbered card for each step.
-  Widget _buildSteps(BuildContext context) {
+  Widget _buildSteps(BuildContext context, Exercise exercise) {
     final textTheme = Theme.of(context).textTheme;
     final steps = splitIntoSteps(exercise.instructions);
 

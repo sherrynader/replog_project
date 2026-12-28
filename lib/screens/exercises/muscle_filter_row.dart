@@ -1,19 +1,24 @@
 import 'package:flutter/material.dart';
 
-import '../../core/app_colors.dart';
 import '../../models/exercise.dart';
+import 'filter_pill.dart';
 
-/// One row of pills that scrolls sideways: All, then the six muscle groups.
+/// One row of pills that scrolls sideways: All, Favourites and the muscles.
+/// Favourites can be on together with a muscle. All turns both off.
 class MuscleFilterRow extends StatelessWidget {
   const MuscleFilterRow({
     super.key,
-    required this.selected,
-    required this.onSelected,
+    required this.muscle,
+    required this.favoritesOnly,
+    required this.onChanged,
   });
 
-  /// The chosen muscle group, or null for All.
-  final String? selected;
-  final ValueChanged<String?> onSelected;
+  /// The chosen muscle group, or null for every group.
+  final String? muscle;
+  final bool favoritesOnly;
+
+  /// Gives the screen the new muscle and the new favourites choice.
+  final void Function(String? muscle, bool favoritesOnly) onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -23,41 +28,25 @@ class MuscleFilterRow extends StatelessWidget {
       child: Row(
         spacing: 8,
         children: [
-          _buildPill(context, 'All', null),
-          for (final muscle in muscleGroups)
-            _buildPill(context, muscleGroupLabel(muscle), muscle),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPill(BuildContext context, String label, String? muscle) {
-    final isSelected = muscle == selected;
-
-    // Tells screen readers that this is a button, and which one is chosen.
-    return Semantics(
-      button: true,
-      selected: isSelected,
-      child: Material(
-        // The chosen pill is ink with white text, the others are white.
-        color: isSelected ? AppColors.ink : AppColors.surface,
-        borderRadius: BorderRadius.circular(22),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => onSelected(muscle),
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 44),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Center(
-              child: Text(
-                label,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: isSelected ? AppColors.surface : AppColors.ink,
-                ),
-              ),
-            ),
+          FilterPill(
+            label: 'All',
+            isSelected: muscle == null && !favoritesOnly,
+            onTap: () => onChanged(null, false),
           ),
-        ),
+          FilterPill(
+            label: 'Favourites',
+            isSelected: favoritesOnly,
+            onTap: () => onChanged(muscle, !favoritesOnly),
+          ),
+          for (final group in muscleGroups)
+            FilterPill(
+              label: muscleGroupLabel(group),
+              isSelected: group == muscle,
+              // Tapping the chosen muscle again turns it off.
+              onTap: () =>
+                  onChanged(group == muscle ? null : group, favoritesOnly),
+            ),
+        ],
       ),
     );
   }

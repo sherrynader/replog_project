@@ -9,10 +9,12 @@ class ExerciseListHeader extends StatelessWidget {
     super.key,
     required this.count,
     required this.onSearchChanged,
+    required this.onAdd,
   });
 
   final int count;
   final ValueChanged<String> onSearchChanged;
+  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -24,18 +26,35 @@ class ExerciseListHeader extends StatelessWidget {
 
     return Stack(
       children: [
-        // Back layer: the orange block with the title.
+        // Back layer: the orange block with the title and add button.
         TopHeader(
           color: AppColors.orange,
           laneColor: AppColors.orangeLane,
           height: headerHeight,
-          child: Column(
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Exercises', style: textTheme.displaySmall),
-              Text(
-                count == 1 ? '1 exercise' : '$count exercises',
-                style: textTheme.bodyMedium,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Exercises', style: textTheme.displaySmall),
+                    Text(
+                      count == 1 ? '1 exercise' : '$count exercises',
+                      style: textTheme.bodyMedium,
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                onPressed: onAdd,
+                tooltip: 'Add exercise',
+                icon: const Icon(Icons.add_rounded),
+                color: AppColors.surface,
+                style: IconButton.styleFrom(
+                  backgroundColor: AppColors.ink,
+                  fixedSize: const Size(52, 52),
+                ),
               ),
             ],
           ),

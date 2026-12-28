@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:replog/core/list_state.dart';
 import 'package:replog/models/exercise.dart';
 import 'package:replog/notifiers/exercises_notifier.dart';
+import 'package:replog/notifiers/favorites_notifier.dart';
 import 'package:replog/screens/exercises/exercise_details_screen.dart';
 import 'package:replog/screens/exercises/exercise_info_card.dart';
 import 'package:replog/screens/exercises/exercise_list_screen.dart';
@@ -38,6 +39,12 @@ class FakeExercisesNotifier extends ExercisesNotifier {
   Future<void> load() async => loads++;
 }
 
+/// No hearts, and nothing is loaded.
+class FakeFavoritesNotifier extends FavoritesNotifier {
+  @override
+  Set<String> build() => {};
+}
+
 /// Opens the exercise list on a small phone.
 Future<FakeExercisesNotifier> pumpList(
   WidgetTester tester,
@@ -68,7 +75,10 @@ Future<FakeExercisesNotifier> pumpList(
 
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [exercisesProvider.overrideWith(() => notifier)],
+      overrides: [
+        exercisesProvider.overrideWith(() => notifier),
+        favoriteIdsProvider.overrideWith(FakeFavoritesNotifier.new),
+      ],
       child: MaterialApp.router(
         // The sizes from the design, without downloading the fonts
         theme: ThemeData(

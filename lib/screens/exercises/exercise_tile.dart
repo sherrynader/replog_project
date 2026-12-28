@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_colors.dart';
 import '../../models/exercise.dart';
+import 'favorite_button.dart';
 import 'muscle_style.dart';
 
 /// One coloured box in the exercise grid.
@@ -41,7 +42,7 @@ class ExerciseTile extends StatelessWidget {
                 ),
               ),
             ),
-            // Front layer: the name at the top, the muscle at the bottom.
+            // Front layer: the name at the top, the muscle and heart below.
             Positioned.fill(
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -58,13 +59,23 @@ class ExerciseTile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    Text(
-                      muscleGroupLabel(exercise.muscleGroup),
-                      style: textTheme.bodyMedium,
+                    Padding(
+                      padding: const EdgeInsets.only(right: 36), // the heart
+                      child: Text(
+                        muscleGroupLabel(exercise.muscleGroup),
+                        style: textTheme.bodyMedium,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ],
                 ),
               ),
+            ),
+            Positioned(
+              right: 4,
+              bottom: 4,
+              child: FavoriteButton(exerciseId: exercise.id!),
             ),
           ],
         ),
