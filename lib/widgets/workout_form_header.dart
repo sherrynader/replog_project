@@ -146,6 +146,7 @@ class WorkoutFormHeader extends StatelessWidget {
         formatter,
       ],
       style: style?.copyWith(color: AppColors.surface),
+      textAlignVertical: TextAlignVertical.center,
       cursorColor: AppColors.orange,
       decoration: InputDecoration(
         isDense: true,

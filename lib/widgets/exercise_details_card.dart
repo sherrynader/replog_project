@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_colors.dart';
+import '../models/exercise.dart';
 import '../models/workout_exercise.dart';
 import 'app_card.dart';
 
@@ -21,7 +22,7 @@ class ExerciseDetailsCard extends StatelessWidget {
           Text(exercise.exerciseName, style: textTheme.titleLarge),
           const SizedBox(height: 4),
           Text(
-            exercise.muscleGroupText,
+            muscleGroupLabel(exercise.muscleGroup),
             style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
           ),
           const SizedBox(height: 12),

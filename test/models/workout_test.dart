@@ -51,10 +51,9 @@ void main() {
       expect(WorkoutExercise.fromMap(row).weightKg, 32.5);
     });
 
-    test('weight and muscle group are formatted for the screens', () {
+    test('the weight is formatted for the screens', () {
       final row = exerciseRow();
       expect(WorkoutExercise.fromMap(row).weightText, '30');
-      expect(WorkoutExercise.fromMap(row).muscleGroupText, 'Legs');
 
       row['weight_kg'] = 32.5;
       expect(WorkoutExercise.fromMap(row).weightText, '32.5');

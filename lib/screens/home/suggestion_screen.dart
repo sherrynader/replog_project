@@ -10,6 +10,7 @@ import '../../widgets/app_button.dart';
 import '../../widgets/exercise_pick_card.dart';
 import '../../widgets/muscle_sets_card.dart';
 import '../../widgets/page_header.dart';
+import '../workouts/workout_form_screen.dart';
 import 'data_state.dart';
 import 'sample_data.dart';
 
@@ -162,9 +163,10 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
       minimum: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       child: AppButton(
         label: 'Use this workout',
-        // TODO: pass extra: WorkoutFormArgs(suggested: picks) once
-        // Member 3's form compiles.
-        onPressed: () => context.push('/workouts/form'),
+        onPressed: () => context.push(
+          '/workouts/form',
+          extra: WorkoutFormArgs(suggested: picks),
+        ),
       ),
     );
   }

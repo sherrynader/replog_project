@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import '../models/activity.dart';
 import '../models/goal.dart';
+import '../models/workout.dart';
 import '../screens/activity/activity_form_screen.dart';
 import '../screens/activity/goal_form_screen.dart';
 import '../screens/activity/goals_screen.dart';
@@ -10,6 +11,8 @@ import '../screens/home/main_shell.dart';
 import '../screens/home/placeholder_screen.dart';
 import '../screens/home/progress_screen.dart';
 import '../screens/home/suggestion_screen.dart';
+import '../screens/workouts/workout_details_screen.dart';
+import '../screens/workouts/workout_form_screen.dart';
 
 /// Every route in the app. Open screens only by these paths.
 /// A PlaceholderScreen is replaced by the real screen when its owner adds it.
@@ -46,16 +49,20 @@ final appRouter = GoRouter(
           const PlaceholderScreen(name: 'Exercise picker', owner: 2),
     ),
 
-    // Member 3: these screens exist, but import files that are still missing
+    // Member 3
     GoRoute(
       path: '/workouts/details',
-      builder: (context, state) =>
-          const PlaceholderScreen(name: 'Workout details', owner: 3),
+      // Without a workout there is nothing to show, so go back to the tabs
+      redirect: (context, state) => state.extra is Workout ? null : '/',
+      builder: (context, state) => HomeTheme(
+        child: WorkoutDetailsScreen(workout: state.extra! as Workout),
+      ),
     ),
     GoRoute(
       path: '/workouts/form',
-      builder: (context, state) =>
-          const PlaceholderScreen(name: 'Workout form', owner: 3),
+      builder: (context, state) => HomeTheme(
+        child: WorkoutFormScreen(args: state.extra as WorkoutFormArgs?),
+      ),
     ),
 
     // Member 4

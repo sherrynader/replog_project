@@ -39,12 +39,16 @@ class WorkoutHistoryHeader extends StatelessWidget {
             style: textTheme.displaySmall?.copyWith(color: AppColors.surface),
           ),
           const SizedBox(height: 24),
-          Row(
-            children: [
-              _buildNumber(textTheme, '$workoutCount', 'this week'),
-              const SizedBox(width: 32),
-              _buildNumber(textTheme, '$totalMinutes', 'minutes'),
-            ],
+          // Made smaller if the numbers are too wide for a small phone
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              children: [
+                _buildNumber(textTheme, '$workoutCount', 'this week'),
+                const SizedBox(width: 32),
+                _buildNumber(textTheme, '$totalMinutes', 'minutes'),
+              ],
+            ),
           ),
         ],
       ),

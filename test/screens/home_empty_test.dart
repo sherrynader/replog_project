@@ -60,7 +60,7 @@ void main() {
     'Set a goal': 'New goal',
     'Add water': 'Weekly goals',
     'Log a walk': 'New activity',
-    'Record your first workout': 'Workout form: Member 3',
+    'Record your first workout': 'New workout',
   };
 
   for (final entry in destinations.entries) {

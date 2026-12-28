@@ -249,6 +249,7 @@ String? checkWorkout(Workout workout) {
     if (exercise.sets <= 0) return 'Sets must be above 0.';
     if (exercise.reps <= 0) return 'Reps must be above 0.';
     if (exercise.weightKg < 0) return 'Weight must be 0 or more.';
+    if (exercise.weightKg > maxWeightKg) return 'The weight is too high.';
   }
   return null;
 }

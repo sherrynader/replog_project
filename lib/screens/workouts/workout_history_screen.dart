@@ -49,7 +49,19 @@ class WorkoutHistoryScreen extends ConsumerWidget {
     final error = workoutsState.error;
 
     if (workoutsState.items.isNotEmpty) {
-      return _buildHistory(context, workoutsState.items);
+      return Column(
+        children: [
+          if (workoutsState.isLoading)
+            const LinearProgressIndicator(
+              color: AppColors.orange,
+              backgroundColor: AppColors.background,
+              semanticsLabel: 'Loading',
+            ),
+          // The old list stays on screen when loading it again failed
+          if (error != null) _buildErrorBar(context, ref, error),
+          Expanded(child: _buildHistory(context, workoutsState.items)),
+        ],
+      );
     }
     if (workoutsState.isLoading) {
       return const LoadingView();
@@ -64,6 +76,28 @@ class WorkoutHistoryScreen extends ConsumerWidget {
       icon: Icons.fitness_center_rounded,
       title: 'No workouts yet',
       message: 'Record your first workout.',
+    );
+  }
+
+  Widget _buildErrorBar(BuildContext context, WidgetRef ref, String message) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              message,
+              style: textTheme.bodyMedium?.copyWith(color: AppColors.error),
+            ),
+          ),
+          TextButton(
+            onPressed: () => ref.read(workoutsProvider.notifier).load(),
+            child: const Text('Retry'),
+          ),
+        ],
+      ),
     );
   }
 

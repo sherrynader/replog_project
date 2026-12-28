@@ -1,0 +1,82 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:replog/app.dart';
+import 'package:replog/core/app_router.dart';
+import 'package:replog/core/list_state.dart';
+import 'package:replog/notifiers/auth_notifier.dart';
+import 'package:replog/notifiers/workouts_notifier.dart';
+import 'package:replog/screens/home/home_theme.dart';
+import 'package:replog/widgets/exercise_entry_card.dart';
+
+import '../helpers/fake_workouts_notifier.dart';
+import '../helpers/test_app.dart';
+
+/// Checks that the workout screens are connected to the rest of the app.
+void main() {
+  setUpAll(() => HomeTheme.useGoogleFonts = false);
+
+  Future<void> pumpRealApp(
+    WidgetTester tester,
+    FakeWorkoutsNotifier notifier,
+  ) async {
+    appRouter.go('/');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          currentUserIdProvider.overrideWithValue(null),
+          workoutsProvider.overrideWith(() => notifier),
+        ],
+        child: const MyApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the Workouts tab opens a workout', (tester) async {
+    final workout = makeWorkout('1', 'Morning legs', DateTime.now());
+    await pumpRealApp(
+      tester,
+      FakeWorkoutsNotifier(ListState(items: [workout])),
+    );
+
+    await tester.tap(find.byTooltip('Workouts'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Morning legs'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Workout details'), findsOneWidget);
+    expect(find.text('Squat'), findsOneWidget);
+  });
+
+  testWidgets('a suggested workout opens in the form and saves', (
+    tester,
+  ) async {
+    final notifier = FakeWorkoutsNotifier(const ListState());
+    await pumpRealApp(tester, notifier);
+
+    appRouter.push('/suggestion');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Use this workout'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ExerciseEntryCard), findsNWidgets(4));
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'Suggested');
+    await tester.enterText(find.byType(TextFormField).at(1), '30');
+    await tester.tap(find.text('Save workout'));
+    await tester.pumpAndSettle();
+
+    expect(notifier.added.single.exercises.length, 4);
+  });
+
+  testWidgets('the details route without a workout goes back to the tabs', (
+    tester,
+  ) async {
+    await pumpRealApp(tester, FakeWorkoutsNotifier(const ListState()));
+    appRouter.go('/workouts/details');
+    await tester.pumpAndSettle();
+
+    expect(find.text('workouts this week'), findsOneWidget);
+    expect(tester.takeException(), null);
+  });
+}

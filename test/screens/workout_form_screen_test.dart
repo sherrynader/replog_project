@@ -73,6 +73,17 @@ void main() {
     }
   });
 
+  testWidgets('the minutes line up with "min"', (tester) async {
+    await pumpApp(tester, notifier, formArgs: const WorkoutFormArgs());
+    await fillHeader(tester);
+    await tester.pump();
+
+    final number = tester.getRect(find.byType(EditableText).at(1));
+    final unit = tester.getRect(find.text('min'));
+    expect((number.center.dy - unit.center.dy).abs(), lessThan(1.5));
+    expect(unit.left - number.right, lessThan(12)); // right next to it
+  });
+
   testWidgets('cancelling the picker changes nothing', (tester) async {
     await pumpApp(tester, notifier, formArgs: const WorkoutFormArgs());
     await tester.tap(find.text('Add exercise'));
@@ -107,6 +118,20 @@ void main() {
     expect(find.text('Sets: above 0'), findsOneWidget);
     expect(find.text('Reps: above 0'), findsOneWidget);
     expect(find.text('Kg: 0 or more'), findsOneWidget);
+    expect(notifier.added, isEmpty);
+  });
+
+  testWidgets('refuses a weight the database cannot hold', (tester) async {
+    await pumpApp(
+      tester,
+      notifier,
+      formArgs: const WorkoutFormArgs(suggested: [squat]),
+    );
+    await fillHeader(tester);
+    await tester.enterText(find.byType(TextFormField).at(4), '10000');
+    await save(tester);
+
+    expect(find.text('Kg: too high'), findsOneWidget);
     expect(notifier.added, isEmpty);
   });
 

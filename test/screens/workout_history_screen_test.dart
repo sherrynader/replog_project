@@ -47,6 +47,15 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
+  testWidgets('keeps the list visible while loading again', (tester) async {
+    await pumpApp(
+      tester,
+      FakeWorkoutsNotifier(ListState(items: workouts, isLoading: true)),
+    );
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.text('Push day'), findsOneWidget);
+  });
+
   testWidgets('shows a message when there are no workouts', (tester) async {
     await pumpApp(tester, FakeWorkoutsNotifier(const ListState()));
     expect(find.text('No workouts yet'), findsOneWidget);
@@ -56,6 +65,23 @@ void main() {
     final notifier = FakeWorkoutsNotifier(const ListState(error: 'No net'));
     await pumpApp(tester, notifier);
     expect(find.text('No net'), findsOneWidget);
+
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+
+    expect(notifier.loadCount, 1);
+    expect(find.text('No net'), findsNothing);
+  });
+
+  testWidgets('a failed refresh keeps the list and offers Retry', (
+    tester,
+  ) async {
+    final notifier = FakeWorkoutsNotifier(
+      ListState(items: workouts, error: 'No net'),
+    );
+    await pumpApp(tester, notifier);
+    expect(find.text('No net'), findsOneWidget);
+    expect(find.text('Push day'), findsOneWidget);
 
     await tester.tap(find.text('Retry'));
     await tester.pump();

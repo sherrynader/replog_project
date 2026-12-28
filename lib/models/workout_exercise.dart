@@ -1,3 +1,6 @@
+/// The most the weight_kg column can hold: numeric(6, 2) in schema.sql.
+const double maxWeightKg = 9999.99;
+
 /// One exercise inside a workout: a row of the workout_exercises table.
 class WorkoutExercise {
   const WorkoutExercise({
@@ -34,12 +37,6 @@ class WorkoutExercise {
       return weightKg.toStringAsFixed(0);
     }
     return weightKg.toString();
-  }
-
-  /// The muscle group with a capital letter, such as Legs.
-  String get muscleGroupText {
-    if (muscleGroup.isEmpty) return '';
-    return muscleGroup[0].toUpperCase() + muscleGroup.substring(1);
   }
 
   factory WorkoutExercise.fromMap(Map<String, dynamic> map) {

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_colors.dart';
+import '../models/exercise.dart';
+import '../models/workout_exercise.dart';
 import '../screens/workouts/exercise_entry.dart';
 import 'app_card.dart';
 import 'number_input.dart';
@@ -26,13 +28,13 @@ class ExerciseEntryCard extends StatelessWidget {
   String? _checkWeight(String? value) {
     final number = double.tryParse(value ?? '');
     if (number == null || number < 0) return 'Kg: 0 or more';
+    if (number > maxWeightKg) return 'Kg: too high';
     return null;
   }
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final muscle = entry.muscleGroup;
 
     return AppCard(
       child: Column(
@@ -46,9 +48,7 @@ class ExerciseEntryCard extends StatelessWidget {
                     Text(entry.exerciseName, style: textTheme.titleLarge),
                     const SizedBox(height: 4),
                     Text(
-                      muscle.isEmpty
-                          ? ''
-                          : muscle[0].toUpperCase() + muscle.substring(1),
+                      muscleGroupLabel(entry.muscleGroup),
                       style: textTheme.bodyMedium?.copyWith(
                         color: AppColors.muted,
                       ),
