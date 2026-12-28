@@ -15,6 +15,7 @@ class HomeTop extends StatelessWidget {
     required this.count,
     required this.goal,
     required this.streak,
+    this.isBack = false,
     required this.height,
     required this.onSetGoal,
   });
@@ -25,6 +26,9 @@ class HomeTop extends StatelessWidget {
 
   /// Weeks in a row with a workout.
   final int streak;
+
+  /// The user is back after a break.
+  final bool isBack;
   final double height;
   final VoidCallback onSetGoal;
 
@@ -49,9 +53,13 @@ class HomeTop extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(formatDate(DateTime.now()), style: small),
-                    Text(
-                      'Hi $name',
-                      style: textTheme.titleLarge?.copyWith(color: white),
+                    // Shrinks rather than wrapping into the number below
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        isBack ? 'Welcome back, $name' : 'Hi $name',
+                        style: textTheme.titleLarge?.copyWith(color: white),
+                      ),
                     ),
                   ],
                 ),

@@ -22,6 +22,7 @@ class WeekStats {
 
 typedef DatedMinutes = ({DateTime date, int minutes});
 typedef DatedWater = ({DateTime date, int ml});
+
 /// A personal record: when it was first reached, and whether it is new.
 typedef BestLift = ({
   String exerciseName,
@@ -203,10 +204,56 @@ String targetMessage(double start, double now, double target) {
   return '${formatKg(left)} kg to go to ${formatKg(target)} kg';
 }
 
+/// Days without any activity after which the user is welcomed back.
+const int breakDays = 14;
+
+/// True when the latest workout or activity was [breakDays] or more ago.
+/// A new user has nothing to come back to.
+bool isReturning(
+  List<Workout> workouts,
+  List<DatedMinutes> activities, {
+  DateTime? now,
+}) {
+  final dates = [
+    for (final workout in workouts) workout.workoutDate,
+    for (final activity in activities) activity.date,
+  ];
+  if (dates.isEmpty) return false;
+
+  final latest = dates.reduce((a, b) => a.isAfter(b) ? a : b);
+  final today = now ?? DateTime.now();
+  // Counted in UTC, so a clock change cannot lose a day
+  final days = DateTime.utc(
+    today.year,
+    today.month,
+    today.day,
+  ).difference(DateTime.utc(latest.year, latest.month, latest.day)).inDays;
+  return days >= breakDays;
+}
+
+/// This week in one plain sentence. [weeks] ends with the current week.
+/// It compares with last week only when this week is ahead.
+String weekSummary(List<WeekStats> weeks, int? goal) {
+  final week = weeks.last;
+  if (week.workoutCount == 0 && week.minutes == 0) {
+    return 'A new week. One session gets it started.';
+  }
+
+  final count = week.workoutCount;
+  final workouts = goal != null
+      ? '$count of $goal workouts'
+      : '$count ${count == 1 ? 'workout' : 'workouts'}';
+  final summary = '$workouts and ${week.minutes} active minutes this week.';
+
+  if (weeks.length < 2) return summary;
+  final more = week.minutes - weeks[weeks.length - 2].minutes;
+  return more > 0 ? '$summary $more more minutes than last week.' : summary;
+}
+
 /// What is left of the weekly workout [goal].
 String goalMessage(int count, int goal) {
   if (count >= goal) return 'Goal reached this week';
-  return '${goal - count} more to reach your goal';
+  return '${goal - count} to go this week';
 }
 
 /// A weight without a useless .0, such as 63 or 62.5.

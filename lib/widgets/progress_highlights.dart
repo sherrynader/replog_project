@@ -6,7 +6,8 @@ import '../core/progress_stats.dart';
 import '../models/weight_log.dart';
 import 'number_card.dart';
 
-/// The latest weight and the heaviest lift, side by side.
+/// The 7-day average weight and the heaviest lift, side by side. The average
+/// is shown so that one heavy morning does not look like a setback.
 class ProgressHighlights extends StatelessWidget {
   const ProgressHighlights({
     super.key,
@@ -21,11 +22,11 @@ class ProgressHighlights extends StatelessWidget {
   final List<BestLift> lifts;
 
   /// Such as "Down 1.5 kg since 1 Dec 2026".
-  String get _change {
-    if (weights.length < 2) return 'No change to show yet';
-    final difference = weights.first.weightKg - weights.last.weightKg;
+  String _change(double? average) {
+    if (average == null || weights.length < 2) return 'No change to show yet';
+    final difference = average - weights.last.weightKg;
     final since = formatDate(weights.last.logDate);
-    if (difference == 0) return 'No change since $since';
+    if (difference.abs() < 0.05) return 'No change since $since';
     final word = difference < 0 ? 'Down' : 'Up';
     final kg = double.parse(difference.abs().toStringAsFixed(1));
     return '$word ${formatKg(kg)} kg since $since';
@@ -34,6 +35,10 @@ class ProgressHighlights extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final latest = weights.firstOrNull;
+    // Of the week ending with the latest entry, so there always is one
+    final average = latest == null
+        ? null
+        : sevenDayAverage(weights, latest.logDate);
     final best = lifts.firstOrNull;
 
     // IntrinsicHeight makes both cards as tall as the taller one
@@ -45,10 +50,10 @@ class ProgressHighlights extends StatelessWidget {
             child: NumberCard(
               label: 'Weight',
               icon: Icons.monitor_weight_rounded,
-              number: latest == null ? '0' : formatKg(latest.weightKg),
+              number: average == null ? '0' : formatKg(average),
               unit: 'kg',
               color: AppColors.tealTint,
-              child: Text(_change),
+              child: Text('7-day average. ${_change(average)}'),
             ),
           ),
           const SizedBox(width: 12),

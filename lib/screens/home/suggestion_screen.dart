@@ -25,6 +25,9 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
   /// The tapped muscle, or null to show the suggestion.
   String? _picked;
 
+  /// Exercises swapped out on this visit.
+  List<String> _skipped = const [];
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(sampleWorkoutsProvider);
@@ -43,13 +46,18 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
     final sets = recentSets(workouts);
     final suggested = leastTrainedMuscle(workouts);
     final muscle = _picked ?? suggested;
+    final library = ref.watch(sampleLibraryProvider);
     final picks = suggestWorkout(
       workouts: workouts,
-      library: ref.watch(sampleLibraryProvider),
+      library: library,
       fitnessGoal: profile.fitnessGoal,
       level: profile.level,
       muscle: muscle,
+      skipped: _skipped,
     );
+    // Only with a fifth exercise is there anything to swap to
+    final canSwap =
+        library.where((item) => item.muscleGroup == muscle).length > 4;
     final reason = muscle == suggested
         ? suggestionReason(
             muscle,
@@ -70,7 +78,18 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
               _buildHeader(muscle, reason),
               Padding(
                 padding: const EdgeInsets.all(20),
-                child: _buildCards(workouts, sets, suggested, muscle, picks),
+                child: _buildCards(
+                  workouts,
+                  sets,
+                  suggested,
+                  muscle,
+                  picks,
+                  canSwap
+                      ? (id) => setState(
+                          () => _skipped = swapOut(_skipped, id, library),
+                        )
+                      : null,
+                ),
               ),
             ],
           ),
@@ -86,6 +105,7 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
     String suggested,
     String muscle,
     List<WorkoutExercise> picks,
+    ValueChanged<String>? onSwap,
   ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -104,6 +124,7 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
             child: ExercisePickCard(
               pick: pick,
               last: lastDone(workouts, pick.exerciseId!),
+              onSwap: onSwap == null ? null : () => onSwap(pick.exerciseId!),
             ),
           ),
       ],

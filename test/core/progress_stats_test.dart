@@ -110,7 +110,7 @@ void main() {
   });
 
   test('says what is left of the weekly goal', () {
-    expect(goalMessage(2, 4), '2 more to reach your goal');
+    expect(goalMessage(2, 4), '2 to go this week');
     expect(goalMessage(4, 4), 'Goal reached this week');
     expect(goalMessage(5, 4), 'Goal reached this week');
   });
@@ -149,6 +149,45 @@ void main() {
     expect(
       lift([old, workout(DateTime(2026, 12, 10), kg: 35)]).isNew,
       isFalse,
+    );
+  });
+
+  test('welcomes back after two weeks without anything', () {
+    final now = DateTime(2026, 12, 28);
+    Workout on(int day) => Workout(
+      title: 'Test',
+      workoutDate: DateTime(2026, 12, day),
+      durationMin: 30,
+      exercises: const [],
+    );
+
+    expect(isReturning([], [], now: now), false);
+    expect(isReturning([on(14)], [], now: now), true);
+    expect(isReturning([on(15)], [], now: now), false);
+    // A recent walk means there was no break
+    final walk = (date: DateTime(2026, 12, 27), minutes: 20);
+    expect(isReturning([on(1)], [walk], now: now), false);
+  });
+
+  test('says the week in one sentence, comparing only when ahead', () {
+    WeekStats week(int count, int minutes) => WeekStats(
+      weekStart: DateTime(2026, 12, 26),
+      workoutCount: count,
+      minutes: minutes,
+    );
+
+    expect(
+      weekSummary([week(1, 40), week(2, 60)], 4),
+      '2 of 4 workouts and 60 active minutes this week. '
+      '20 more minutes than last week.',
+    );
+    expect(
+      weekSummary([week(3, 90), week(1, 30)], null),
+      '1 workout and 30 active minutes this week.',
+    );
+    expect(
+      weekSummary([week(3, 90), week(0, 0)], 4),
+      'A new week. One session gets it started.',
     );
   });
 }

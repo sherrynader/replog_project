@@ -55,12 +55,14 @@ String _setsReason(String muscle, int sets, int? daysSince) {
     return 'All muscles hit $weeklySetTarget sets. '
         '${_capital(muscle)} has the fewest';
   }
+  // Said as what is next or done so far, never as what was missed
   if (sets == 0) {
-    final word = _setWord(muscle);
-    if (daysSince == null) return 'No $word sets yet';
-    return 'No $word sets in 7 days, last trained $daysSince days ago';
+    if (daysSince == null)
+      return 'Time for your first ${_setWord(muscle)} sets';
+    return 'Time for $muscle: last trained $daysSince days ago';
   }
-  return 'Only ${_countSets(muscle, sets)} in the last 7 days';
+  final word = _setWord(muscle);
+  return '$sets of $weeklySetTarget $word sets in the last 7 days';
 }
 
 /// The line shown when the user picks a muscle other than the suggestion.
@@ -285,18 +287,42 @@ List<ExerciseChoice> rotateExercises(
   return [...familiar, ...others.take(4 - familiar.length)]..sort(byLibrary);
 }
 
+/// The swapped-out ids after the user also swaps out [id]. There are never more
+/// than the muscle can spare and still show 4, so the oldest one comes back.
+List<String> swapOut(
+  List<String> skipped,
+  String id,
+  List<ExerciseChoice> library,
+) {
+  final muscle = library.firstWhere((choice) => choice.id == id).muscleGroup;
+  final group = {
+    for (final choice in library)
+      if (choice.muscleGroup == muscle) choice.id,
+  };
+  final spare = group.length > 4 ? group.length - 4 : 0;
+
+  final result = [...skipped, id];
+  while (result.where(group.contains).length > spare) {
+    result.remove(result.firstWhere(group.contains));
+  }
+  return result;
+}
+
 /// Up to 4 exercises for [muscle], or for the least-trained group when it is
-/// left out. Empty when the library has none for that group.
+/// left out. The [skipped] ids were swapped out by the user. Empty when the library has none for that group.
 List<WorkoutExercise> suggestWorkout({
   required List<Workout> workouts,
   required List<ExerciseChoice> library,
   String? fitnessGoal,
   String? level,
   String? muscle,
+  List<String> skipped = const [],
   DateTime? now,
 }) {
   final group = muscle ?? leastTrainedMuscle(workouts, now: now);
-  final choices = library.where((choice) => choice.muscleGroup == group);
+  final choices = library.where(
+    (choice) => choice.muscleGroup == group && !skipped.contains(choice.id),
+  );
   final sets = setsForLevel(level);
   final reps = repsForGoal(fitnessGoal);
 

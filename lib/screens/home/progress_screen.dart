@@ -10,7 +10,9 @@ import '../../models/weight_log.dart';
 import '../../models/workout.dart';
 import '../../notifiers/weight_notifier.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/app_card.dart';
 import '../../widgets/minutes_card.dart';
+import '../../widgets/more_detail.dart';
 import '../../widgets/muscle_balance_card.dart';
 import '../../widgets/page_header.dart';
 import '../../widgets/progress_highlights.dart';
@@ -67,6 +69,7 @@ class ProgressScreen extends ConsumerWidget {
                 child: _buildCards(
                   context,
                   weeks,
+                  goal,
                   weights,
                   lifts,
                   recentSets(workouts, days: 30),
@@ -92,6 +95,7 @@ class ProgressScreen extends ConsumerWidget {
   Widget _buildCards(
     BuildContext context,
     List<WeekStats> weeks,
+    int? goal,
     List<WeightLog> weights,
     List<BestLift> lifts,
     Map<String, int> muscleSets,
@@ -100,6 +104,14 @@ class ProgressScreen extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // What the numbers below add up to, before any of them
+        AppCard(
+          child: Text(
+            weekSummary(weeks, goal),
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+        ),
+        const SizedBox(height: 12),
         ProgressHighlights(weights: weights, lifts: lifts),
         const SizedBox(height: 12),
         WeightTrendCard(weights: weights),
@@ -110,10 +122,6 @@ class ProgressScreen extends ConsumerWidget {
           onSetTarget: () => context.push('/goals/form'),
         ),
         const SizedBox(height: 12),
-        MuscleBalanceCard(sets: muscleSets),
-        const SizedBox(height: 12),
-        MinutesCard(weeks: weeks),
-        const SizedBox(height: 12),
         StatList(
           title: 'Weights',
           emptyText: 'Add your first weight.',
@@ -123,18 +131,26 @@ class ProgressScreen extends ConsumerWidget {
           ],
           onRowTap: (index) => showWeightEntrySheet(context, weights[index]),
         ),
-        const SizedBox(height: 12),
-        StatList(
-          title: 'Personal records',
-          emptyText: 'Record a workout with weights to see these.',
-          rows: [
-            for (final lift in lifts)
-              StatRow(
-                lift.exerciseName,
-                '${formatKg(lift.weightKg)} kg',
-                detail: formatDate(lift.date),
-                isNew: lift.isNew,
-              ),
+        const SizedBox(height: 4),
+        MoreDetail(
+          children: [
+            MuscleBalanceCard(sets: muscleSets),
+            const SizedBox(height: 12),
+            MinutesCard(weeks: weeks),
+            const SizedBox(height: 12),
+            StatList(
+              title: 'Personal records',
+              emptyText: 'Record a workout with weights to see these.',
+              rows: [
+                for (final lift in lifts)
+                  StatRow(
+                    lift.exerciseName,
+                    '${formatKg(lift.weightKg)} kg',
+                    detail: formatDate(lift.date),
+                    isNew: lift.isNew,
+                  ),
+              ],
+            ),
           ],
         ),
       ],

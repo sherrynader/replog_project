@@ -91,7 +91,7 @@ void main() {
     expect(skippedResting(done, 'legs', now: now), ['arms']);
     expect(
       suggestionReason('legs', 4, isNewUser: false, resting: ['arms']),
-      'Only 4 leg sets in the last 7 days. Resting: arms',
+      '4 of 10 leg sets in the last 7 days. Resting: arms',
     );
   });
 
@@ -243,6 +243,31 @@ void main() {
     final picks = rotateExercises([], library('chest').take(3).toList());
 
     expect(picks.length, 3);
+  });
+
+  test('a swapped exercise is replaced, and comes back on the next swap', () {
+    List<String> shown(List<String> skipped) => [
+      for (final pick in suggestWorkout(
+        workouts: [],
+        library: library('chest'),
+        muscle: 'chest',
+        skipped: skipped,
+        now: now,
+      ))
+        pick.exerciseId!,
+    ];
+
+    final once = swapOut([], 'chest-1', library('chest'));
+    expect(shown(once), ['chest-2', 'chest-3', 'chest-4', 'chest-5']);
+
+    final twice = swapOut(once, 'chest-2', library('chest'));
+    expect(shown(twice), ['chest-1', 'chest-3', 'chest-4', 'chest-5']);
+  });
+
+  test('nothing is swapped out when there are only four', () {
+    final four = library('chest').take(4).toList();
+
+    expect(swapOut([], 'chest-1', four), isEmpty);
   });
 
   test('suggests nothing when the library has no exercise for the group', () {

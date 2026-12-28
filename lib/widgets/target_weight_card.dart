@@ -6,7 +6,7 @@ import '../models/weight_log.dart';
 import 'app_card.dart';
 import 'card_link.dart';
 
-/// How far the latest weight is from the target.
+/// How far the 7-day average weight is from the target.
 class TargetWeightCard extends StatelessWidget {
   const TargetWeightCard({
     super.key,
@@ -46,7 +46,8 @@ class TargetWeightCard extends StatelessWidget {
 
     // The oldest entry is where the user started
     final start = weights.last.weightKg;
-    final now = weights.first.weightKg;
+    // An average, so one light morning does not count as reaching the target
+    final now = sevenDayAverage(weights, weights.first.logDate)!;
 
     return [
       Text(targetMessage(start, now, goal)),

@@ -38,18 +38,18 @@ void main() {
 
   test('words the reason for each case', () {
     expect(suggestionReason('chest', 0, isNewUser: true), 'Start with chest');
-    expect(suggestionReason('legs', 0, isNewUser: false), 'No leg sets yet');
+    expect(suggestionReason('legs', 0, isNewUser: false), 'Time for your first leg sets');
     expect(
       suggestionReason('legs', 0, isNewUser: false, daysSince: 16),
-      'No leg sets in 7 days, last trained 16 days ago',
+      'Time for legs: last trained 16 days ago',
     );
     expect(
       suggestionReason('arms', 1, isNewUser: false),
-      'Only 1 arm set in the last 7 days',
+      '1 of 10 arm sets in the last 7 days',
     );
     expect(
       suggestionReason('shoulders', 3, isNewUser: false),
-      'Only 3 shoulder sets in the last 7 days',
+      '3 of 10 shoulder sets in the last 7 days',
     );
     expect(
       suggestionReason('legs', 10, isNewUser: false),
@@ -61,7 +61,7 @@ void main() {
     final handle = tester.ensureSemantics();
     await pump(tester);
 
-    expect(find.text('No leg sets in 7 days, last trained 16 days ago'), findsOneWidget);
+    expect(find.text('Time for legs: last trained 16 days ago'), findsOneWidget);
     expect(find.bySemanticsLabel('Legs, 0 of 10 sets, suggested'), findsOneWidget);
     expect(find.bySemanticsLabel('Chest, 3 of 10 sets'), findsOneWidget);
     for (final name in [
@@ -213,9 +213,21 @@ void main() {
     await tester.tap(find.text('Legs'));
     await tester.pumpAndSettle();
     expect(find.text('Leg day'), findsOneWidget);
-    expect(find.text('No leg sets in 7 days, last trained 16 days ago'), findsOneWidget);
+    expect(find.text('Time for legs: last trained 16 days ago'), findsOneWidget);
     expect(find.text('Squat'), findsOneWidget);
     handle.dispose();
+  });
+
+  testWidgets('swaps an exercise for another of the muscle', (tester) async {
+    await pump(tester, size: const Size(360, 1600));
+    expect(find.text('Squat'), findsOneWidget);
+    expect(find.text('Calf raise'), findsNothing);
+
+    await tester.tap(find.text('Swap').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Squat'), findsNothing);
+    expect(find.text('Calf raise'), findsOneWidget);
   });
 
   testWidgets('every muscle tile is big enough to tap', (tester) async {

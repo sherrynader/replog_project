@@ -56,6 +56,7 @@ class HomeScreen extends ConsumerWidget {
             count: thisWeek.workoutCount,
             goal: goal,
             streak: weekStreak(workouts),
+            isBack: isReturning(workouts, ref.watch(sampleActivitiesProvider)),
             height: headerHeight,
             onSetGoal: () => context.push('/goals/form'),
           ),
