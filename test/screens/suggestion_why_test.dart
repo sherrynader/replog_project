@@ -8,6 +8,7 @@ import 'package:replog/models/workout_exercise.dart';
 import 'package:replog/screens/home/home_theme.dart';
 import 'package:replog/screens/home/sample_data.dart';
 import 'package:replog/screens/home/suggestion_screen.dart';
+import 'package:replog/widgets/muscle_tile.dart';
 
 void main() {
   setUpAll(() => HomeTheme.useGoogleFonts = false);
@@ -37,9 +38,10 @@ void main() {
 
   test('words the reason for each case', () {
     expect(suggestionReason('chest', 0, isNewUser: true), 'Start with chest');
+    expect(suggestionReason('legs', 0, isNewUser: false), 'No leg sets yet');
     expect(
-      suggestionReason('legs', 0, isNewUser: false),
-      'No leg sets in the last 7 days',
+      suggestionReason('legs', 0, isNewUser: false, daysSince: 16),
+      'No leg sets in 7 days, last trained 16 days ago',
     );
     expect(
       suggestionReason('arms', 1, isNewUser: false),
@@ -59,7 +61,7 @@ void main() {
     final handle = tester.ensureSemantics();
     await pump(tester);
 
-    expect(find.text('No leg sets in the last 7 days'), findsOneWidget);
+    expect(find.text('No leg sets in 7 days, last trained 16 days ago'), findsOneWidget);
     expect(find.bySemanticsLabel('Legs, 0 of 10 sets, suggested'), findsOneWidget);
     expect(find.bySemanticsLabel('Chest, 3 of 10 sets'), findsOneWidget);
     for (final name in [
@@ -180,6 +182,44 @@ void main() {
     expect(find.text('2 sets of 10 reps'), findsOneWidget);
     expect(find.text('New: pick a weight you can control'), findsOneWidget);
     expect(find.byIcon(Icons.arrow_upward_rounded), findsOneWidget);
+  });
+
+  testWidgets('tapping a muscle shows its workout, and back', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester, size: const Size(360, 1200));
+
+    await tester.tap(find.text('Chest'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chest day'), findsOneWidget);
+    expect(
+      find.text('Your choice: 3 chest sets in the last 7 days'),
+      findsOneWidget,
+    );
+    expect(find.text('Bench press'), findsOneWidget);
+    expect(find.text('Squat'), findsNothing);
+    // The tag stays on the muscle we recommended
+    expect(find.text('Suggested'), findsOneWidget);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Chest, 3 of 10 sets')),
+      isSemantics(isSelected: true, isButton: true, hasTapAction: true),
+    );
+
+    await tester.tap(find.text('Legs'));
+    await tester.pumpAndSettle();
+    expect(find.text('Leg day'), findsOneWidget);
+    expect(find.text('No leg sets in 7 days, last trained 16 days ago'), findsOneWidget);
+    expect(find.text('Squat'), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('every muscle tile is big enough to tap', (tester) async {
+    await pump(tester);
+
+    for (final tile in find.byType(MuscleTile).evaluate()) {
+      expect(tile.size!.height, greaterThanOrEqualTo(48));
+      expect(tile.size!.width, greaterThanOrEqualTo(48));
+    }
+    expect(find.byType(MuscleTile), findsNWidgets(6));
   });
 
   testWidgets('tells a new user where to start', (tester) async {

@@ -48,6 +48,32 @@ void main() {
     expect(leastTrainedMuscle([done], now: now), 'legs');
   });
 
+  test('a tie goes to the muscle rested longest', () {
+    final done = [
+      workout(DateTime(2026, 12, 27), {
+        'chest': 3,
+        'back': 3,
+        'shoulders': 3,
+        'arms': 3,
+      }),
+      workout(DateTime(2026, 12, 19), {'legs': 3}), // 9 days ago
+      workout(DateTime(2026, 12, 12), {'core': 3}), // 16 days ago
+    ];
+
+    expect(daysSinceTrained(done, 'legs', now: now), 9);
+    expect(daysSinceTrained(done, 'core', now: now), 16);
+    expect(leastTrainedMuscle(done, now: now), 'core');
+  });
+
+  test('a never trained muscle beats one trained long ago', () {
+    final done = [
+      workout(DateTime(2026, 1, 1), {'chest': 3}),
+    ];
+
+    expect(daysSinceTrained(done, 'back', now: now), null);
+    expect(leastTrainedMuscle(done, now: now), 'back');
+  });
+
   test('counts today and the 6 days before only', () {
     final sets = recentSets([
       workout(DateTime(2026, 12, 22), {'chest': 3}), // 6 days ago

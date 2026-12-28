@@ -83,7 +83,12 @@ class HomeScreen extends ConsumerWidget {
         const SizedBox(height: 12),
         SuggestionCard(
           title: dayTitle(muscle),
-          reason: suggestionReason(muscle, sets, isNewUser: workouts.isEmpty),
+          reason: suggestionReason(
+            muscle,
+            sets,
+            isNewUser: workouts.isEmpty,
+            daysSince: daysSinceTrained(workouts, muscle),
+          ),
           onTap: () => context.push('/suggestion'),
         ),
         const SizedBox(height: 12),

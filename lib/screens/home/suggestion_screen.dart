@@ -12,75 +12,65 @@ import 'data_state.dart';
 import 'home_colors.dart';
 import 'sample_data.dart';
 
-/// Up to 4 exercises for the least-trained muscle group.
-class SuggestionScreen extends ConsumerWidget {
+/// Up to 4 exercises for the least-trained muscle group, or the one tapped.
+class SuggestionScreen extends ConsumerStatefulWidget {
   const SuggestionScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SuggestionScreen> createState() => _SuggestionScreenState();
+}
+
+class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
+  /// The tapped muscle, or null to show the suggestion.
+  String? _picked;
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(sampleWorkoutsProvider);
-    final profile = ref.watch(sampleProfileProvider);
-    final picks = suggestWorkout(
-      workouts: state.items,
-      library: ref.watch(sampleLibraryProvider),
-      fitnessGoal: profile.fitnessGoal,
-      level: profile.level,
-    );
 
     return Scaffold(
       body: DataState(
         state: state,
         onRetry: () => ref.invalidate(sampleWorkoutsProvider),
-        child: _buildContent(context, state.items, picks),
+        child: _buildContent(state.items),
       ),
     );
   }
 
-  Widget _buildContent(
-    BuildContext context,
-    List<Workout> workouts,
-    List<WorkoutExercise> picks,
-  ) {
-    final textTheme = Theme.of(context).textTheme;
-    final muscle = leastTrainedMuscle(workouts);
+  Widget _buildContent(List<Workout> workouts) {
+    final profile = ref.watch(sampleProfileProvider);
     final sets = recentSets(workouts);
-    final reason = suggestionReason(
-      muscle,
-      sets[muscle]!,
-      isNewUser: workouts.isEmpty,
+    final suggested = leastTrainedMuscle(workouts);
+    final muscle = _picked ?? suggested;
+    final picks = suggestWorkout(
+      workouts: workouts,
+      library: ref.watch(sampleLibraryProvider),
+      fitnessGoal: profile.fitnessGoal,
+      level: profile.level,
+      muscle: muscle,
     );
+    final reason = muscle == suggested
+        ? suggestionReason(
+            muscle,
+            sets[muscle]!,
+            isNewUser: workouts.isEmpty,
+            daysSince: daysSinceTrained(workouts, muscle),
+          )
+        : choiceReason(muscle, sets[muscle]!);
 
     return Column(
       children: [
-        PageHeader(
-          color: HomeColors.blue,
-          laneColor: HomeColors.blueLane,
-          heading: 'Suggested workout',
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                dayTitle(muscle),
-                style: textTheme.displaySmall?.copyWith(
-                  color: HomeColors.surface,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                reason,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: HomeColors.blueTint,
-                ),
-              ),
-            ],
-          ),
-        ),
+        _buildHeader(muscle, reason),
         Expanded(
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              MuscleSetsCard(sets: sets, chosen: muscle),
+              MuscleSetsCard(
+                sets: sets,
+                suggested: suggested,
+                selected: muscle,
+                onSelect: (tapped) => setState(() => _picked = tapped),
+              ),
               const SizedBox(height: 12),
               if (picks.isEmpty) const Text('No exercises to suggest yet.'),
               for (final pick in picks)
@@ -94,18 +84,46 @@ class SuggestionScreen extends ConsumerWidget {
             ],
           ),
         ),
-        if (picks.isNotEmpty)
-          SafeArea(
-            top: false,
-            minimum: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-            child: FilledButton(
-              // TODO: pass extra: WorkoutFormArgs(suggested: picks) once
-              // Member 3's form compiles.
-              onPressed: () => context.push('/workouts/form'),
-              child: const Text('Use this workout'),
-            ),
-          ),
+        if (picks.isNotEmpty) _buildButton(picks),
       ],
+    );
+  }
+
+  Widget _buildHeader(String muscle, String reason) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return PageHeader(
+      color: HomeColors.blue,
+      laneColor: HomeColors.blueLane,
+      heading: 'Suggested workout',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            dayTitle(muscle),
+            style: textTheme.displaySmall?.copyWith(color: HomeColors.surface),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            reason,
+            style: textTheme.bodyMedium?.copyWith(color: HomeColors.blueTint),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildButton(List<WorkoutExercise> picks) {
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+      child: FilledButton(
+        // TODO: pass extra: WorkoutFormArgs(suggested: picks) once
+        // Member 3's form compiles.
+        onPressed: () => context.push('/workouts/form'),
+        child: const Text('Use this workout'),
+      ),
     );
   }
 }

@@ -67,8 +67,8 @@ final sampleWorkoutsProvider = Provider<ListState<Workout>>(
     items: [
       _workout(0, 'Push day', 45, ['chest', 'shoulders']),
       _workout(2, 'Back and arms', 50, ['back', 'arms']),
-      _workout(9, 'Leg day', 40, ['legs']),
-      _workout(16, 'Core session', 20, ['core']),
+      _workout(9, 'Core session', 20, ['core']),
+      _workout(16, 'Leg day', 40, ['legs']),
     ],
   ),
 );

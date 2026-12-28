@@ -3,7 +3,7 @@ import '../models/workout_exercise.dart';
 
 /// The rules behind the suggested workout.
 
-/// The order also decides ties: the first one wins.
+/// The order settles a tie that the rest days cannot.
 const List<String> muscleGroups = [
   'chest',
   'back',
@@ -31,16 +31,38 @@ const int weeklySetTarget = 10;
 
 /// Why a muscle was chosen. [sets] is what it got in the last 7 days.
 /// Pass the fewest sets of any muscle: at the target, all of them reached it.
-String suggestionReason(String muscle, int sets, {required bool isNewUser}) {
+/// [daysSince] is from daysSinceTrained().
+String suggestionReason(
+  String muscle,
+  int sets, {
+  required bool isNewUser,
+  int? daysSince,
+}) {
   if (isNewUser) return 'Start with $muscle';
   if (sets >= weeklySetTarget) {
     final name = muscle[0].toUpperCase() + muscle.substring(1);
     return 'All muscles hit $weeklySetTarget sets. $name has the fewest';
   }
-  // We say "leg sets" and "arm sets", not "legs sets"
-  final word = dayTitle(muscle).replaceAll(' day', '').toLowerCase();
-  if (sets == 0) return 'No $word sets in the last 7 days';
-  return 'Only $sets $word ${sets == 1 ? 'set' : 'sets'} in the last 7 days';
+  if (sets == 0) {
+    final word = _setWord(muscle);
+    if (daysSince == null) return 'No $word sets yet';
+    return 'No $word sets in 7 days, last trained $daysSince days ago';
+  }
+  return 'Only ${_countSets(muscle, sets)} in the last 7 days';
+}
+
+/// The line shown when the user picks a muscle other than the suggestion.
+String choiceReason(String muscle, int sets) {
+  return 'Your choice: ${_countSets(muscle, sets)} in the last 7 days';
+}
+
+// We say "leg sets" and "arm sets", not "legs sets"
+String _setWord(String muscle) {
+  return dayTitle(muscle).replaceAll(' day', '').toLowerCase();
+}
+
+String _countSets(String muscle, int sets) {
+  return '$sets ${_setWord(muscle)} ${sets == 1 ? 'set' : 'sets'}';
 }
 
 /// An exercise from the library that can be suggested.
@@ -67,12 +89,41 @@ Map<String, int> recentSets(List<Workout> workouts, {DateTime? now}) {
   return sets;
 }
 
-/// The muscle group with the fewest recent sets.
+/// Whole days since [muscle] was last trained, or null if never.
+int? daysSinceTrained(List<Workout> workouts, String muscle, {DateTime? now}) {
+  final today = now ?? DateTime.now();
+  int? fewest;
+
+  for (final workout in workouts) {
+    if (!workout.exercises.any((item) => item.muscleGroup == muscle)) continue;
+
+    // Counted in UTC, so a clock change cannot lose a day
+    final date = workout.workoutDate;
+    final days = DateTime.utc(today.year, today.month, today.day)
+        .difference(DateTime.utc(date.year, date.month, date.day))
+        .inDays;
+    if (days >= 0 && (fewest == null || days < fewest)) fewest = days;
+  }
+  return fewest;
+}
+
+/// The muscle group with the fewest recent sets. A tie goes to the one that
+/// has rested longest, then to the first in the list.
 String leastTrainedMuscle(List<Workout> workouts, {DateTime? now}) {
   final sets = recentSets(workouts, now: now);
+
+  // Never trained counts as the longest rest of all
+  double rest(String muscle) {
+    final days = daysSinceTrained(workouts, muscle, now: now);
+    return days?.toDouble() ?? double.infinity;
+  }
+
   var least = muscleGroups.first;
   for (final muscle in muscleGroups) {
-    if (sets[muscle]! < sets[least]!) least = muscle;
+    final isFewer = sets[muscle]! < sets[least]!;
+    final isLongerRested =
+        sets[muscle] == sets[least] && rest(muscle) > rest(least);
+    if (isFewer || isLongerRested) least = muscle;
   }
   return least;
 }
@@ -135,17 +186,18 @@ double nextWeight(
   return isReady ? last.weightKg + weightStepKg : last.weightKg;
 }
 
-/// Up to 4 exercises for the least-trained muscle group, ready to open in the
-/// workout form. Empty when the library has none for that group.
+/// Up to 4 exercises for [muscle], or for the least-trained group when it is
+/// left out. Empty when the library has none for that group.
 List<WorkoutExercise> suggestWorkout({
   required List<Workout> workouts,
   required List<ExerciseChoice> library,
   String? fitnessGoal,
   String? level,
+  String? muscle,
   DateTime? now,
 }) {
-  final muscle = leastTrainedMuscle(workouts, now: now);
-  final choices = library.where((choice) => choice.muscleGroup == muscle);
+  final group = muscle ?? leastTrainedMuscle(workouts, now: now);
+  final choices = library.where((choice) => choice.muscleGroup == group);
   final sets = setsForLevel(level);
   final reps = repsForGoal(fitnessGoal);
 
@@ -154,7 +206,7 @@ List<WorkoutExercise> suggestWorkout({
       WorkoutExercise(
         exerciseId: choice.id,
         exerciseName: choice.name,
-        muscleGroup: muscle,
+        muscleGroup: group,
         sets: sets,
         reps: reps,
         weightKg: nextWeight(
