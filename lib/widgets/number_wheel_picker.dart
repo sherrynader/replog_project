@@ -83,15 +83,16 @@ class NumberWheelPicker extends StatefulWidget {
 class _NumberWheelPickerState extends State<NumberWheelPicker> {
   late final FixedExtentScrollController _controller;
 
-  // Always the number in the middle of the wheel
-  late double _selected;
+  // Starts as the saved number, even when it is not on the wheel (32.25 kg),
+  // so Done changes it only after the user has scrolled
+  late double _selected = widget.value;
 
   @override
   void initState() {
     super.initState();
-    final index = widget.range.indexOf(widget.value);
-    _selected = widget.range.numberAt(index);
-    _controller = FixedExtentScrollController(initialItem: index);
+    _controller = FixedExtentScrollController(
+      initialItem: widget.range.indexOf(widget.value),
+    );
   }
 
   @override
@@ -103,6 +104,8 @@ class _NumberWheelPickerState extends State<NumberWheelPicker> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final range = widget.range;
+    final isOnWheel = range.numberAt(range.indexOf(_selected)) == _selected;
 
     return SafeArea(
       child: Padding(
@@ -111,6 +114,12 @@ class _NumberWheelPickerState extends State<NumberWheelPicker> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(widget.title, style: textTheme.titleLarge),
+            if (!isOnWheel)
+              Text(
+                'Now ${formatNumber(_selected)} ${widget.unit}. '
+                'Scroll to change it.',
+                style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+              ),
             const SizedBox(height: 16),
             _buildWheel(textTheme),
             const SizedBox(height: 16),
