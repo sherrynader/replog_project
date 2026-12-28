@@ -34,7 +34,7 @@ void main() {
 
     await tester.tap(tab('Exercises'));
     await tester.pumpAndSettle();
-    expect(find.text('Exercises: Member 2'), findsOneWidget);
+    expect(find.text('No exercises yet'), findsOneWidget);
 
     await tester.tap(tab('Activity'));
     await tester.pumpAndSettle();

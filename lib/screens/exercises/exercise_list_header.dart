@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_colors.dart';
 import '../../widgets/top_header.dart';
+import 'exercise_search_field.dart';
 
 /// The orange top of the Exercises tab, with the search field over its edge.
 class ExerciseListHeader extends StatelessWidget {
@@ -38,7 +39,11 @@ class ExerciseListHeader extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Exercises', style: textTheme.displaySmall),
+                    // Shrinks the title when it is too wide for one line.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('Exercises', style: textTheme.displaySmall),
+                    ),
                     Text(
                       count == 1 ? '1 exercise' : '$count exercises',
                       style: textTheme.bodyMedium,
@@ -63,26 +68,7 @@ class ExerciseListHeader extends StatelessWidget {
         // Padding, not Positioned, so the Stack grows to fit the field.
         Padding(
           padding: EdgeInsets.fromLTRB(20, headerHeight - 30, 20, 0),
-          child: TextField(
-            onChanged: onSearchChanged,
-            textInputAction: TextInputAction.search,
-            style: textTheme.bodyLarge,
-            decoration: InputDecoration(
-              hintText: 'Search exercises',
-              hintStyle: textTheme.bodyLarge?.copyWith(color: AppColors.muted),
-              prefixIcon: const Icon(
-                Icons.search_rounded,
-                color: AppColors.muted,
-              ),
-              filled: true,
-              fillColor: AppColors.surface,
-              constraints: const BoxConstraints(minHeight: 56),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(18),
-                borderSide: BorderSide.none,
-              ),
-            ),
-          ),
+          child: ExerciseSearchField(onChanged: onSearchChanged),
         ),
       ],
     );

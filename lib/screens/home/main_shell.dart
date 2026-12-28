@@ -5,6 +5,7 @@ import '../../core/app_colors.dart';
 import '../../notifiers/tab_index_notifier.dart';
 import '../../widgets/bottom_bar.dart';
 import '../activity/activity_screen.dart';
+import '../exercises/exercise_list_screen.dart';
 import '../workouts/workout_history_screen.dart';
 import 'home_screen.dart';
 import 'home_theme.dart';
@@ -32,7 +33,7 @@ class MainShell extends ConsumerWidget {
           children: const [
             HomeTheme(child: HomeScreen()),
             HomeTheme(child: WorkoutHistoryScreen()),
-            PlaceholderScreen(name: 'Exercises', owner: 2),
+            HomeTheme(child: ExerciseListScreen()),
             HomeTheme(child: ActivityScreen()),
             PlaceholderScreen(name: 'Profile', owner: 1),
           ],

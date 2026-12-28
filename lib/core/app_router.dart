@@ -1,11 +1,15 @@
 import 'package:go_router/go_router.dart';
 
 import '../models/activity.dart';
+import '../models/exercise.dart';
 import '../models/goal.dart';
 import '../models/workout.dart';
 import '../screens/activity/activity_form_screen.dart';
 import '../screens/activity/goal_form_screen.dart';
 import '../screens/activity/goals_screen.dart';
+import '../screens/exercises/exercise_details_screen.dart';
+import '../screens/exercises/exercise_form_screen.dart';
+import '../screens/exercises/exercise_picker_screen.dart';
 import '../screens/home/home_theme.dart';
 import '../screens/home/main_shell.dart';
 import '../screens/home/placeholder_screen.dart';
@@ -35,18 +39,22 @@ final appRouter = GoRouter(
     // Member 2
     GoRoute(
       path: '/exercises/details',
-      builder: (context, state) =>
-          const PlaceholderScreen(name: 'Exercise details', owner: 2),
+      // Without an exercise there is nothing to show, so go back to the tabs
+      redirect: (context, state) => state.extra is Exercise ? null : '/',
+      builder: (context, state) => HomeTheme(
+        child: ExerciseDetailsScreen(exercise: state.extra! as Exercise),
+      ),
     ),
     GoRoute(
       path: '/exercises/form',
-      builder: (context, state) =>
-          const PlaceholderScreen(name: 'Exercise form', owner: 2),
+      builder: (context, state) => HomeTheme(
+        child: ExerciseFormScreen(exercise: state.extra as Exercise?),
+      ),
     ),
     GoRoute(
       path: '/exercises/picker',
       builder: (context, state) =>
-          const PlaceholderScreen(name: 'Exercise picker', owner: 2),
+          const HomeTheme(child: ExercisePickerScreen()),
     ),
 
     // Member 3
