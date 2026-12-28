@@ -4,10 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:replog/app.dart';
 import 'package:replog/core/app_router.dart';
 import 'package:replog/core/list_state.dart';
-import 'package:replog/notifiers/auth_notifier.dart';
 import 'package:replog/screens/home/home_theme.dart';
 import 'package:replog/screens/home/sample_data.dart';
 import 'package:replog/widgets/week_strip.dart';
+
+import '../helpers/logged_in.dart';
 
 const actions = [
   'Set a goal',
@@ -35,7 +36,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          currentUserIdProvider.overrideWithValue(null),
+          ...loggedIn,
           if (isEmpty) ...[
             sampleWorkoutsProvider.overrideWithValue(const ListState()),
             sampleActivitiesProvider.overrideWithValue(const []),
