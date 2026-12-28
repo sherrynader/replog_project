@@ -68,10 +68,14 @@ String _countSets(String muscle, int sets) {
 /// An exercise from the library that can be suggested.
 typedef ExerciseChoice = ({String id, String name, String muscleGroup});
 
-/// The sets done for each muscle group today and in the 6 days before.
-Map<String, int> recentSets(List<Workout> workouts, {DateTime? now}) {
+/// The sets done for each muscle group in the last [days] days, with today.
+Map<String, int> recentSets(
+  List<Workout> workouts, {
+  int days = 7,
+  DateTime? now,
+}) {
   final today = now ?? DateTime.now();
-  final firstDay = DateTime(today.year, today.month, today.day - 6);
+  final firstDay = DateTime(today.year, today.month, today.day - (days - 1));
   final tomorrow = DateTime(today.year, today.month, today.day + 1);
   final Map<String, int> sets = {for (final muscle in muscleGroups) muscle: 0};
 

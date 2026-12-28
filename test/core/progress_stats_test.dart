@@ -98,11 +98,34 @@ void main() {
       workout(now, kg: 30),
       workout(now, kg: 60, name: 'Deadlift'),
       workout(now, kg: 0, name: 'Plank'),
-    ]);
+    ], now: now);
 
-    expect(lifts, [
-      (exerciseName: 'Deadlift', weightKg: 60.0),
-      (exerciseName: 'Squat', weightKg: 40.0),
+    expect(lifts.map((lift) => '${lift.exerciseName} ${lift.weightKg}'), [
+      'Deadlift 60.0',
+      'Squat 40.0',
     ]);
+  });
+
+  test('marks a record new only when it beat an earlier day recently', () {
+    BestLift lift(List<Workout> workouts) {
+      return bestLifts(workouts, now: now).single;
+    }
+
+    final old = workout(DateTime(2026, 12, 1), kg: 30);
+    final recent = workout(DateTime(2026, 12, 27), kg: 35);
+
+    expect(lift([recent, old]).isNew, isTrue);
+    expect(lift([recent, old]).date, DateTime(2026, 12, 27));
+    // The first time is not a record broken
+    expect(lift([recent]).isNew, isFalse);
+    // Nor is matching an old one, which keeps its first date
+    final match = lift([old, workout(DateTime(2026, 12, 27), kg: 30)]);
+    expect(match.isNew, isFalse);
+    expect(match.date, DateTime(2026, 12, 1));
+    // Broken too long ago
+    expect(
+      lift([old, workout(DateTime(2026, 12, 10), kg: 35)]).isNew,
+      isFalse,
+    );
   });
 }

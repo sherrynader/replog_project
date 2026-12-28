@@ -3,14 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/app_dates.dart';
 import '../../core/progress_stats.dart';
+import '../../core/suggestion_rules.dart';
 import '../../models/weight_log.dart';
 import '../../models/workout.dart';
 import '../../notifiers/weight_notifier.dart';
 import '../../widgets/minutes_card.dart';
+import '../../widgets/muscle_balance_card.dart';
 import '../../widgets/page_header.dart';
 import '../../widgets/progress_highlights.dart';
 import '../../widgets/stat_list.dart';
-import '../../widgets/week_bar_chart.dart';
+import '../../widgets/week_chart_section.dart';
 import 'data_state.dart';
 import 'home_colors.dart';
 import 'sample_data.dart';
@@ -41,9 +43,7 @@ class ProgressScreen extends ConsumerWidget {
     final weeks = weeklyStats(workouts, ref.watch(sampleActivitiesProvider));
     final weights = ref.watch(weightLogsProvider).items;
     final lifts = bestLifts(workouts);
-    final white = Theme.of(context).textTheme.bodyMedium?.copyWith(
-      color: HomeColors.surface,
-    );
+    final goal = ref.watch(sampleGoalProvider);
 
     return Column(
       children: [
@@ -55,21 +55,18 @@ class ProgressScreen extends ConsumerWidget {
               PageHeader(
                 color: HomeColors.ink,
                 laneColor: HomeColors.inkLane,
-                height: 320,
                 heading: 'Progress',
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Workouts per week', style: white),
-                    const SizedBox(height: 8),
-                    // Fixed room, so the bars grow up from the bottom
-                    SizedBox(height: 152, child: WeekBarChart(weeks: weeks)),
-                  ],
-                ),
+                child: WeekChartSection(weeks: weeks, goal: goal),
               ),
               Padding(
                 padding: const EdgeInsets.all(20),
-                child: _buildCards(context, weeks, weights, lifts),
+                child: _buildCards(
+                  context,
+                  weeks,
+                  weights,
+                  lifts,
+                  recentSets(workouts, days: 30),
+                ),
               ),
             ],
           ),
@@ -95,11 +92,14 @@ class ProgressScreen extends ConsumerWidget {
     List<WeekStats> weeks,
     List<WeightLog> weights,
     List<BestLift> lifts,
+    Map<String, int> muscleSets,
   ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ProgressHighlights(weights: weights, lifts: lifts),
+        const SizedBox(height: 12),
+        MuscleBalanceCard(sets: muscleSets),
         const SizedBox(height: 12),
         MinutesCard(weeks: weeks),
         const SizedBox(height: 12),
@@ -108,22 +108,21 @@ class ProgressScreen extends ConsumerWidget {
           emptyText: 'Add your first weight.',
           rows: [
             for (final log in weights)
-              (
-                label: formatDate(log.logDate),
-                value: '${formatKg(log.weightKg)} kg',
-              ),
+              StatRow(formatDate(log.logDate), '${formatKg(log.weightKg)} kg'),
           ],
           onRowTap: (index) => showWeightEntrySheet(context, weights[index]),
         ),
         const SizedBox(height: 12),
         StatList(
-          title: 'Best lifts',
+          title: 'Personal records',
           emptyText: 'Record a workout with weights to see these.',
           rows: [
             for (final lift in lifts)
-              (
-                label: lift.exerciseName,
-                value: '${formatKg(lift.weightKg)} kg',
+              StatRow(
+                lift.exerciseName,
+                '${formatKg(lift.weightKg)} kg',
+                detail: formatDate(lift.date),
+                isNew: lift.isNew,
               ),
           ],
         ),

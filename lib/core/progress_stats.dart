@@ -21,7 +21,13 @@ class WeekStats {
 
 typedef DatedMinutes = ({DateTime date, int minutes});
 typedef DatedWater = ({DateTime date, int ml});
-typedef BestLift = ({String exerciseName, double weightKg});
+/// A personal record: when it was first reached, and whether it is new.
+typedef BestLift = ({
+  String exerciseName,
+  double weightKg,
+  DateTime date,
+  bool isNew,
+});
 
 /// The last [weeks] weeks, oldest first, ending with the current week.
 /// A week with nothing in it is still listed, with zeros.
@@ -92,26 +98,52 @@ int waterToday(List<DatedWater> logs, {DateTime? now}) {
 }
 
 /// The heaviest weight lifted for each exercise, heaviest first.
-/// Exercises done without weight are left out.
-List<BestLift> bestLifts(List<Workout> workouts) {
-  final Map<String, double> best = {};
+/// Exercises done without weight are left out. A record is new when it was
+/// set in the last 7 days and beat a lighter one from an earlier day.
+List<BestLift> bestLifts(List<Workout> workouts, {DateTime? now}) {
+  final today = now ?? DateTime.now();
+  final firstNewDay = DateTime(today.year, today.month, today.day - 6);
+  // Oldest first, so each heavier lift replaces the one before it
+  final oldestFirst = [...workouts]
+    ..sort((a, b) => a.workoutDate.compareTo(b.workoutDate));
+  final Map<String, ({double kg, DateTime date, bool beat})> best = {};
 
-  for (final workout in workouts) {
+  for (final workout in oldestFirst) {
+    final date = workout.workoutDate;
+
     for (final exercise in workout.exercises) {
-      final current = best[exercise.exerciseName] ?? 0;
-      if (exercise.weightKg > current) {
-        best[exercise.exerciseName] = exercise.weightKg;
-      }
+      final current = best[exercise.exerciseName];
+      if (exercise.weightKg <= (current?.kg ?? 0)) continue;
+
+      // Two sets on the same day do not beat an earlier record by themselves
+      final beat =
+          current != null && (current.beat || !_isSameDay(current.date, date));
+      best[exercise.exerciseName] = (
+        kg: exercise.weightKg,
+        date: date,
+        beat: beat,
+      );
     }
   }
 
   final List<BestLift> lifts = [
     for (final entry in best.entries)
-      (exerciseName: entry.key, weightKg: entry.value),
+      (
+        exerciseName: entry.key,
+        weightKg: entry.value.kg,
+        date: entry.value.date,
+        isNew: entry.value.beat && !entry.value.date.isBefore(firstNewDay),
+      ),
   ];
-  lifts.sort((a, b) => b.weightKg.compareTo(a.weightKg));
+  // Equal weights: the newest record first
+  lifts.sort((a, b) {
+    final byWeight = b.weightKg.compareTo(a.weightKg);
+    return byWeight != 0 ? byWeight : b.date.compareTo(a.date);
+  });
   return lifts;
 }
+
+bool _isSameDay(DateTime a, DateTime b) => isToday(a, now: b);
 
 /// Weeks in a row with at least one workout. The current week is still open,
 /// so having no workout in it yet does not break the streak.
