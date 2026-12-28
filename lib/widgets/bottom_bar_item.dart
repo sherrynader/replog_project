@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../screens/home/home_colors.dart';
+import '../core/app_colors.dart';
 
 /// One tab in the bottom bar. The open one turns white and shows its name.
 class BottomBarItem extends StatelessWidget {
@@ -37,7 +37,7 @@ class BottomBarItem extends StatelessWidget {
             // 12 around a lone icon makes it 48 wide, enough to tap
             padding: EdgeInsets.symmetric(horizontal: isSelected ? 8 : 12),
             decoration: BoxDecoration(
-              color: isSelected ? HomeColors.surface : HomeColors.ink,
+              color: isSelected ? AppColors.surface : AppColors.ink,
               borderRadius: BorderRadius.circular(24),
             ),
             child: Row(
@@ -46,7 +46,7 @@ class BottomBarItem extends StatelessWidget {
               children: [
                 Icon(
                   icon,
-                  color: isSelected ? HomeColors.ink : HomeColors.blueTint,
+                  color: isSelected ? AppColors.ink : AppColors.blueTint,
                 ),
                 if (isSelected) ...[
                   const SizedBox(width: 4),

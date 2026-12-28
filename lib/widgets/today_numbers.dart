@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../screens/home/home_colors.dart';
+import '../core/app_colors.dart';
 import 'card_link.dart';
 import 'number_card.dart';
 
@@ -34,7 +34,7 @@ class TodayNumbers extends StatelessWidget {
     return LinearProgressIndicator(
       value: share.clamp(0.0, 1.0),
       color: color,
-      backgroundColor: HomeColors.surface,
+      backgroundColor: AppColors.surface,
       minHeight: 6,
       borderRadius: BorderRadius.circular(3),
     );
@@ -45,7 +45,7 @@ class TodayNumbers extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _bar(weekMinutes / weekTarget, HomeColors.orange),
+        _bar(weekMinutes / weekTarget, AppColors.orange),
         const SizedBox(height: 4),
         Text(
           '$weekMinutes of $weekTarget min this week',
@@ -68,14 +68,14 @@ class TodayNumbers extends StatelessWidget {
               icon: Icons.water_drop_rounded,
               number: '$waterMl',
               unit: 'ml',
-              color: HomeColors.tealTint,
+              color: AppColors.tealTint,
               child: waterMl == 0
                   ? CardLink(
                       label: 'Add water',
-                      color: HomeColors.ink,
+                      color: AppColors.ink,
                       onTap: onAddWater,
                     )
-                  : _bar(waterShare, HomeColors.teal),
+                  : _bar(waterShare, AppColors.teal),
             ),
           ),
           const SizedBox(width: 12),
@@ -85,14 +85,14 @@ class TodayNumbers extends StatelessWidget {
               icon: Icons.bolt_rounded,
               number: '$minutes',
               unit: 'min',
-              color: HomeColors.orangeTint,
+              color: AppColors.orangeTint,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (minutes == 0)
                     CardLink(
                       label: 'Log a walk',
-                      color: HomeColors.ink,
+                      color: AppColors.ink,
                       onTap: onLogActivity,
                     ),
                   if (weekMinutes > 0) _week(context),

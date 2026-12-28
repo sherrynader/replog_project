@@ -2,8 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../core/app_colors.dart';
 import '../core/suggestion_rules.dart';
-import '../screens/home/home_colors.dart';
 import 'line_segment.dart';
 
 /// A radar chart of the sets for the six muscle groups. Each muscle has its own
@@ -63,17 +63,17 @@ class MuscleRadar extends StatelessWidget {
           for (final share in [0.5, 1.0])
             ..._shape(
               [for (var i = 0; i < 6; i++) _point(i, radius * share)],
-              HomeColors.blueTint,
+              AppColors.blueTint,
               1,
             ),
           for (var i = 0; i < 6; i++)
             LineSegment(
               from: _point(i, 0),
               to: _point(i, radius),
-              color: HomeColors.blueTint,
+              color: AppColors.blueTint,
             ),
           // The user's shape, with a dot on each corner
-          ..._shape(values, HomeColors.blue, 3),
+          ..._shape(values, AppColors.blue, 3),
           for (final (i, muscle) in muscleGroups.indexed)
             Positioned(
               key: ValueKey('dot-$muscle'),
@@ -81,7 +81,7 @@ class MuscleRadar extends StatelessWidget {
               top: values[i].dy - 5,
               child: const CircleAvatar(
                 radius: 5,
-                backgroundColor: HomeColors.orange,
+                backgroundColor: AppColors.orange,
               ),
             ),
           for (final (i, muscle) in muscleGroups.indexed)

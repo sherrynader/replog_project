@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/progress_stats.dart';
 import '../models/weight_log.dart';
+import 'app_card.dart';
 import 'weight_chart.dart';
 
 /// Where the weight is heading, using the 7-day average.
@@ -20,33 +21,30 @@ class WeightTrendCard extends StatelessWidget {
         ? null
         : sevenDayAverage(weights, latest.logDate);
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('Weight trend', style: textTheme.titleLarge),
-            Text(
-              average == null
-                  ? 'Add a weight to see your trend.'
-                  : '7-day average: ${formatKg(average)} kg',
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Weight trend', style: textTheme.titleLarge),
+          Text(
+            average == null
+                ? 'Add a weight to see your trend.'
+                : '7-day average: ${formatKg(average)} kg',
+          ),
+          if (WeightChart.shownFrom(weights).length >= 2) ...[
+            const Text('Dots: weigh-ins. Line: 7-day average'),
+            const SizedBox(height: 8),
+            Semantics(
+              label:
+                  'Weight chart from '
+                  '${formatKg(WeightChart.shownFrom(weights).first.weightKg)}'
+                  ' to ${formatKg(latest!.weightKg)} kg',
+              excludeSemantics: true,
+              child: WeightChart(weights: weights),
             ),
-            if (WeightChart.shownFrom(weights).length >= 2) ...[
-              const Text('Dots: weigh-ins. Line: 7-day average'),
-              const SizedBox(height: 8),
-              Semantics(
-                label:
-                    'Weight chart from '
-                    '${formatKg(WeightChart.shownFrom(weights).first.weightKg)}'
-                    ' to ${formatKg(latest!.weightKg)} kg',
-                excludeSemantics: true,
-                child: WeightChart(weights: weights),
-              ),
-            ] else if (average != null)
-              const Text('Add another weight to see a chart.'),
-          ],
-        ),
+          ] else if (average != null)
+            const Text('Add another weight to see a chart.'),
+        ],
       ),
     );
   }

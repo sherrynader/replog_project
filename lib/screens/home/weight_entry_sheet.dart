@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/app_colors.dart';
 import '../../core/app_dates.dart';
 import '../../core/progress_stats.dart';
 import '../../models/weight_log.dart';
 import '../../notifiers/weight_notifier.dart';
-import 'delete_weight_dialog.dart';
-import 'home_colors.dart';
+import '../../widgets/app_button.dart';
+import '../../widgets/confirm_dialog.dart';
 import 'home_theme.dart';
 
 /// Opens the sheet: empty for a new weight, or filled to edit [existing].
@@ -15,7 +16,7 @@ Future<void> showWeightEntrySheet(BuildContext context, [WeightLog? existing]) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true, // lets the sheet move above the keyboard
-    backgroundColor: HomeColors.background,
+    backgroundColor: AppColors.background,
     // The theme goes around the sheet, so its dialogs use it too
     builder: (context) =>
         HomeTheme(child: WeightEntrySheet(existing: existing)),
@@ -110,11 +111,13 @@ class _WeightEntrySheetState extends ConsumerState<WeightEntrySheet> {
   Future<void> _delete() async {
     if (_isBusy) return;
 
-    final isConfirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => const DeleteWeightDialog(),
+    final isConfirmed = await showConfirmDialog(
+      context,
+      title: 'Delete weight?',
+      message: 'You cannot undo this.',
+      confirmLabel: 'Delete',
     );
-    if (isConfirmed != true || !mounted) return;
+    if (!isConfirmed || !mounted) return;
 
     await _run(
       () => ref
@@ -193,9 +196,10 @@ class _WeightEntrySheetState extends ConsumerState<WeightEntrySheet> {
             if (_error != null)
               Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
             const SizedBox(height: 16),
-            FilledButton(
-              onPressed: _isBusy ? null : _save,
-              child: const Text('Save weight'),
+            AppButton(
+              label: 'Save weight',
+              isLoading: _isBusy,
+              onPressed: _save,
             ),
             if (!isNew)
               TextButton(

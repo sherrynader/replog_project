@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/suggestion_rules.dart';
+import 'app_card.dart';
 import 'muscle_tile.dart';
 
 /// The sets each muscle got in the last 7 days, as six tiles two across.
@@ -33,36 +34,31 @@ class MuscleSetsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      // Keeps each tile a separate item for screen readers
-      semanticContainer: false,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Sets in the last 7 days',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const Text('Target: $weeklySetTarget sets each. Tap to switch.'),
-            for (var i = 0; i < muscleGroups.length; i += 2)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                // Both tiles of a pair are as tall as the taller one
-                child: IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _buildTile(muscleGroups[i]),
-                      const SizedBox(width: 8),
-                      _buildTile(muscleGroups[i + 1]),
-                    ],
-                  ),
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Sets in the last 7 days',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const Text('Target: $weeklySetTarget sets each. Tap to switch.'),
+          for (var i = 0; i < muscleGroups.length; i += 2)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              // Both tiles of a pair are as tall as the taller one
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildTile(muscleGroups[i]),
+                    const SizedBox(width: 8),
+                    _buildTile(muscleGroups[i + 1]),
+                  ],
                 ),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }

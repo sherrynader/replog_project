@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../core/app_dates.dart';
 import '../models/workout.dart';
+import 'app_button.dart';
+import 'app_card.dart';
 
 /// The latest workout, or a button to record the first one.
 class LastWorkoutCard extends StatelessWidget {
@@ -19,6 +21,7 @@ class LastWorkoutCard extends StatelessWidget {
     final last = workout;
 
     final tile = ListTile(
+      contentPadding: EdgeInsets.zero, // the card already has padding
       leading: const Icon(Icons.fitness_center_rounded),
       title: Text(last?.title ?? 'No workouts yet'),
       subtitle: Text(
@@ -29,21 +32,16 @@ class LastWorkoutCard extends StatelessWidget {
       ),
     );
 
-    if (last != null) return Card(child: tile);
+    if (last != null) return AppCard(child: tile);
 
-    return Card(
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           tile,
           // The one orange button on Home
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: FilledButton(
-              onPressed: onRecord,
-              child: const Text('Record your first workout'),
-            ),
-          ),
+          const SizedBox(height: 8),
+          AppButton(label: 'Record your first workout', onPressed: onRecord),
         ],
       ),
     );

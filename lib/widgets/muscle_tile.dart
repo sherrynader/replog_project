@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../core/app_colors.dart';
 import '../core/suggestion_rules.dart';
-import '../screens/home/home_colors.dart';
 
 /// One muscle group as a button: its name, sets and a bar towards the target.
 class MuscleTile extends StatelessWidget {
@@ -42,7 +42,7 @@ class MuscleTile extends StatelessWidget {
           '${isSuggested ? ', suggested' : ''}',
       excludeSemantics: true,
       child: Material(
-        color: isSelected ? HomeColors.orangeTint : HomeColors.background,
+        color: isSelected ? AppColors.orangeTint : AppColors.background,
         borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -73,7 +73,7 @@ class MuscleTile extends StatelessWidget {
                             const Icon(
                               Icons.check_rounded,
                               size: 16,
-                              color: HomeColors.teal,
+                              color: AppColors.teal,
                             ),
                           Text(
                             isReached ? '$sets' : '$sets/$weeklySetTarget',
@@ -88,8 +88,8 @@ class MuscleTile extends StatelessWidget {
                 LinearProgressIndicator(
                   // Never more than full
                   value: (sets / weeklySetTarget).clamp(0.0, 1.0),
-                  color: isSelected ? HomeColors.orange : HomeColors.blue,
-                  backgroundColor: HomeColors.surface,
+                  color: isSelected ? AppColors.orange : AppColors.blue,
+                  backgroundColor: AppColors.surface,
                   minHeight: 8,
                   borderRadius: BorderRadius.circular(4),
                 ),

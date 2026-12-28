@@ -2,9 +2,10 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../core/app_colors.dart';
 import '../core/app_dates.dart';
 import '../core/progress_stats.dart';
-import '../screens/home/home_colors.dart';
+import 'app_card.dart';
 
 /// Active minutes per week, one line for each week.
 class MinutesCard extends StatelessWidget {
@@ -18,20 +19,15 @@ class MinutesCard extends StatelessWidget {
     final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
     final most = weeks.map((week) => week.minutes).fold(1, max);
 
-    return Card(
-      // Keeps each week a separate item for screen readers
-      semanticContainer: false,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('Minutes per week', style: textTheme.titleLarge),
-            const SizedBox(height: 4),
-            for (final (index, week) in weeks.indexed)
-              _buildWeek(textScale, week, most, index == weeks.length - 1),
-          ],
-        ),
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Minutes per week', style: textTheme.titleLarge),
+          const SizedBox(height: 4),
+          for (final (index, week) in weeks.indexed)
+            _buildWeek(textScale, week, most, index == weeks.length - 1),
+        ],
       ),
     );
   }
@@ -66,8 +62,8 @@ class MinutesCard extends StatelessWidget {
             Expanded(
               child: LinearProgressIndicator(
                 value: week.minutes / most,
-                color: isThis ? HomeColors.orange : HomeColors.blue,
-                backgroundColor: HomeColors.background,
+                color: isThis ? AppColors.orange : AppColors.blue,
+                backgroundColor: AppColors.background,
                 minHeight: 8,
                 borderRadius: BorderRadius.circular(4),
               ),

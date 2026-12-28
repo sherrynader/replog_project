@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../screens/home/home_colors.dart';
+import '../core/app_colors.dart';
+import 'app_card.dart';
 
 /// One line of a StatList.
 class StatRow {
@@ -51,30 +52,27 @@ class _StatListState extends State<StatList> {
     final rows = widget.rows;
     final shown = _showAll ? rows : rows.take(widget.limit);
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(widget.title, style: textTheme.titleLarge),
-            const SizedBox(height: 8),
-            if (rows.isEmpty) Text(widget.emptyText),
-            for (final (index, row) in shown.indexed)
-              _buildRow(textTheme, index, row),
-            if (rows.length > widget.limit)
-              TextButton(
-                onPressed: () => setState(() => _showAll = !_showAll),
-                child: Text(_showAll ? 'Show less' : 'See all ${rows.length}'),
-              ),
-          ],
-        ),
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(widget.title, style: textTheme.titleLarge),
+          const SizedBox(height: 8),
+          if (rows.isEmpty) Text(widget.emptyText),
+          for (final (index, row) in shown.indexed)
+            _buildRow(textTheme, index, row),
+          if (rows.length > widget.limit)
+            TextButton(
+              onPressed: () => setState(() => _showAll = !_showAll),
+              child: Text(_showAll ? 'Show less' : 'See all ${rows.length}'),
+            ),
+        ],
       ),
     );
   }
 
   Widget _buildRow(TextTheme textTheme, int index, StatRow row) {
-    final muted = textTheme.bodyMedium?.copyWith(color: HomeColors.muted);
+    final muted = textTheme.bodyMedium?.copyWith(color: AppColors.muted);
 
     return InkWell(
       onTap: widget.onRowTap == null ? null : () => widget.onRowTap!(index),
@@ -101,7 +99,7 @@ class _StatListState extends State<StatList> {
                 margin: const EdgeInsets.only(right: 8),
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 decoration: BoxDecoration(
-                  color: HomeColors.orangeTint,
+                  color: AppColors.orangeTint,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text('New', style: textTheme.bodyMedium),

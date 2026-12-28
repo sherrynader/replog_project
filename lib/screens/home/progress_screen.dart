@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/app_colors.dart';
 import '../../core/app_dates.dart';
 import '../../core/progress_stats.dart';
 import '../../core/suggestion_rules.dart';
 import '../../models/weight_log.dart';
 import '../../models/workout.dart';
 import '../../notifiers/weight_notifier.dart';
+import '../../widgets/app_button.dart';
 import '../../widgets/minutes_card.dart';
 import '../../widgets/muscle_balance_card.dart';
 import '../../widgets/page_header.dart';
@@ -17,7 +19,6 @@ import '../../widgets/target_weight_card.dart';
 import '../../widgets/week_chart_section.dart';
 import '../../widgets/weight_trend_card.dart';
 import 'data_state.dart';
-import 'home_colors.dart';
 import 'sample_data.dart';
 import 'weight_entry_sheet.dart';
 
@@ -56,8 +57,8 @@ class ProgressScreen extends ConsumerWidget {
             children: [
               // Ink block with the workouts chart
               PageHeader(
-                color: HomeColors.ink,
-                laneColor: HomeColors.inkLane,
+                color: AppColors.ink,
+                laneColor: AppColors.inkLane,
                 heading: 'Progress',
                 child: WeekChartSection(weeks: weeks, goal: goal),
               ),
@@ -78,13 +79,10 @@ class ProgressScreen extends ConsumerWidget {
         SafeArea(
           top: false,
           minimum: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-          child: FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: HomeColors.ink,
-              foregroundColor: HomeColors.surface,
-            ),
+          child: AppButton(
+            label: 'Add weight',
+            isSecondary: true,
             onPressed: () => showWeightEntrySheet(context),
-            child: const Text('Add weight'),
           ),
         ),
       ],

@@ -6,13 +6,13 @@ import '../../core/progress_stats.dart';
 import '../../core/suggestion_rules.dart';
 import '../../models/workout.dart';
 import '../../notifiers/tab_index_notifier.dart';
+import '../../widgets/app_button.dart';
 import '../../widgets/home_top.dart';
 import '../../widgets/last_workout_card.dart';
 import '../../widgets/suggestion_card.dart';
 import '../../widgets/today_numbers.dart';
 import '../../widgets/week_strip.dart';
 import 'data_state.dart';
-import 'home_colors.dart';
 import 'sample_data.dart';
 
 /// The Home tab: today's numbers, this week's goal and a suggestion.
@@ -116,13 +116,10 @@ class HomeScreen extends ConsumerWidget {
           onRecord: () => context.push('/workouts/form'),
         ),
         const SizedBox(height: 12),
-        FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: HomeColors.ink,
-            foregroundColor: HomeColors.surface,
-          ),
+        AppButton(
+          label: 'See progress',
+          isSecondary: true,
           onPressed: () => context.push('/progress'),
-          child: const Text('See progress'),
         ),
       ],
     );

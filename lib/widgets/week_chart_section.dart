@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../core/app_colors.dart';
 import '../core/app_dates.dart';
 import '../core/progress_stats.dart';
-import '../screens/home/home_colors.dart';
 import 'week_bar_chart.dart';
 
 /// The workouts chart with its title and the numbers of the tapped week.
@@ -23,7 +23,7 @@ class _WeekChartSectionState extends State<WeekChartSection> {
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.bodyMedium?.copyWith(
-      color: HomeColors.surface,
+      color: AppColors.surface,
     );
     final selected = _tapped ?? widget.weeks.length - 1;
     final week = widget.weeks[selected];
