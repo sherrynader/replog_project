@@ -1,3 +1,4 @@
+import '../models/weight_log.dart';
 import '../models/workout.dart';
 import 'app_dates.dart';
 
@@ -163,6 +164,43 @@ int weekStreak(List<Workout> workouts, {DateTime? now}) {
     week = before(week);
   }
   return streak;
+}
+
+/// The average weight of the entries in the 7 days ending on [day], or null
+/// when there are none. It smooths out the daily ups and downs.
+double? sevenDayAverage(List<WeightLog> logs, DateTime day) {
+  final first = DateTime(day.year, day.month, day.day - 6);
+  final end = DateTime(day.year, day.month, day.day + 1);
+  var total = 0.0;
+  var count = 0;
+
+  for (final log in logs) {
+    if (log.logDate.isBefore(first) || !log.logDate.isBefore(end)) continue;
+    total += log.weightKg;
+    count++;
+  }
+  // One decimal, like a bathroom scale
+  return count == 0 ? null : double.parse((total / count).toStringAsFixed(1));
+}
+
+/// How far the weight has come from [start] towards [target], from 0 to 1.
+/// Works for losing and for gaining.
+double targetShare(double start, double now, double target) {
+  if (start == target) return now == target ? 1 : 0;
+  return ((now - start) / (target - start)).clamp(0.0, 1.0);
+}
+
+/// What is left until the target weight, in words.
+String targetMessage(double start, double now, double target) {
+  final isReached = start > target
+      ? now <= target
+      : start < target
+      ? now >= target
+      : now == target;
+  if (isReached) return 'Target of ${formatKg(target)} kg reached';
+
+  final left = double.parse((now - target).abs().toStringAsFixed(1));
+  return '${formatKg(left)} kg to go to ${formatKg(target)} kg';
 }
 
 /// What is left of the weekly workout [goal].

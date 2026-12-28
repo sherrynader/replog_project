@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../core/suggestion_rules.dart';
 import '../screens/home/home_colors.dart';
-import 'radar_line.dart';
+import 'line_segment.dart';
 
 /// A radar chart of the sets for the six muscle groups. Each muscle has its own
 /// direction, and more sets push its dot further out.
@@ -36,7 +36,7 @@ class MuscleRadar extends StatelessWidget {
   List<Widget> _shape(List<Offset> corners, Color color, double thickness) {
     return [
       for (var i = 0; i < corners.length; i++)
-        RadarLine(
+        LineSegment(
           from: corners[i],
           to: corners[(i + 1) % corners.length],
           color: color,
@@ -67,7 +67,7 @@ class MuscleRadar extends StatelessWidget {
               1,
             ),
           for (var i = 0; i < 6; i++)
-            RadarLine(
+            LineSegment(
               from: _point(i, 0),
               to: _point(i, radius),
               color: HomeColors.blueTint,

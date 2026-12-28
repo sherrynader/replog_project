@@ -3,8 +3,8 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 /// A straight line between two points of a Stack: a thin box, turned.
-class RadarLine extends StatelessWidget {
-  const RadarLine({
+class LineSegment extends StatelessWidget {
+  const LineSegment({
     super.key,
     required this.from,
     required this.to,

@@ -108,3 +108,6 @@ final sampleProfileProvider = Provider<SampleProfile>(
 /// Daily water and weekly active minute targets, from goalsProvider later.
 final sampleWaterTargetProvider = Provider<int>((ref) => 2000);
 final sampleMinutesTargetProvider = Provider<int>((ref) => 200);
+
+/// The target weight in kg, from goalsProvider later. Null when there is none.
+final sampleTargetWeightProvider = Provider<double?>((ref) => 58);

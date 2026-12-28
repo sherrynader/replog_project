@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:replog/core/progress_stats.dart';
+import 'package:replog/models/weight_log.dart';
 import 'package:replog/models/workout.dart';
 import 'package:replog/models/workout_exercise.dart';
 
@@ -84,6 +85,28 @@ void main() {
     // A missed week ends it
     expect(weekStreak([thisWeek, weekBefore], now: now), 1);
     expect(weekStreak([weekBefore], now: now), 0);
+  });
+
+  test('averages the weights of the last 7 days', () {
+    WeightLog log(int day, double kg) {
+      return WeightLog(weightKg: kg, logDate: DateTime(2026, 12, day));
+    }
+
+    final logs = [log(28, 62), log(24, 63), log(22, 64.2), log(21, 99)];
+
+    expect(sevenDayAverage(logs, DateTime(2026, 12, 28)), 63.1);
+    expect(sevenDayAverage(logs, DateTime(2026, 12, 1)), null);
+  });
+
+  test('measures the way to a target weight, down or up', () {
+    expect(targetShare(64, 62.5, 58), 0.25);
+    expect(targetShare(60, 62, 64), 0.5);
+    expect(targetShare(64, 66, 58), 0); // moved away
+    expect(targetShare(64, 57, 58), 1); // past it
+
+    expect(targetMessage(64, 62.5, 58), '4.5 kg to go to 58 kg');
+    expect(targetMessage(64, 57, 58), 'Target of 58 kg reached');
+    expect(targetMessage(60, 64, 64), 'Target of 64 kg reached');
   });
 
   test('says what is left of the weekly goal', () {

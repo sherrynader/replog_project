@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/app_dates.dart';
 import '../../core/progress_stats.dart';
@@ -12,7 +13,9 @@ import '../../widgets/muscle_balance_card.dart';
 import '../../widgets/page_header.dart';
 import '../../widgets/progress_highlights.dart';
 import '../../widgets/stat_list.dart';
+import '../../widgets/target_weight_card.dart';
 import '../../widgets/week_chart_section.dart';
+import '../../widgets/weight_trend_card.dart';
 import 'data_state.dart';
 import 'home_colors.dart';
 import 'sample_data.dart';
@@ -66,6 +69,7 @@ class ProgressScreen extends ConsumerWidget {
                   weights,
                   lifts,
                   recentSets(workouts, days: 30),
+                  ref.watch(sampleTargetWeightProvider),
                 ),
               ),
             ],
@@ -93,11 +97,20 @@ class ProgressScreen extends ConsumerWidget {
     List<WeightLog> weights,
     List<BestLift> lifts,
     Map<String, int> muscleSets,
+    double? target,
   ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ProgressHighlights(weights: weights, lifts: lifts),
+        const SizedBox(height: 12),
+        WeightTrendCard(weights: weights),
+        const SizedBox(height: 12),
+        TargetWeightCard(
+          weights: weights,
+          target: target,
+          onSetTarget: () => context.push('/goals/form'),
+        ),
         const SizedBox(height: 12),
         MuscleBalanceCard(sets: muscleSets),
         const SizedBox(height: 12),

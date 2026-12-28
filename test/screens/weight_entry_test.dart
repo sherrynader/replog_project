@@ -32,6 +32,57 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('starts at the latest weight and steps by 0.5', (tester) async {
+    await openAndTap(tester, 'Add weight');
+    String typed() {
+      return tester.widget<EditableText>(find.byType(EditableText)).controller.text;
+    }
+
+    expect(typed(), '62.5');
+    await tester.tap(find.byTooltip('Plus 0.5 kg'));
+    expect(typed(), '63');
+    await tester.tap(find.byTooltip('Minus 0.5 kg'));
+    await tester.tap(find.byTooltip('Minus 0.5 kg'));
+    expect(typed(), '62');
+
+    await tester.enterText(find.byType(TextFormField), '300');
+    await tester.tap(find.byTooltip('Plus 0.5 kg'));
+    expect(typed(), '300');
+  });
+
+  testWidgets('warns before replacing the same day', (tester) async {
+    await openAndTap(tester, 'Add weight');
+    expect(find.textContaining('Replaces'), findsNothing);
+    await save(tester, '61.5');
+
+    await tester.tap(find.text('Add weight'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Replaces the 61.5 kg saved for this day.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the sheet fits a small phone with large text', (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+    await tester.pumpWidget(
+      const ProviderScope(child: MaterialApp(home: ProgressScreen())),
+    );
+    await tester.tap(find.text('Add weight'));
+    await tester.pumpAndSettle();
+    // The keyboard takes the bottom of the screen
+    tester.view.viewInsets = const FakeViewPadding(bottom: 250);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), null);
+    expect(find.byTooltip('Plus 0.5 kg'), findsOneWidget);
+  });
+
   testWidgets('adds a weight', (tester) async {
     await openAndTap(tester, 'Add weight');
     await save(tester, '61.5');

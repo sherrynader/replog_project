@@ -46,6 +46,21 @@ void main() {
     expect(container.read(weightLogsProvider).error, contains('30 to 300'));
   });
 
+  test('keeps one entry per day', () async {
+    await notifier().addItem(
+      WeightLog(weightKg: 61, logDate: DateTime(2026, 12, 26, 20)),
+    );
+    expect(items().length, 3);
+    expect(items().first.id, '3'); // the same entry, changed
+    expect(items().first.weightKg, 61);
+
+    // Moving the 1 Dec entry onto 12 Dec replaces that day
+    await notifier().editItem(
+      WeightLog(id: '1', weightKg: 64, logDate: DateTime(2026, 12, 12)),
+    );
+    expect(items().map((log) => log.id), ['3', '1']);
+  });
+
   test('edits and deletes an entry', () async {
     await notifier().editItem(
       WeightLog(id: '1', weightKg: 65, logDate: DateTime(2026, 12, 27)),

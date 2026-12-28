@@ -128,6 +128,8 @@ void main() {
   ) async {
     await pump(tester, size: const Size(320, 640), textScale: 1.3);
 
+    await tester.scrollUntilVisible(find.text('Target weight'), 150);
+    expect(tester.takeException(), null);
     await tester.scrollUntilVisible(find.byType(MuscleRadar), 150);
     expect(tester.takeException(), null);
     await tester.scrollUntilVisible(find.text('Personal records'), 150);

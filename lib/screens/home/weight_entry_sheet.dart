@@ -47,6 +47,12 @@ class _WeightEntrySheetState extends ConsumerState<WeightEntrySheet> {
     if (existing != null) {
       _weightController.text = formatKg(existing.weightKg);
       _date = existing.logDate;
+    } else {
+      // A new entry starts at the latest weight, which is usually close
+      final latest = ref.read(weightLogsProvider).items.firstOrNull;
+      if (latest != null) {
+        _weightController.text = formatKg(latest.weightKg);
+      }
     }
   }
 
@@ -54,6 +60,24 @@ class _WeightEntrySheetState extends ConsumerState<WeightEntrySheet> {
   void dispose() {
     _weightController.dispose();
     super.dispose();
+  }
+
+  /// Adds [change] to the typed weight, staying within 30 to 300 kg.
+  void _step(double change) {
+    final typed = double.tryParse(_weightController.text);
+    if (typed == null) return;
+
+    final next = (typed + change).clamp(30.0, 300.0);
+    // One decimal, so 62.1 + 0.5 does not become 62.60000001
+    _weightController.text = formatKg(double.parse(next.toStringAsFixed(1)));
+  }
+
+  Widget _buildStepper(IconData icon, String tooltip, double change) {
+    return IconButton.filledTonal(
+      onPressed: () => _step(change),
+      tooltip: tooltip,
+      icon: Icon(icon),
+    );
   }
 
   Future<void> _pickDate() async {
@@ -118,10 +142,18 @@ class _WeightEntrySheetState extends ConsumerState<WeightEntrySheet> {
     });
   }
 
+  /// Warns when saving would replace another entry of the chosen day.
+  String? get _replaces {
+    final other = entryOn(ref.watch(weightLogsProvider).items, _date);
+    if (other == null || other.id == widget.existing?.id) return null;
+    return 'Replaces the ${formatKg(other.weightKg)} kg saved for this day.';
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isNew = widget.existing == null;
+    final replaces = _replaces;
 
     return SingleChildScrollView(
       // The bottom inset is the height of the keyboard
@@ -141,13 +173,23 @@ class _WeightEntrySheetState extends ConsumerState<WeightEntrySheet> {
               style: theme.textTheme.titleLarge,
             ),
             const SizedBox(height: 16),
-            _buildWeightField(),
+            // Small steps without the keyboard
+            Row(
+              children: [
+                _buildStepper(Icons.remove_rounded, 'Minus 0.5 kg', -0.5),
+                const SizedBox(width: 12),
+                Expanded(child: _buildWeightField()),
+                const SizedBox(width: 12),
+                _buildStepper(Icons.add_rounded, 'Plus 0.5 kg', 0.5),
+              ],
+            ),
             const SizedBox(height: 12),
             OutlinedButton.icon(
               onPressed: _pickDate,
               icon: const Icon(Icons.calendar_today_rounded),
               label: Text(formatDate(_date)),
             ),
+            if (replaces != null) Text(replaces),
             if (_error != null)
               Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
             const SizedBox(height: 16),

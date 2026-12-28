@@ -20,6 +20,7 @@ void main() {
           sampleActivitiesProvider.overrideWithValue(const []),
           sampleWaterProvider.overrideWithValue(const []),
           sampleGoalProvider.overrideWithValue(null),
+          sampleTargetWeightProvider.overrideWithValue(null),
         ],
       ],
       child: const MyApp(),
