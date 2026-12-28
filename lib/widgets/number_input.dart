@@ -42,32 +42,35 @@ class NumberInput extends StatelessWidget {
       color: AppColors.background,
       borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => _openWheel(context),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
-          child: Column(
-            children: [
-              // Made smaller if the number is too wide for the box
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  children: [
-                    Text(formatNumber(value), style: textTheme.titleLarge),
-                    const SizedBox(width: 4),
-                    const Icon(
-                      Icons.unfold_more_rounded,
-                      size: 18,
-                      color: AppColors.orange,
-                    ),
-                  ],
+      child: Semantics(
+        button: true, // screen readers say that it can be tapped
+        child: InkWell(
+          onTap: () => _openWheel(context),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+            child: Column(
+              children: [
+                // Made smaller if the number is too wide for the box
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    children: [
+                      Text(formatNumber(value), style: textTheme.titleLarge),
+                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.unfold_more_rounded,
+                        size: 18,
+                        color: AppColors.orange,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              Text(
-                label,
-                style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
-              ),
-            ],
+                Text(
+                  label,
+                  style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+                ),
+              ],
+            ),
           ),
         ),
       ),

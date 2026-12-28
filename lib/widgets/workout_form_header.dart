@@ -108,26 +108,31 @@ class WorkoutFormHeader extends StatelessWidget {
       color: AppColors.inkLane,
       borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          height: 40,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Row(
-            children: [
-              Icon(icon, size: 18, color: AppColors.surface),
-              const SizedBox(width: 8),
-              Text(
-                text,
-                style: textTheme.bodyMedium?.copyWith(color: AppColors.surface),
-              ),
-              const SizedBox(width: 4),
-              const Icon(
-                Icons.unfold_more_rounded,
-                size: 18,
-                color: AppColors.orange,
-              ),
-            ],
+      child: Semantics(
+        button: true, // screen readers say that it can be tapped
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                Icon(icon, size: 18, color: AppColors.surface),
+                const SizedBox(width: 8),
+                Text(
+                  text,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: AppColors.surface,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                const Icon(
+                  Icons.unfold_more_rounded,
+                  size: 18,
+                  color: AppColors.orange,
+                ),
+              ],
+            ),
           ),
         ),
       ),
