@@ -60,7 +60,7 @@ void main() {
     await tester.tap(find.text('Leg day'));
     await tester.pumpAndSettle();
     expect(find.text('Squat'), findsOneWidget);
-    expect(find.text('2 sets of 10 reps, 30 kg'), findsOneWidget);
+    expect(find.text('2 sets of 10 reps, 32.5 kg'), findsOneWidget);
   });
 
   testWidgets('every route in the plan opens', (tester) async {

@@ -101,10 +101,10 @@ int setsForLevel(String? level) {
   }
 }
 
-/// The weight used the latest time this exercise was done, or 0 if never.
-double lastWeight(List<Workout> workouts, String exerciseId) {
+/// The exercise as it was done the latest time, or null if never.
+WorkoutExercise? lastDone(List<Workout> workouts, String exerciseId) {
   DateTime? latest;
-  var weight = 0.0;
+  WorkoutExercise? result;
 
   for (final workout in workouts) {
     if (latest != null && !workout.workoutDate.isAfter(latest)) continue;
@@ -112,12 +112,27 @@ double lastWeight(List<Workout> workouts, String exerciseId) {
     for (final exercise in workout.exercises) {
       if (exercise.exerciseId == exerciseId) {
         latest = workout.workoutDate;
-        weight = exercise.weightKg;
+        result = exercise;
         break;
       }
     }
   }
-  return weight;
+  return result;
+}
+
+/// How much weight is added when the last time reached today's target.
+const double weightStepKg = 2.5;
+
+/// Last weight, plus a step when its sets and reps reached [sets] and [reps].
+/// 0 when never done, or when done without added weight.
+double nextWeight(
+  WorkoutExercise? last, {
+  required int sets,
+  required int reps,
+}) {
+  if (last == null || last.weightKg == 0) return 0;
+  final isReady = last.sets >= sets && last.reps >= reps;
+  return isReady ? last.weightKg + weightStepKg : last.weightKg;
 }
 
 /// Up to 4 exercises for the least-trained muscle group, ready to open in the
@@ -131,6 +146,8 @@ List<WorkoutExercise> suggestWorkout({
 }) {
   final muscle = leastTrainedMuscle(workouts, now: now);
   final choices = library.where((choice) => choice.muscleGroup == muscle);
+  final sets = setsForLevel(level);
+  final reps = repsForGoal(fitnessGoal);
 
   return [
     for (final choice in choices.take(4))
@@ -138,9 +155,13 @@ List<WorkoutExercise> suggestWorkout({
         exerciseId: choice.id,
         exerciseName: choice.name,
         muscleGroup: muscle,
-        sets: setsForLevel(level),
-        reps: repsForGoal(fitnessGoal),
-        weightKg: lastWeight(workouts, choice.id),
+        sets: sets,
+        reps: reps,
+        weightKg: nextWeight(
+          lastDone(workouts, choice.id),
+          sets: sets,
+          reps: reps,
+        ),
       ),
   ];
 }

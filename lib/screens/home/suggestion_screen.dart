@@ -86,7 +86,10 @@ class SuggestionScreen extends ConsumerWidget {
               for (final pick in picks)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
-                  child: ExercisePickCard(pick: pick),
+                  child: ExercisePickCard(
+                    pick: pick,
+                    last: lastDone(workouts, pick.exerciseId!),
+                  ),
                 ),
             ],
           ),

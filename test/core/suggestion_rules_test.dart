@@ -72,15 +72,33 @@ void main() {
     expect(setsForLevel(null), 2);
   });
 
-  test('uses the latest weight, whatever the list order', () {
+  test('finds the latest time, whatever the list order', () {
     final workouts = [
       workout(DateTime(2026, 12, 1), {'chest': 3}, kg: 20),
       workout(DateTime(2026, 12, 20), {'chest': 3}, kg: 25),
       workout(DateTime(2026, 12, 10), {'chest': 3}, kg: 30),
     ];
 
-    expect(lastWeight(workouts, 'chest-1'), 25);
-    expect(lastWeight(workouts, 'unknown'), 0);
+    expect(lastDone(workouts, 'chest-1')?.weightKg, 25);
+    expect(lastDone(workouts, 'unknown'), null);
+  });
+
+  test('adds 2.5 kg only when sets and reps reached the target', () {
+    WorkoutExercise done({int sets = 3, int reps = 10, double kg = 30}) {
+      return WorkoutExercise(
+        exerciseName: 'Squat',
+        muscleGroup: 'legs',
+        sets: sets,
+        reps: reps,
+        weightKg: kg,
+      );
+    }
+
+    expect(nextWeight(done(), sets: 3, reps: 10), 32.5);
+    expect(nextWeight(done(sets: 2), sets: 3, reps: 10), 30);
+    expect(nextWeight(done(reps: 9), sets: 3, reps: 10), 30);
+    expect(nextWeight(done(kg: 0), sets: 3, reps: 10), 0);
+    expect(nextWeight(null, sets: 3, reps: 10), 0);
   });
 
   test('suggests four exercises of the least-trained group', () {

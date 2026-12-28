@@ -121,6 +121,67 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('explains the weight on each card', (tester) async {
+    WorkoutExercise done(String id, {int reps = 10, double kg = 30}) {
+      return WorkoutExercise(
+        exerciseId: id,
+        exerciseName: id,
+        muscleGroup: 'legs',
+        sets: 3,
+        reps: reps,
+        weightKg: kg,
+      );
+    }
+
+    // Old enough that legs is still not trained in the last 7 days.
+    // legs-1 reached the target, legs-2 fell short, legs-3 had no weight and
+    // legs-4 was never done. Other muscles are trained today.
+    await pump(
+      tester,
+      size: const Size(360, 1600),
+      workouts: ListState(
+        items: [
+          Workout(
+            title: 'Today',
+            workoutDate: DateTime.now(),
+            durationMin: 30,
+            exercises: [
+              for (final muscle in muscleGroups)
+                if (muscle != 'legs')
+                  WorkoutExercise(
+                    exerciseName: muscle,
+                    muscleGroup: muscle,
+                    sets: 3,
+                    reps: 10,
+                    weightKg: 0,
+                  ),
+            ],
+          ),
+          Workout(
+            title: 'Old legs',
+            workoutDate: DateTime.now().subtract(const Duration(days: 30)),
+            durationMin: 30,
+            exercises: [
+              done('legs-1'),
+              done('legs-2', reps: 6),
+              done('legs-3', kg: 0),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    expect(find.text('2 sets of 10 reps, 32.5 kg'), findsOneWidget);
+    expect(find.text('2.5 kg since last time'), findsOneWidget);
+    expect(find.text('2 sets of 10 reps, 30 kg'), findsOneWidget);
+    expect(find.text('Same as last time'), findsOneWidget);
+    expect(find.text('2 sets of 10 reps, 0 kg'), findsOneWidget);
+    expect(find.text('No added weight'), findsOneWidget);
+    expect(find.text('2 sets of 10 reps'), findsOneWidget);
+    expect(find.text('New: pick a weight you can control'), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_upward_rounded), findsOneWidget);
+  });
+
   testWidgets('tells a new user where to start', (tester) async {
     await pump(tester, workouts: const ListState());
 
