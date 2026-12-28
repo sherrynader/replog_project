@@ -1,0 +1,129 @@
+import '../models/workout.dart';
+import '../models/workout_exercise.dart';
+
+/// The rules behind the suggested workout.
+
+/// The order also decides ties: the first one wins.
+const List<String> muscleGroups = [
+  'chest',
+  'back',
+  'legs',
+  'shoulders',
+  'arms',
+  'core',
+];
+
+/// The workout title for a muscle group, such as Leg day.
+String dayTitle(String muscle) {
+  const names = {
+    'chest': 'Chest',
+    'back': 'Back',
+    'legs': 'Leg',
+    'shoulders': 'Shoulder',
+    'arms': 'Arm',
+    'core': 'Core',
+  };
+  return '${names[muscle] ?? 'Workout'} day';
+}
+
+/// An exercise from the library that can be suggested.
+typedef ExerciseChoice = ({String id, String name, String muscleGroup});
+
+/// The sets done for each muscle group today and in the 6 days before.
+Map<String, int> recentSets(List<Workout> workouts, {DateTime? now}) {
+  final today = now ?? DateTime.now();
+  final firstDay = DateTime(today.year, today.month, today.day - 6);
+  final tomorrow = DateTime(today.year, today.month, today.day + 1);
+  final Map<String, int> sets = {for (final muscle in muscleGroups) muscle: 0};
+
+  for (final workout in workouts) {
+    final date = workout.workoutDate;
+    if (date.isBefore(firstDay) || !date.isBefore(tomorrow)) continue;
+
+    for (final exercise in workout.exercises) {
+      final current = sets[exercise.muscleGroup];
+      if (current != null) {
+        sets[exercise.muscleGroup] = current + exercise.sets;
+      }
+    }
+  }
+  return sets;
+}
+
+/// The muscle group with the fewest recent sets.
+String leastTrainedMuscle(List<Workout> workouts, {DateTime? now}) {
+  final sets = recentSets(workouts, now: now);
+  var least = muscleGroups.first;
+  for (final muscle in muscleGroups) {
+    if (sets[muscle]! < sets[least]!) least = muscle;
+  }
+  return least;
+}
+
+/// Reps come from the user's goal. Without a goal, it counts as stay fit.
+int repsForGoal(String? fitnessGoal) {
+  switch (fitnessGoal) {
+    case 'build_muscle':
+      return 10;
+    case 'lose_weight':
+      return 15;
+    default:
+      return 12;
+  }
+}
+
+/// Sets come from the user's level. Without a level, it counts as beginner.
+int setsForLevel(String? level) {
+  switch (level) {
+    case 'intermediate':
+      return 3;
+    case 'advanced':
+      return 4;
+    default:
+      return 2;
+  }
+}
+
+/// The weight used the latest time this exercise was done, or 0 if never.
+double lastWeight(List<Workout> workouts, String exerciseId) {
+  DateTime? latest;
+  var weight = 0.0;
+
+  for (final workout in workouts) {
+    if (latest != null && !workout.workoutDate.isAfter(latest)) continue;
+
+    for (final exercise in workout.exercises) {
+      if (exercise.exerciseId == exerciseId) {
+        latest = workout.workoutDate;
+        weight = exercise.weightKg;
+        break;
+      }
+    }
+  }
+  return weight;
+}
+
+/// Up to 4 exercises for the least-trained muscle group, ready to open in the
+/// workout form. Empty when the library has none for that group.
+List<WorkoutExercise> suggestWorkout({
+  required List<Workout> workouts,
+  required List<ExerciseChoice> library,
+  String? fitnessGoal,
+  String? level,
+  DateTime? now,
+}) {
+  final muscle = leastTrainedMuscle(workouts, now: now);
+  final choices = library.where((choice) => choice.muscleGroup == muscle);
+
+  return [
+    for (final choice in choices.take(4))
+      WorkoutExercise(
+        exerciseId: choice.id,
+        exerciseName: choice.name,
+        muscleGroup: muscle,
+        sets: setsForLevel(level),
+        reps: repsForGoal(fitnessGoal),
+        weightKg: lastWeight(workouts, choice.id),
+      ),
+  ];
+}

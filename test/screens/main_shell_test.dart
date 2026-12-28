@@ -19,7 +19,7 @@ void main() {
 
   testWidgets('each bottom tab opens its screen', (tester) async {
     await pumpApp(tester);
-    expect(find.text('Suggested workout'), findsOneWidget);
+    expect(find.text('Workouts this week'), findsOneWidget);
 
     await tester.tap(tab('Workouts'));
     await tester.pumpAndSettle();
@@ -39,27 +39,29 @@ void main() {
 
     await tester.tap(tab('Home'));
     await tester.pumpAndSettle();
-    expect(find.text('See progress'), findsOneWidget);
+    expect(find.text('Workouts this week'), findsOneWidget);
   });
 
   testWidgets('Home opens progress and the weight sheet', (tester) async {
     await pumpApp(tester);
 
+    await tester.scrollUntilVisible(find.text('See progress'), 200);
     await tester.tap(find.text('See progress'));
     await tester.pumpAndSettle();
-    expect(find.text('62.5 kg'), findsOneWidget);
-
+    await tester.scrollUntilVisible(find.text('62.5 kg'), 200);
+    await tester.scrollUntilVisible(find.text('Add weight'), 200);
     await tester.tap(find.text('Add weight'));
     await tester.pumpAndSettle();
-    expect(find.text('Weight entry'), findsOneWidget);
+    expect(find.text('New weight'), findsOneWidget);
   });
 
   testWidgets('Home opens the suggested workout', (tester) async {
     await pumpApp(tester);
 
-    await tester.tap(find.text('Suggested workout'));
+    await tester.tap(find.text('Leg day'));
     await tester.pumpAndSettle();
-    expect(find.text('No suggestion yet'), findsOneWidget);
+    expect(find.text('Squat'), findsOneWidget);
+    expect(find.text('2 sets of 10 reps, 30 kg'), findsOneWidget);
   });
 
   testWidgets('every route in the plan opens', (tester) async {
