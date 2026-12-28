@@ -1,61 +1,63 @@
-// Starter version from Member 2. Member 1 owns this file and can edit it.
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-/// The coloured block at the top of a screen, with circle outlines that look
-/// like the lanes of a running track.
+import 'track_circles.dart';
+
+/// The coloured block at the top of every tab, with the track circles.
+/// Only the colour, the height and the content change.
 class TopHeader extends StatelessWidget {
   const TopHeader({
     super.key,
     required this.color,
     required this.laneColor,
-    required this.height,
+    this.height,
     required this.child,
   });
 
   final Color color;
   final Color laneColor;
-  final double height;
-  final Widget child;
 
-  // All circles share one centre, this far from the top and right edges.
-  static const double _centre = 40;
+  /// Leave out to make the block as tall as its content.
+  final double? height;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      height: height,
-      // Cuts off the parts of the circles outside the rounded block.
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(36)),
-      ),
-      child: Stack(
-        children: [
-          // Back layer: the four circle outlines.
-          for (final size in const [88.0, 148.0, 208.0, 268.0])
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // Dark status bar icons on orange and the light tints, white on the rest
+      value: color.computeLuminance() > 0.3
+          ? SystemUiOverlayStyle.dark
+          : SystemUiOverlayStyle.light,
+      child: Container(
+        width: double.infinity,
+        height: height,
+        clipBehavior: Clip.antiAlias, // cuts the circles at the edge
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: const BorderRadius.vertical(
+            bottom: Radius.circular(36),
+          ),
+        ),
+        child: Stack(
+          // With a fixed height, the content fills the whole block
+          fit: height == null ? StackFit.loose : StackFit.expand,
+          children: [
+            // Four circles with their centre 40 from the top right corner
             Positioned(
-              // Moving back by half the size puts the middle on the centre.
-              top: _centre - size / 2,
-              right: _centre - size / 2,
-              child: Container(
-                width: size,
-                height: size,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: laneColor, width: 14),
-                ),
+              top: 40 - 268 / 2,
+              right: 40 - 268 / 2,
+              child: TrackCircles(
+                color: laneColor,
+                sizes: const [88, 148, 208, 268],
               ),
             ),
-          // Front layer: the title and buttons, filling the whole block.
-          Positioned.fill(
-            child: Padding(
+            // The text goes last, so it sits on top
+            Padding(
               padding: const EdgeInsets.fromLTRB(24, 52, 24, 24),
               child: child,
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
