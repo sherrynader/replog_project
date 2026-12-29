@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/app_colors.dart';
 import '../../notifiers/welcome_notifier.dart';
+import '../../widgets/app_logo.dart';
 import '../../widgets/track_circles.dart';
 
 /// The first thing a new user sees. It is shown once.
@@ -46,12 +47,7 @@ class WelcomeScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    'MoveMate',
-                    style: textTheme.titleLarge?.copyWith(
-                      color: AppColors.surface,
-                    ),
-                  ),
+                  const AppLogo(),
                   const SizedBox(height: 16),
                   Expanded(
                     child: Align(
