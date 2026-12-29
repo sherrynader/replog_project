@@ -6,7 +6,9 @@ import 'package:replog/models/workout.dart';
 import 'package:replog/notifiers/activities_notifier.dart';
 import 'package:replog/screens/home/home_screen.dart';
 import 'package:replog/screens/home/progress_screen.dart';
-import 'package:replog/screens/home/sample_data.dart';
+
+import '../helpers/sample_data.dart';
+
 import 'package:replog/screens/home/suggestion_screen.dart';
 
 void main() {

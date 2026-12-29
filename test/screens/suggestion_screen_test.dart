@@ -10,7 +10,9 @@ import 'package:replog/models/activity.dart';
 import 'package:replog/models/workout.dart';
 import 'package:replog/models/workout_exercise.dart';
 import 'package:replog/screens/home/home_theme.dart';
-import 'package:replog/screens/home/sample_data.dart';
+
+import '../helpers/sample_data.dart';
+
 import 'package:replog/screens/home/suggestion_screen.dart';
 import 'package:replog/widgets/muscle_tile.dart';
 

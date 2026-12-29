@@ -5,7 +5,9 @@ import 'package:replog/app.dart';
 import 'package:replog/core/app_colors.dart';
 import 'package:replog/core/app_router.dart';
 import 'package:replog/screens/home/home_theme.dart';
-import 'package:replog/screens/home/sample_data.dart';
+
+import '../helpers/sample_data.dart';
+
 import 'package:replog/screens/home/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

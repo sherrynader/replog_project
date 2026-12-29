@@ -4,7 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:replog/app.dart';
 import 'package:replog/core/app_router.dart';
 import 'package:replog/screens/home/home_theme.dart';
-import 'package:replog/screens/home/sample_data.dart';
+
+import '../helpers/sample_data.dart';
 
 import '../helpers/logged_in.dart';
 

@@ -5,7 +5,9 @@ import 'package:replog/app.dart';
 import 'package:replog/core/app_router.dart';
 import 'package:replog/screens/home/home_theme.dart';
 import 'package:replog/screens/home/progress_screen.dart';
-import 'package:replog/screens/home/sample_data.dart';
+
+import '../helpers/sample_data.dart';
+
 import 'package:replog/widgets/home_top.dart';
 import 'package:replog/widgets/suggestion_card.dart';
 import 'package:replog/widgets/week_bar_chart.dart';

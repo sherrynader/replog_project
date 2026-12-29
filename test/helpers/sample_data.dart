@@ -1,26 +1,26 @@
 import 'package:flutter_riverpod/misc.dart';
 
-import '../../core/app_dates.dart';
-import '../../core/list_state.dart';
-import '../../models/activity.dart';
-import '../../models/exercise.dart' show Exercise;
-import '../../models/goal.dart';
-import '../../models/profile.dart';
-import '../../models/water_log.dart';
-import '../../models/weight_log.dart';
-import '../../models/workout.dart';
-import '../../models/workout_exercise.dart';
-import '../../notifiers/activities_notifier.dart';
-import '../../notifiers/auth_notifier.dart';
-import '../../notifiers/exercises_notifier.dart';
-import '../../notifiers/goals_notifier.dart';
-import '../../notifiers/profile_notifier.dart';
-import '../../notifiers/water_notifier.dart';
-import '../../notifiers/weight_notifier.dart';
-import '../../notifiers/workouts_notifier.dart';
+import 'package:replog/core/app_dates.dart';
+import 'package:replog/core/list_state.dart';
+import 'package:replog/models/activity.dart';
+import 'package:replog/models/exercise.dart' show Exercise;
+import 'package:replog/models/goal.dart';
+import 'package:replog/models/profile.dart';
+import 'package:replog/models/water_log.dart';
+import 'package:replog/models/weight_log.dart';
+import 'package:replog/models/workout.dart';
+import 'package:replog/models/workout_exercise.dart';
+import 'package:replog/notifiers/activities_notifier.dart';
+import 'package:replog/notifiers/auth_notifier.dart';
+import 'package:replog/notifiers/exercises_notifier.dart';
+import 'package:replog/notifiers/goals_notifier.dart';
+import 'package:replog/notifiers/profile_notifier.dart';
+import 'package:replog/notifiers/water_notifier.dart';
+import 'package:replog/notifiers/weight_notifier.dart';
+import 'package:replog/notifiers/workouts_notifier.dart';
 
-/// Made-up data for the preview and for tests, so neither needs a login or
-/// the internet. The app itself never uses it.
+/// Made-up data for the tests, so they need no login and no
+/// internet. The app itself never uses it.
 
 /// [days] before today, so the numbers never go out of date.
 DateTime _daysAgo(int days) {
