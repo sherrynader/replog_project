@@ -62,7 +62,7 @@ class ExercisesNotifier extends Notifier<ListState<Exercise>> {
       // Ignore the answer if another user logged in while we waited.
       if (!_isCurrentUser(userId)) return;
       state = ListState(items: exercises);
-      await _saveCopy(exercises);
+      await _changeCopy(() => storage.save(exercises));
     } catch (error) {
       debugPrint('Loading exercises failed: $error');
       if (!_isCurrentUser(userId)) return;
@@ -85,10 +85,11 @@ class ExercisesNotifier extends Notifier<ListState<Exercise>> {
     }
   }
 
-  /// Keeps the newest exercises on the phone for the next time.
-  Future<void> _saveCopy(List<Exercise> exercises) async {
+  /// Runs one change on the copy on the phone. A problem there is not shown,
+  /// because the exercise is already safe in Supabase.
+  Future<void> _changeCopy(Future<void> Function() change) async {
     try {
-      await storage.save(exercises);
+      await change();
     } catch (error) {
       debugPrint('Saving the exercises on the phone failed: $error');
     }
@@ -97,8 +98,13 @@ class ExercisesNotifier extends Notifier<ListState<Exercise>> {
   /// Saves a new exercise. Returns true when it worked.
   Future<bool> addItem(Exercise exercise) {
     return _save('Adding', () async {
-      // The database fills in the id and the owner.
-      await supabase.from('exercises').insert(exercise.toMap());
+      // The database fills in the id and the owner, and returns the new row.
+      final row = await supabase
+          .from('exercises')
+          .insert(exercise.toMap())
+          .select()
+          .single();
+      await _changeCopy(() => storage.add(Exercise.fromMap(row)));
     });
   }
 
@@ -108,12 +114,13 @@ class ExercisesNotifier extends Notifier<ListState<Exercise>> {
 
     return _save('Editing', () async {
       // single() fails when the database did not change exactly one row.
-      await supabase
+      final row = await supabase
           .from('exercises')
           .update(exercise.toMap())
           .eq('id', exercise.id!)
-          .select('id')
+          .select()
           .single();
+      await _changeCopy(() => storage.update(Exercise.fromMap(row)));
     });
   }
 
@@ -128,6 +135,7 @@ class ExercisesNotifier extends Notifier<ListState<Exercise>> {
           .eq('id', id)
           .select('id')
           .single();
+      await _changeCopy(() => storage.delete(id));
     });
   }
 

@@ -48,7 +48,30 @@ class ExerciseStorage {
     ];
   }
 
-  /// Replaces the old copy with [exercises].
+  /// Adds one exercise to the table.
+  Future<void> add(Exercise exercise) async {
+    final db = await _open();
+    await db.insert('exercises', _toRow(exercise));
+  }
+
+  /// Changes the row that has the same id as [exercise].
+  Future<void> update(Exercise exercise) async {
+    final db = await _open();
+    await db.update(
+      'exercises',
+      _toRow(exercise),
+      where: 'id = ?',
+      whereArgs: [exercise.id],
+    );
+  }
+
+  /// Deletes the row with this [id].
+  Future<void> delete(String id) async {
+    final db = await _open();
+    await db.delete('exercises', where: 'id = ?', whereArgs: [id]);
+  }
+
+  /// Replaces the whole copy with [exercises], after loading from Supabase.
   Future<void> save(List<Exercise> exercises) async {
     final db = await _open();
 
