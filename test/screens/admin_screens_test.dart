@@ -111,7 +111,11 @@ void main() {
           authProvider.overrideWith(() => auth),
           profileProvider.overrideWith(
             () => FakeProfileNotifier(
-              const Profile(id: 'u1', fullName: 'Nour Ali'),
+              const Profile(
+                id: 'u1',
+                fullName: 'Nour Ali',
+                level: 'beginner', // so the first questions are not asked
+              ),
             ),
           ),
           roleProvider.overrideWithBuild((ref, notifier) {
