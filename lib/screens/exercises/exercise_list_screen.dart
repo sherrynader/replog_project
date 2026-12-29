@@ -31,6 +31,12 @@ class _ExerciseListScreenState extends ConsumerState<ExerciseListScreen> {
   Widget build(BuildContext context) {
     final exercisesState = ref.watch(exercisesProvider);
     final favoriteIds = ref.watch(favoriteIdsProvider);
+    final exercises = filterExercises(
+      exercisesState.items,
+      search: _search,
+      muscle: _muscle,
+      favoriteIds: _favoritesOnly ? favoriteIds : null,
+    );
 
     // Dark status bar icons, because the header is orange.
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -47,7 +53,8 @@ class _ExerciseListScreenState extends ConsumerState<ExerciseListScreen> {
             slivers: [
               SliverToBoxAdapter(
                 child: ExerciseListHeader(
-                  count: filterExercises(exercisesState.items).length,
+                  count: exercises.length,
+                  total: filterExercises(exercisesState.items).length,
                   onSearchChanged: (text) => setState(() => _search = text),
                   onAdd: () => context.push('/exercises/form'),
                 ),
@@ -65,7 +72,7 @@ class _ExerciseListScreenState extends ConsumerState<ExerciseListScreen> {
                   ),
                 ),
               ),
-              _buildBody(exercisesState, favoriteIds),
+              _buildBody(exercisesState, exercises, favoriteIds),
             ],
           ),
         ),
@@ -76,15 +83,10 @@ class _ExerciseListScreenState extends ConsumerState<ExerciseListScreen> {
   /// Chooses between the states: data, loading, error and empty.
   Widget _buildBody(
     ListState<Exercise> exercisesState,
+    List<Exercise> exercises,
     Set<String> favoriteIds,
   ) {
     if (exercisesState.items.isNotEmpty) {
-      final exercises = filterExercises(
-        exercisesState.items,
-        search: _search,
-        muscle: _muscle,
-        favoriteIds: _favoritesOnly ? favoriteIds : null,
-      );
       if (exercises.isNotEmpty) return _buildGrid(exercises);
 
       if (_favoritesOnly && favoriteIds.isEmpty) {

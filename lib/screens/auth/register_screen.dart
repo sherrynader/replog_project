@@ -78,7 +78,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 style: textTheme.bodyLarge?.copyWith(color: AppColors.blueTint),
               ),
             ),
-            Padding(padding: const EdgeInsets.all(20), child: _buildForm()),
+            // Keeps the button above the buttons or gesture line of the phone
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: _buildForm(),
+              ),
+            ),
           ],
         ),
       ),

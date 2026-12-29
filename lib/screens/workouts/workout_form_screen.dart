@@ -192,7 +192,11 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
 
     if (isSaved) {
       if (_isPlanned) {
-        showAppMessage(context, 'Saved to your workouts. Open it to start.');
+        showAppMessage(
+          context,
+          'Saved to your workouts. Open it to start.',
+          isAboveAddButton: true,
+        );
       }
       context.pop(true); // tells the suggestion page to close too
       return;

@@ -4,7 +4,7 @@ import '../core/app_colors.dart';
 import 'app_card.dart';
 
 /// One answer the user can tap: an icon, a title and a short explanation.
-/// The chosen one is orange.
+/// The chosen one gets an orange edge and icon.
 class OptionCard extends StatelessWidget {
   const OptionCard({
     super.key,
@@ -25,32 +25,32 @@ class OptionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
-    // Orange keeps its colour in dark mode, so its text stays ink
-    final titleColor = isSelected ? AppColors.ink : colors.onSurface;
-    final detailColor = isSelected ? AppColors.ink : colors.onSurfaceVariant;
 
     return Semantics(
       button: true,
       selected: isSelected,
       child: AppCard(
-        color: isSelected ? AppColors.orange : null,
+        borderColor: isSelected ? AppColors.orange : null,
         onTap: onTap,
         child: Row(
           children: [
-            Icon(icon, color: titleColor, size: 28),
+            Icon(
+              icon,
+              color: isSelected ? AppColors.orange : colors.onSurface,
+              size: 28,
+            ),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    style: textTheme.titleLarge?.copyWith(color: titleColor),
-                  ),
+                  Text(title, style: textTheme.titleLarge),
                   const SizedBox(height: 4),
                   Text(
                     detail,
-                    style: textTheme.bodyMedium?.copyWith(color: detailColor),
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ),

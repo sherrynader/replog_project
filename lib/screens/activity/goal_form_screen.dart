@@ -125,9 +125,13 @@ class _GoalFormScreenState extends ConsumerState<GoalFormScreen> {
                 title: widget.goal == null ? 'Set a goal' : 'Edit goal',
                 onBack: _isBusy ? null : () => context.pop(),
               ),
-              Padding(
-                padding: const EdgeInsets.all(20),
-                child: _buildFields(context),
+              // Keeps the button above the buttons or gesture line of the phone
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: _buildFields(context),
+                ),
               ),
             ],
           ),

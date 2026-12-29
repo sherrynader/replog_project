@@ -108,7 +108,11 @@ class _LiveWorkoutScreenState extends ConsumerState<LiveWorkoutScreen> {
     if (!mounted) return;
 
     if (isSaved) {
-      showAppMessage(context, 'Well done! Saved ${workout.durationMin} min.');
+      showAppMessage(
+        context,
+        'Well done! Saved ${workout.durationMin} min.',
+        isAboveAddButton: true,
+      );
       context.pop();
       return;
     }

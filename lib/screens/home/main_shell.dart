@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/app_colors.dart';
 import '../../notifiers/tab_index_notifier.dart';
 import '../../widgets/bottom_bar.dart';
+import '../../widgets/status_bar_color.dart';
 import '../activity/activity_screen.dart';
 import '../exercises/exercise_list_screen.dart';
 import '../profile/profile_screen.dart';
@@ -30,11 +32,23 @@ class MainShell extends ConsumerWidget {
         body: IndexedStack(
           index: tab,
           children: const [
-            HomeTheme(child: HomeScreen()),
-            HomeTheme(child: WorkoutHistoryScreen()),
-            HomeTheme(child: ExerciseListScreen()),
-            HomeTheme(child: ActivityScreen()),
-            ProfileScreen(),
+            StatusBarColor(
+              color: AppColors.blue,
+              child: HomeTheme(child: HomeScreen()),
+            ),
+            StatusBarColor(
+              color: AppColors.ink,
+              child: HomeTheme(child: WorkoutHistoryScreen()),
+            ),
+            StatusBarColor(
+              color: AppColors.orange,
+              child: HomeTheme(child: ExerciseListScreen()),
+            ),
+            StatusBarColor(
+              color: AppColors.teal,
+              child: HomeTheme(child: ActivityScreen()),
+            ),
+            StatusBarColor(color: AppColors.blue, child: ProfileScreen()),
           ],
         ),
         bottomNavigationBar: const HomeTheme(child: BottomBar()),

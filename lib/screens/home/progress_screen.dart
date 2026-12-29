@@ -19,6 +19,7 @@ import '../../widgets/minutes_card.dart';
 import '../../widgets/muscle_balance_card.dart';
 import '../../widgets/page_header.dart';
 import '../../widgets/stat_list.dart';
+import '../../widgets/status_bar_color.dart';
 import '../../widgets/target_weight_card.dart';
 import '../../widgets/week_chart_section.dart';
 import '../../widgets/weight_trend_card.dart';
@@ -41,10 +42,13 @@ class ProgressScreen extends ConsumerWidget {
     ]);
 
     return Scaffold(
-      body: DataState(
-        state: state,
-        onRetry: () => _reload(ref),
-        child: _buildContent(context, ref, ref.watch(doneWorkoutsProvider)),
+      body: StatusBarColor(
+        color: AppColors.ink,
+        child: DataState(
+          state: state,
+          onRetry: () => _reload(ref),
+          child: _buildContent(context, ref, ref.watch(doneWorkoutsProvider)),
+        ),
       ),
     );
   }
@@ -130,23 +134,29 @@ class ProgressScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 12),
         WeightTrendCard(weights: weights),
-        const SizedBox(height: 12),
-        TargetWeightCard(
-          weights: weights,
-          target: target,
-          onSetTarget: () =>
-              context.push('/goals/form', extra: GoalType.targetWeight),
-        ),
-        const SizedBox(height: 12),
-        StatList(
-          title: 'Weights',
-          emptyText: 'Add your first weight.',
-          rows: [
-            for (final log in weights)
-              StatRow(formatDate(log.logDate), '${formatKg(log.weightKg)} kg'),
-          ],
-          onRowTap: (index) => showWeightEntrySheet(context, weights[index]),
-        ),
+        // Without a weight, the card above says what to do
+        if (weights.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          TargetWeightCard(
+            weights: weights,
+            target: target,
+            onSetTarget: () =>
+                context.push('/goals/form', extra: GoalType.targetWeight),
+          ),
+          const SizedBox(height: 12),
+          StatList(
+            title: 'Weights',
+            emptyText: 'Add your first weight.',
+            rows: [
+              for (final log in weights)
+                StatRow(
+                  formatDate(log.logDate),
+                  '${formatKg(log.weightKg)} kg',
+                ),
+            ],
+            onRowTap: (index) => showWeightEntrySheet(context, weights[index]),
+          ),
+        ],
         const SizedBox(height: 12),
         MuscleBalanceCard(sets: muscleSets),
         const SizedBox(height: 12),

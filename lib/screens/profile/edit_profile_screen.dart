@@ -29,12 +29,16 @@ class EditProfileScreen extends ConsumerWidget {
                 style: textTheme.bodyLarge?.copyWith(color: AppColors.blueTint),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(20),
-              // The form needs a loaded profile to fill its fields
-              child: profile == null
-                  ? const ProfileStatus()
-                  : ProfileForm(profile: profile),
+            // Keeps the button above the buttons or gesture line of the phone
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                // The form needs a loaded profile to fill its fields
+                child: profile == null
+                    ? const ProfileStatus()
+                    : ProfileForm(profile: profile),
+              ),
             ),
           ],
         ),

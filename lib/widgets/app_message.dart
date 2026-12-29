@@ -4,7 +4,13 @@ import '../core/app_colors.dart';
 
 /// Shows a short message in the look of the app, at the bottom of the screen.
 /// An error gets a red sign, and everything else an orange check.
-void showAppMessage(BuildContext context, String text, {bool isError = false}) {
+/// With [isAboveAddButton] it leaves room for the round add button of a tab.
+void showAppMessage(
+  BuildContext context,
+  String text, {
+  bool isError = false,
+  bool isAboveAddButton = false,
+}) {
   final theme = Theme.of(context);
 
   ScaffoldMessenger.of(context)
@@ -15,7 +21,7 @@ void showAppMessage(BuildContext context, String text, {bool isError = false}) {
         // The opposite of the cards, so it stands out in light and dark
         backgroundColor: theme.colorScheme.onSurface,
         elevation: 0,
-        margin: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+        margin: EdgeInsets.fromLTRB(20, 0, 20, isAboveAddButton ? 88 : 12),
         padding: const EdgeInsets.all(12),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         content: Row(

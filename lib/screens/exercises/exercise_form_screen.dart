@@ -105,13 +105,17 @@ class _ExerciseFormScreenState extends ConsumerState<ExerciseFormScreen> {
                 muscle: _muscle,
                 onBack: () => context.pop(),
               ),
-              Padding(
-                padding: const EdgeInsets.all(20),
-                child: Form(
-                  key: _formKey,
-                  // After an error, check again while the user corrects it.
-                  autovalidateMode: AutovalidateMode.onUserInteractionIfError,
-                  child: _buildFields(isEditing),
+              // Keeps the button above the buttons or gesture line of the phone
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Form(
+                    key: _formKey,
+                    // After an error, check again while the user corrects it.
+                    autovalidateMode: AutovalidateMode.onUserInteractionIfError,
+                    child: _buildFields(isEditing),
+                  ),
                 ),
               ),
             ],

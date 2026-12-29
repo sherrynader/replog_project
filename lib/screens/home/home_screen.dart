@@ -146,6 +146,7 @@ class HomeScreen extends ConsumerWidget {
         SuggestionCard(
           title: dayTitle(second),
           reason: 'Another good choice today',
+          isSecondary: true,
           onTap: () => context.push('/suggestion', extra: second),
         ),
         const SizedBox(height: 12),

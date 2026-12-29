@@ -50,7 +50,13 @@ class ExerciseDetailsScreen extends ConsumerWidget {
               ),
               // Front layer: starts 36 higher, so the cards cover the edge.
               Padding(
-                padding: EdgeInsets.fromLTRB(20, headerHeight - 36, 20, 24),
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  headerHeight - 36,
+                  20,
+                  // Above the buttons or gesture line of the phone
+                  24 + MediaQuery.paddingOf(context).bottom,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 24,
