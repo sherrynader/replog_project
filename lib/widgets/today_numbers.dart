@@ -55,7 +55,9 @@ class TodayNumbers extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           'of $target ml today',
-          style: Theme.of(context).textTheme.bodyMedium,
+          // The card stays light in dark mode, so its text stays ink
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: AppColors.ink),
         ),
       ],
     );

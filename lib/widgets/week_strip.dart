@@ -4,7 +4,7 @@ import '../core/app_colors.dart';
 import '../core/app_dates.dart';
 import 'app_card.dart';
 
-/// The seven days from Saturday, with the workout days in orange.
+/// The seven days from Saturday under a title, with the workout days in orange.
 class WeekStrip extends StatelessWidget {
   const WeekStrip({super.key, required this.workoutDates});
 
@@ -16,15 +16,26 @@ class WeekStrip extends StatelessWidget {
     final start = startOfWeek(DateTime.now());
 
     return AppCard(
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (var i = 0; i < 7; i++)
-            _buildDay(
-              context,
-              letters[i],
-              DateTime(start.year, start.month, start.day + i),
-            ),
+          Text(
+            'My workout days this week',
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              for (var i = 0; i < 7; i++)
+                _buildDay(
+                  context,
+                  letters[i],
+                  DateTime(start.year, start.month, start.day + i),
+                ),
+            ],
+          ),
         ],
       ),
     );

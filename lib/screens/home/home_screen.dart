@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/app_colors.dart';
 import '../../core/progress_stats.dart';
 import '../../core/suggestion_rules.dart';
 import '../../models/goal.dart';
@@ -12,17 +13,20 @@ import '../../notifiers/profile_notifier.dart';
 import '../../notifiers/tab_index_notifier.dart';
 import '../../notifiers/water_notifier.dart';
 import '../../notifiers/workouts_notifier.dart';
-import '../../widgets/app_button.dart';
+import '../../widgets/app_card.dart';
 import '../../widgets/home_top.dart';
-import '../../widgets/last_workout_card.dart';
+import '../../widgets/recent_workouts.dart';
+import '../../widgets/section_title.dart';
 import '../../widgets/suggestion_card.dart';
 import '../../widgets/today_numbers.dart';
 import '../../widgets/weather_tip_card.dart';
+import '../../widgets/week_chart_section.dart';
 import '../../widgets/week_strip.dart';
 import 'dashboard_data.dart';
 import 'data_state.dart';
 
-/// The Home tab: today's numbers, this week's goal and a suggestion.
+/// The Home tab: this week's goal, a suggestion, today's numbers, the last
+/// workouts and a chart of the last weeks.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -126,6 +130,7 @@ class HomeScreen extends ConsumerWidget {
           onTap: () => context.push('/suggestion'),
         ),
         const SizedBox(height: 12),
+        const SectionTitle(title: 'Today'),
         TodayNumbers(
           waterMl: water,
           waterTarget: waterTarget?.round(),
@@ -143,15 +148,28 @@ class HomeScreen extends ConsumerWidget {
         ),
         const WeatherTipCard(),
         const SizedBox(height: 12),
-        LastWorkoutCard(
-          workout: workouts.firstOrNull,
+        RecentWorkouts(
+          workouts: workouts,
+          onOpen: (workout) =>
+              context.push('/workouts/details', extra: workout),
+          onSeeAll: () => ref.read(tabIndexProvider.notifier).select(1),
           onRecord: () => context.push('/workouts/form'),
         ),
         const SizedBox(height: 12),
-        AppButton(
-          label: 'See progress',
-          isSecondary: true,
-          onPressed: () => context.push('/progress'),
+        SectionTitle(
+          title: 'My progress',
+          linkLabel: 'See progress',
+          onTap: () => context.push('/progress'),
+        ),
+        // The same chart as on the Progress page
+        AppCard(
+          color: AppColors.ink,
+          child: WeekChartSection(
+            weeks: weeklyStats(workouts, ref.watch(activityMinutesProvider)),
+            goal: ref
+                .watch(goalTargetProvider(GoalType.weeklyWorkouts))
+                ?.round(),
+          ),
         ),
       ],
     );

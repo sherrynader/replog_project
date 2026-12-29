@@ -4,8 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:replog/app.dart';
 import 'package:replog/core/app_router.dart';
 import 'package:replog/screens/home/home_theme.dart';
+import 'package:replog/screens/home/progress_screen.dart';
 import 'package:replog/screens/home/sample_data.dart';
+import 'package:replog/widgets/home_top.dart';
+import 'package:replog/widgets/week_bar_chart.dart';
 import 'package:replog/widgets/week_strip.dart';
+import 'package:replog/widgets/workout_card.dart';
 
 import '../helpers/logged_in.dart';
 
@@ -100,6 +104,41 @@ void main() {
     for (final label in actions) {
       expect(find.text(label), findsNothing);
     }
+  });
+
+  // The letters of the test font are very wide, so these pages need more room
+  const wide = Size(600, 1000);
+
+  testWidgets('shows the last three workouts, and one opens its page', (
+    tester,
+  ) async {
+    await pump(tester, isEmpty: false, size: wide);
+
+    for (final title in ['Push day', 'Back and arms', 'Core session']) {
+      expect(find.text(title), findsOneWidget);
+    }
+    expect(find.byType(WorkoutCard), findsNWidgets(3));
+
+    await tapAction(tester, 'Push day');
+    expect(find.text('Workout details'), findsOneWidget);
+  });
+
+  testWidgets('See all opens the Workouts tab', (tester) async {
+    await pump(tester, isEmpty: false, size: wide);
+    await tapAction(tester, 'See all');
+
+    expect(find.byType(HomeTop), findsNothing);
+    expect(find.text('Workouts'), findsWidgets);
+  });
+
+  testWidgets('the chart is on Home, and See progress opens the page', (
+    tester,
+  ) async {
+    await pump(tester, isEmpty: false);
+    expect(find.byType(WeekBarChart), findsOneWidget);
+
+    await tapAction(tester, 'See progress');
+    expect(find.byType(ProgressScreen), findsOneWidget);
   });
 
   testWidgets('fits a narrow phone with large text', (tester) async {
