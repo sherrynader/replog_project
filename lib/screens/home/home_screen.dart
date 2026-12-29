@@ -8,6 +8,7 @@ import '../../core/suggestion_rules.dart';
 import '../../models/goal.dart';
 import '../../models/workout.dart';
 import '../../notifiers/activities_notifier.dart';
+import '../../notifiers/exercises_notifier.dart';
 import '../../notifiers/goals_notifier.dart';
 import '../../notifiers/profile_notifier.dart';
 import '../../notifiers/tab_index_notifier.dart';
@@ -25,6 +26,7 @@ import '../../widgets/week_chart_section.dart';
 import '../../widgets/week_strip.dart';
 import 'dashboard_data.dart';
 import 'data_state.dart';
+import 'pull_to_refresh.dart';
 
 /// The Home tab: this week's goal, a suggestion, today's numbers, the last
 /// workouts and a chart of the last weeks.
@@ -62,11 +64,25 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  void _reload(WidgetRef ref) {
-    ref.read(workoutsProvider.notifier).load();
-    ref.read(activitiesProvider.notifier).load();
-    ref.read(waterLogsProvider.notifier).load();
-    ref.read(goalsProvider.notifier).load();
+  Future<void> _reload(WidgetRef ref) {
+    return Future.wait([
+      ref.read(workoutsProvider.notifier).load(),
+      ref.read(activitiesProvider.notifier).load(),
+      ref.read(waterLogsProvider.notifier).load(),
+      ref.read(goalsProvider.notifier).load(),
+      // The suggestion is picked from these
+      ref.read(exercisesProvider.notifier).load(),
+    ]);
+  }
+
+  bool _hasFailed(WidgetRef ref) {
+    return [
+      ref.read(workoutsProvider),
+      ref.read(activitiesProvider),
+      ref.read(waterLogsProvider),
+      ref.read(goalsProvider),
+      ref.read(exercisesProvider),
+    ].any((list) => list.error != null);
   }
 
   Widget _buildContent(
@@ -89,25 +105,30 @@ class HomeScreen extends ConsumerWidget {
     // The "Set a goal" link needs one more line
     final headerHeight = (goal == null ? 344 : 304) * textScale;
 
-    return SingleChildScrollView(
-      child: Stack(
-        children: [
-          HomeTop(
-            name: name,
-            photoUrl: ref.watch(profileProvider)?.avatarUrl,
-            count: thisWeek.workoutCount,
-            goal: goal,
-            streak: weekStreak(workouts),
-            isBack: isReturning(workouts, ref.watch(activityMinutesProvider)),
-            height: headerHeight,
-            onSetGoal: () => context.push('/goals/form'),
-          ),
-          // Starts higher, so the week strip covers the edge
-          Padding(
-            padding: EdgeInsets.fromLTRB(20, headerHeight - 32, 20, 20),
-            child: _buildCards(context, ref, workouts, thisWeek.minutes),
-          ),
-        ],
+    return PullToRefresh(
+      reload: () => _reload(ref),
+      hasFailed: () => _hasFailed(ref),
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: Stack(
+          children: [
+            HomeTop(
+              name: name,
+              photoUrl: ref.watch(profileProvider)?.avatarUrl,
+              count: thisWeek.workoutCount,
+              goal: goal,
+              streak: weekStreak(workouts),
+              isBack: isReturning(workouts, ref.watch(activityMinutesProvider)),
+              height: headerHeight,
+              onSetGoal: () => context.push('/goals/form'),
+            ),
+            // Starts higher, so the week strip covers the edge
+            Padding(
+              padding: EdgeInsets.fromLTRB(20, headerHeight - 32, 20, 20),
+              child: _buildCards(context, ref, workouts, thisWeek.minutes),
+            ),
+          ],
+        ),
       ),
     );
   }

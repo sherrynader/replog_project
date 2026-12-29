@@ -179,6 +179,9 @@ class SampleWeightNotifier extends WeightNotifier {
     state = ListState(items: state.items, error: message);
   }
 
+  /// Set by a test to act like a delete that lost the connection.
+  bool failsToDelete = false;
+
   // Numbers new entries, as the database would
   int _nextId = 4;
 
@@ -225,6 +228,10 @@ class SampleWeightNotifier extends WeightNotifier {
 
   @override
   Future<bool> deleteItem(String id) async {
+    if (failsToDelete) {
+      state = ListState(items: state.items, error: 'Could not delete.');
+      return false;
+    }
     _show(state.items.where((item) => item.id != id).toList());
     return true;
   }

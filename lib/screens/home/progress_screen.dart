@@ -27,6 +27,7 @@ import '../../widgets/week_chart_section.dart';
 import '../../widgets/weight_trend_card.dart';
 import 'dashboard_data.dart';
 import 'data_state.dart';
+import 'pull_to_refresh.dart';
 import 'weight_history_sheet.dart';
 import 'weight_entry_sheet.dart';
 
@@ -60,36 +61,43 @@ class ProgressScreen extends ConsumerWidget {
     });
 
     final weights = ref.watch(weightLogsProvider).items;
-    // Without internet, the weights saved on the phone are still worth showing
-    final showsSaved = state.error != null && weights.isNotEmpty;
-
     return Scaffold(
       body: StatusBarColor(
         color: AppColors.ink,
-        child: showsSaved
-            ? SavedWeightsView(
-                weights: weights,
-                onRetry: () => _reload(ref),
-                onSeeAll: () => showWeightHistorySheet(context, canEdit: false),
-              )
-            : DataState(
-                state: state,
-                onRetry: () => _reload(ref),
-                child: _buildContent(
-                  context,
-                  ref,
-                  ref.watch(doneWorkoutsProvider),
+        child: DataState(
+          state: state,
+          onRetry: () => _reload(ref),
+          // Without internet, the weights saved on the phone are worth showing
+          fallback: weights.isEmpty
+              ? null
+              : SavedWeightsView(
+                  weights: weights,
+                  onRetry: () => _reload(ref),
+                  onSeeAll: () =>
+                      showWeightHistorySheet(context, canEdit: false),
                 ),
-              ),
+          child: _buildContent(context, ref, ref.watch(doneWorkoutsProvider)),
+        ),
       ),
     );
   }
 
-  void _reload(WidgetRef ref) {
-    ref.read(workoutsProvider.notifier).load();
-    ref.read(activitiesProvider.notifier).load();
-    ref.read(weightLogsProvider.notifier).load();
-    ref.read(goalsProvider.notifier).load();
+  Future<void> _reload(WidgetRef ref) {
+    return Future.wait([
+      ref.read(workoutsProvider.notifier).load(),
+      ref.read(activitiesProvider.notifier).load(),
+      ref.read(weightLogsProvider.notifier).load(),
+      ref.read(goalsProvider.notifier).load(),
+    ]);
+  }
+
+  bool _hasFailed(WidgetRef ref) {
+    return [
+      ref.read(workoutsProvider),
+      ref.read(activitiesProvider),
+      ref.read(weightLogsProvider),
+      ref.read(goalsProvider),
+    ].any((list) => list.error != null);
   }
 
   Widget _buildContent(
@@ -107,29 +115,34 @@ class ProgressScreen extends ConsumerWidget {
     return Column(
       children: [
         Expanded(
-          child: ListView(
-            padding: EdgeInsets.zero,
-            children: [
-              // Ink block with the workouts chart
-              PageHeader(
-                color: AppColors.ink,
-                laneColor: AppColors.inkLane,
-                heading: 'Progress',
-                child: WeekChartSection(weeks: weeks, goal: goal),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(20),
-                child: _buildCards(
-                  context,
-                  weeks,
-                  goal,
-                  weights,
-                  lifts,
-                  recentSets(workouts),
-                  ref.watch(goalTargetProvider(GoalType.targetWeight)),
+          child: PullToRefresh(
+            reload: () => _reload(ref),
+            hasFailed: () => _hasFailed(ref),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.zero,
+              children: [
+                // Ink block with the workouts chart
+                PageHeader(
+                  color: AppColors.ink,
+                  laneColor: AppColors.inkLane,
+                  heading: 'Progress',
+                  child: WeekChartSection(weeks: weeks, goal: goal),
                 ),
-              ),
-            ],
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: _buildCards(
+                    context,
+                    weeks,
+                    goal,
+                    weights,
+                    lifts,
+                    recentSets(workouts),
+                    ref.watch(goalTargetProvider(GoalType.targetWeight)),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         SafeArea(

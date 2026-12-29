@@ -8,6 +8,7 @@ import 'package:replog/models/weight_log.dart';
 import 'package:replog/notifiers/weight_notifier.dart';
 import 'package:replog/screens/home/home_theme.dart';
 import 'package:replog/screens/home/progress_screen.dart';
+import 'package:replog/screens/home/weight_history_sheet.dart';
 
 void main() {
   setUpAll(() => HomeTheme.useGoogleFonts = false);
@@ -222,5 +223,60 @@ void main() {
 
     await save(tester, '60');
     expect(find.text('Weight saved.'), findsOneWidget);
+  });
+
+  /// Swipes the row of [date] left and answers the question with [answer].
+  Future<void> swipe(WidgetTester tester, String date, String answer) async {
+    await tester.drag(
+      find.widgetWithText(ListTile, date),
+      const Offset(-500, 0),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(answer));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a swiped weight is deleted only after confirming', (
+    tester,
+  ) async {
+    await openHistory(tester, 6);
+    final row = find.widgetWithText(ListTile, '26 Dec 2026');
+
+    await swipe(tester, '26 Dec 2026', 'Cancel');
+    expect(row, findsOneWidget);
+
+    await swipe(tester, '26 Dec 2026', 'Delete');
+    expect(row, findsNothing);
+    // Shown once, on the sheet itself
+    expect(find.text('Weight deleted.'), findsOneWidget);
+    expect(find.text('Weight history'), findsOneWidget);
+  });
+
+  testWidgets('a weight that cannot be deleted comes back', (tester) async {
+    await openHistory(tester, 6);
+    final notifier = ProviderScope.containerOf(
+      tester.element(find.byType(ProgressScreen)),
+    ).read(weightLogsProvider.notifier);
+    (notifier as SampleWeightNotifier).failsToDelete = true;
+
+    await swipe(tester, '26 Dec 2026', 'Delete');
+
+    expect(find.widgetWithText(ListTile, '26 Dec 2026'), findsOneWidget);
+    expect(find.text('Could not delete.'), findsOneWidget);
+  });
+
+  testWidgets('without internet, rows cannot be swiped', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: sampleOverrides(),
+        child: const MaterialApp(
+          home: Scaffold(body: WeightHistorySheet(canEdit: false)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ListTile), findsNWidgets(3));
+    expect(find.byType(Dismissible), findsNothing);
   });
 }
