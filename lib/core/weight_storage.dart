@@ -8,6 +8,16 @@ import 'app_dates.dart';
 class WeightStorage {
   const WeightStorage();
 
+  /// The one helper the app uses, so the database is opened only once.
+  static const instance = WeightStorage();
+
+  static Database? _database;
+
+  /// The open database. The first use opens it.
+  Future<Database> get database async {
+    return _database ??= await _open();
+  }
+
   /// Opens the file. The first time, it also creates the table.
   Future<Database> _open() {
     return openDatabase(
@@ -26,7 +36,7 @@ class WeightStorage {
 
   /// Reads the weights of [userId], newest first.
   Future<List<WeightLog>> read(String userId) async {
-    final db = await _open();
+    final db = await database;
     final rows = await db.query(
       'weight_logs',
       // The ? is replaced by userId, so typed text can never become SQL.
@@ -39,7 +49,7 @@ class WeightStorage {
 
   /// Replaces the copy of this user with [logs], after loading from Supabase.
   Future<void> save(String userId, List<WeightLog> logs) async {
-    final db = await _open();
+    final db = await database;
 
     // A transaction does everything or nothing, so the copy is never half full.
     await db.transaction((txn) async {

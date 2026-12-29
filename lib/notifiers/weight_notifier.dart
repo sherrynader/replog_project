@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -24,7 +26,11 @@ class WeightNotifier extends Notifier<ListState<WeightLog>> {
 
   // The copy on the phone. Tests replace this too.
   @protected
-  WeightStorage get storage => const WeightStorage();
+  WeightStorage get storage => WeightStorage.instance;
+
+  // How long to wait for Supabase, so a weak connection cannot spin for ever
+  @protected
+  Duration get timeLimit => const Duration(seconds: 10);
 
   @override
   ListState<WeightLog> build() {
@@ -54,7 +60,8 @@ class WeightNotifier extends Notifier<ListState<WeightLog>> {
           .from('weight_logs')
           .select()
           .eq('user_id', userId)
-          .order('log_date', ascending: false);
+          .order('log_date', ascending: false)
+          .timeout(timeLimit);
 
       // Ignore the answer if another user logged in while we waited.
       if (!_isCurrentUser(userId)) return;
@@ -96,7 +103,10 @@ class WeightNotifier extends Notifier<ListState<WeightLog>> {
 
     return _save('Could not save your weight. Please try again.', () async {
       if (same == null) {
-        await supabase.from('weight_logs').insert(log.toMap());
+        await supabase
+            .from('weight_logs')
+            .insert(log.toMap())
+            .timeout(timeLimit);
       } else {
         await _update(same.id!, log);
       }
@@ -116,15 +126,19 @@ class WeightNotifier extends Notifier<ListState<WeightLog>> {
       // The edit goes first, so a failure cannot lose the other entry
       await _update(log.id!, log);
       for (final item in replaced) {
-        await supabase.from('weight_logs').delete().eq('id', item.id!);
+        await _delete(item.id!);
       }
     });
   }
 
   Future<bool> deleteItem(String id) {
     return _save('Could not delete the weight. Please try again.', () async {
-      await supabase.from('weight_logs').delete().eq('id', id);
+      await _delete(id);
     });
+  }
+
+  Future<void> _delete(String id) async {
+    await supabase.from('weight_logs').delete().eq('id', id).timeout(timeLimit);
   }
 
   /// single() fails if no row was updated.
@@ -134,7 +148,8 @@ class WeightNotifier extends Notifier<ListState<WeightLog>> {
         .update(log.toMap())
         .eq('id', id)
         .select('id')
-        .single();
+        .single()
+        .timeout(timeLimit);
   }
 
   /// Does one [change], then loads the list again so every screen is up to
@@ -147,7 +162,14 @@ class WeightNotifier extends Notifier<ListState<WeightLog>> {
       await change();
     } catch (error) {
       debugPrint('Changing weights failed: $error');
-      _showError(userId, message);
+      // Without an answer the change may still have happened, so trying again
+      // at once could save it twice
+      _showError(
+        userId,
+        error is TimeoutException
+            ? 'No answer. Pull down to check before trying again.'
+            : message,
+      );
       return false;
     }
 

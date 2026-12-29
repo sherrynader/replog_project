@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:replog/core/weight_storage.dart';
@@ -38,6 +40,9 @@ class TestWeightNotifier extends WeightNotifier {
 
   @override
   SupabaseClient get supabase => client;
+
+  @override
+  Duration get timeLimit => const Duration(milliseconds: 300);
 }
 
 void main() {
@@ -220,6 +225,44 @@ void main() {
 
     expect(weights(container), [64]);
     expect(container.read(weightLogsProvider).error, null);
+  });
+
+  /// A server that takes every request and never answers.
+  Future<SupabaseClient> silentServer() async {
+    final silent = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    silent.listen((_) {});
+    final quiet = SupabaseClient('http://localhost:${silent.port}', 'test-key');
+    addTearDown(() => silent.close(force: true));
+    addTearDown(quiet.dispose);
+    return quiet;
+  }
+
+  test('gives up on a server that never answers', () async {
+    client = await silentServer();
+    storage = FakeStorage([log(63, 12, id: 'a')]);
+
+    final container = await start();
+
+    expect(weights(container), [63]);
+    expect(
+      container.read(weightLogsProvider).error,
+      'Could not load your weights. Check your internet.',
+    );
+  });
+
+  test('says to check first when saving gets no answer', () async {
+    client = await silentServer();
+    final container = await start();
+
+    final isSaved = await container
+        .read(weightLogsProvider.notifier)
+        .addItem(log(61, 20));
+
+    expect(isSaved, isFalse);
+    expect(
+      container.read(weightLogsProvider).error,
+      'No answer. Pull down to check before trying again.',
+    );
   });
 
   test('says when loading fails', () async {
