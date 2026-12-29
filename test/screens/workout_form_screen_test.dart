@@ -293,6 +293,7 @@ void main() {
     final now = DateTime.now();
     final expected = DateTime(now.year, now.month - 1, 15);
 
+    await tester.ensureVisible(find.text(formatDate(now)));
     await tester.tap(find.text(formatDate(now)));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Previous month'));
@@ -340,14 +341,14 @@ void main() {
       id: '1',
       title: 'Old day',
       workoutDate: DateTime(2026, 11, 2),
-      durationMin: 0,
+      durationMin: 320,
       exercises: const [heavy],
     );
     await pumpApp(tester, notifier, formArgs: WorkoutFormArgs(existing: old));
 
     // Opening each wheel and pressing Done changes nothing
     for (final (field, message) in [
-      ('0 min', 'Now 0 min. Scroll to change it.'),
+      ('320 min', 'Now 320 min. Scroll to change it.'),
       ('reps', 'Now 120 reps. Scroll to change it.'),
       ('kg', 'Now 32.25 kg. Scroll to change it.'),
     ]) {
@@ -356,7 +357,7 @@ void main() {
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
     }
-    expect(find.text('0 min'), findsOneWidget);
+    expect(find.text('320 min'), findsOneWidget);
     expect(find.text('120'), findsOneWidget);
     expect(find.text('32.25'), findsOneWidget);
 

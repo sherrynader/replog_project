@@ -9,6 +9,7 @@ import '../../models/workout_exercise.dart';
 import '../../notifiers/workouts_notifier.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_text_field.dart';
+import '../../widgets/choice_pills.dart';
 import '../../widgets/exercise_entry_card.dart';
 import '../../widgets/number_wheel_picker.dart';
 import '../../widgets/workout_form_header.dart';
@@ -44,7 +45,13 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
   String? _exercisesError;
   bool _isSaving = false;
 
+  /// Saved for later, and not done yet. A done workout cannot go back.
+  late bool _isPlanned = _existing?.isPlanned ?? true;
+
   Workout? get _existing => widget.args?.existing;
+
+  /// Asks when the workout is, except for one that is done already.
+  bool get _canPlan => _existing?.isPlanned ?? true;
 
   @override
   void initState() {
@@ -53,7 +60,7 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
     final existing = _existing;
     if (existing != null) {
       _titleController.text = existing.title;
-      _durationMin = existing.durationMin;
+      if (!existing.isPlanned) _durationMin = existing.durationMin;
       _notesController.text = existing.notes ?? '';
       _date = existing.workoutDate;
     }
@@ -147,8 +154,8 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
     return Workout(
       id: _existing?.id,
       title: _titleController.text.trim(),
-      workoutDate: _date,
-      durationMin: _durationMin,
+      workoutDate: _isPlanned ? DateTime.now() : _date,
+      durationMin: _isPlanned ? 0 : _durationMin,
       notes: notes.isEmpty ? null : notes,
       exercises: exercises,
     );
@@ -176,6 +183,7 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
     if (!mounted) return;
 
     if (isSaved) {
+      if (_isPlanned) _showMessage('Saved. Open it to start.');
       context.pop();
       return;
     }
@@ -217,6 +225,7 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
                       titleController: _titleController,
                       date: _date,
                       durationMin: _durationMin,
+                      isPlanned: _isPlanned,
                       error: _headerError,
                       onDateTap: _pickDate,
                       onDurationTap: _pickDuration,
@@ -227,7 +236,8 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
                     Padding(
                       padding: EdgeInsets.fromLTRB(
                         20,
-                        headerHeight - (_entries.isEmpty ? -20 : 24),
+                        headerHeight -
+                            (_canPlan || _entries.isEmpty ? -20 : 24),
                         20,
                         20,
                       ),
@@ -261,6 +271,15 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (_canPlan) ...[
+          ChoicePills(
+            title: 'When is this workout?',
+            choices: const {'later': 'I will do it', 'done': 'Already done'},
+            selected: _isPlanned ? 'later' : 'done',
+            onSelect: (value) => setState(() => _isPlanned = value == 'later'),
+          ),
+          const SizedBox(height: 16),
+        ],
         for (final entry in _entries)
           Padding(
             key: ObjectKey(entry),

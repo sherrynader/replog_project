@@ -100,19 +100,39 @@ class _WorkoutDetailsScreenState extends ConsumerState<WorkoutDetailsScreen> {
             SafeArea(
               top: false,
               minimum: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-              child: AppButton(
-                label: 'Edit workout',
-                onPressed: _isDeleting
-                    ? null
-                    : () => context.push(
-                        '/workouts/form',
-                        extra: WorkoutFormArgs(existing: workout),
-                      ),
-              ),
+              child: _buildButtons(workout),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildButtons(Workout workout) {
+    return Row(
+      spacing: 12,
+      children: [
+        Expanded(
+          child: AppButton(
+            label: 'Edit workout',
+            isSecondary: true,
+            onPressed: _isDeleting
+                ? null
+                : () => context.push(
+                    '/workouts/form',
+                    extra: WorkoutFormArgs(existing: workout),
+                  ),
+          ),
+        ),
+        Expanded(
+          child: AppButton(
+            label: workout.isPlanned ? 'Start workout' : 'Do it again',
+            onPressed: _isDeleting
+                ? null
+                : () => context.push('/workouts/live', extra: workout),
+          ),
+        ),
+      ],
     );
   }
 

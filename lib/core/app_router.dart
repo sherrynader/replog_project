@@ -22,6 +22,7 @@ import '../screens/home/home_theme.dart';
 import '../screens/home/progress_screen.dart';
 import '../screens/home/suggestion_screen.dart';
 import '../screens/profile/edit_profile_screen.dart';
+import '../screens/workouts/live_workout_screen.dart';
 import '../screens/workouts/workout_details_screen.dart';
 import '../screens/workouts/workout_form_screen.dart';
 
@@ -75,6 +76,17 @@ final appRouter = GoRouter(
       builder: (context, state) => HomeTheme(
         child: WorkoutDetailsScreen(workout: state.extra! as Workout),
       ),
+    ),
+    GoRoute(
+      path: '/workouts/live',
+      // Without exercises there is nothing to do, so go back to the tabs
+      redirect: (context, state) {
+        final workout = state.extra;
+        final canStart = workout is Workout && workout.exercises.isNotEmpty;
+        return canStart ? null : '/';
+      },
+      builder: (context, state) =>
+          HomeTheme(child: LiveWorkoutScreen(workout: state.extra! as Workout)),
     ),
     GoRoute(
       path: '/workouts/form',

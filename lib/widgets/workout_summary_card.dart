@@ -47,7 +47,7 @@ class WorkoutSummaryCard extends StatelessWidget {
                 textTheme,
                 AppColors.orangeTint,
                 lifted.toStringAsFixed(0),
-                'kg lifted',
+                workout.isPlanned ? 'kg to lift' : 'kg lifted',
               ),
             ],
           ),

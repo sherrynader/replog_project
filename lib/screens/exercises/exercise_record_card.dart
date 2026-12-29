@@ -17,7 +17,7 @@ class ExerciseRecordCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
-    final workouts = ref.watch(workoutsProvider).items;
+    final workouts = ref.watch(doneWorkoutsProvider);
     final record = findRecord(workouts, exerciseId);
     final lastDate = record.lastDate;
 

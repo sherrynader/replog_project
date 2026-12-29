@@ -11,6 +11,7 @@ import 'package:replog/models/workout.dart';
 import 'package:replog/models/workout_exercise.dart';
 import 'package:replog/notifiers/exercises_notifier.dart';
 import 'package:replog/notifiers/workouts_notifier.dart';
+import 'package:replog/screens/workouts/live_workout_screen.dart';
 import 'package:replog/screens/workouts/workout_details_screen.dart';
 import 'package:replog/screens/workouts/workout_form_screen.dart';
 import 'package:replog/screens/workouts/workout_history_screen.dart';
@@ -89,6 +90,7 @@ Future<void> pumpApp(
   Size size = const Size(360, 640),
   WorkoutFormArgs? formArgs,
   double textScale = 1,
+  bool isDone = true, // a new workout was done already, not for later
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -106,6 +108,11 @@ Future<void> pumpApp(
         path: '/workouts/details',
         builder: (context, state) =>
             WorkoutDetailsScreen(workout: state.extra! as Workout),
+      ),
+      GoRoute(
+        path: '/workouts/live',
+        builder: (context, state) =>
+            LiveWorkoutScreen(workout: state.extra! as Workout),
       ),
       GoRoute(
         path: '/workouts/form',
@@ -167,5 +174,10 @@ Future<void> pumpApp(
   if (formArgs != null) {
     router.push('/workouts/form', extra: formArgs);
     await tester.pumpAndSettle();
+    if (isDone && formArgs.existing == null) {
+      await tester.ensureVisible(find.text('Already done'));
+      await tester.tap(find.text('Already done'));
+      await tester.pumpAndSettle();
+    }
   }
 }

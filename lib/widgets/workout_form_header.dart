@@ -16,6 +16,7 @@ class WorkoutFormHeader extends StatelessWidget {
     required this.titleController,
     required this.durationMin,
     required this.date,
+    required this.isPlanned,
     required this.error,
     required this.onDateTap,
     required this.onDurationTap,
@@ -28,6 +29,9 @@ class WorkoutFormHeader extends StatelessWidget {
   final TextEditingController titleController;
   final int durationMin;
   final DateTime date;
+
+  /// A workout for later has no date and minutes yet.
+  final bool isPlanned;
   final String? error;
   final VoidCallback onDateTap;
   final VoidCallback onDurationTap;
@@ -58,17 +62,23 @@ class WorkoutFormHeader extends StatelessWidget {
           const SizedBox(height: 12),
           _buildTitleField(textTheme.displaySmall),
           const SizedBox(height: 8),
-          // Made smaller if the two boxes are too wide for a small phone
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Row(
-              children: [
-                _buildDate(textTheme),
-                const SizedBox(width: 8),
-                _buildDuration(textTheme),
-              ],
+          if (isPlanned)
+            Text(
+              'The timer runs when you start it.',
+              style: textTheme.bodyMedium?.copyWith(color: AppColors.blueTint),
+            )
+          else
+            // Made smaller if the two boxes are too wide for a small phone
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                children: [
+                  _buildDate(textTheme),
+                  const SizedBox(width: 8),
+                  _buildDuration(textTheme),
+                ],
+              ),
             ),
-          ),
           if (error != null)
             Text(
               error!,

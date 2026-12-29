@@ -44,7 +44,7 @@ class ProgressScreen extends ConsumerWidget {
       body: DataState(
         state: state,
         onRetry: () => _reload(ref),
-        child: _buildContent(context, ref, workouts.items),
+        child: _buildContent(context, ref, ref.watch(doneWorkoutsProvider)),
       ),
     );
   }

@@ -79,6 +79,8 @@ void main() {
     expect(find.byType(ExerciseEntryCard), findsNWidgets(4));
 
     await tester.enterText(find.byType(TextFormField).at(0), 'Suggested');
+    await tester.tap(find.text('Already done'));
+    await tester.pumpAndSettle();
     await pickNumber(tester, find.text('30 min'), 5);
     await tester.tap(find.text('Save workout'));
     await tester.pumpAndSettle();

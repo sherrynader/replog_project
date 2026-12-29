@@ -74,7 +74,9 @@ class WorkoutCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${workout.durationMin} min, $exerciseText',
+                  workout.isPlanned
+                      ? 'Ready to start, $exerciseText'
+                      : '${workout.durationMin} min, $exerciseText',
                   style: textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -84,7 +86,9 @@ class WorkoutCard extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Icon(
-            muscleIcon(_mainMuscle),
+            workout.isPlanned
+                ? Icons.play_circle_rounded
+                : muscleIcon(_mainMuscle),
             size: 30,
             color: Theme.of(context).colorScheme.onSurface,
           ),

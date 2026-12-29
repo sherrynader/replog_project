@@ -18,7 +18,7 @@ final goalsProvider = NotifierProvider<GoalsNotifier, ListState<Goal>>(
 /// Every goal with how far the user has come. It watches the other members'
 /// data, so a new workout, activity, drink or weight moves the right bar.
 final goalProgressProvider = Provider<List<GoalProgress>>((ref) {
-  final workouts = ref.watch(workoutsProvider).items;
+  final workouts = ref.watch(doneWorkoutsProvider);
   final activities = ref.watch(activitiesProvider).items;
   final water = ref.watch(waterLogsProvider).items;
   final weights = ref.watch(weightLogsProvider).items;

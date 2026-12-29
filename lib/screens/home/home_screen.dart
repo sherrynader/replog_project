@@ -44,7 +44,7 @@ class HomeScreen extends ConsumerWidget {
       body: DataState(
         state: state,
         onRetry: () => _reload(ref),
-        child: _buildContent(context, ref, workouts.items),
+        child: _buildContent(context, ref, ref.watch(doneWorkoutsProvider)),
       ),
     );
   }
@@ -157,7 +157,8 @@ class HomeScreen extends ConsumerWidget {
         const WeatherTipCard(),
         const SizedBox(height: 12),
         RecentWorkouts(
-          workouts: workouts,
+          // The ones to start come first
+          workouts: [...ref.watch(plannedWorkoutsProvider), ...workouts],
           onOpen: (workout) =>
               context.push('/workouts/details', extra: workout),
           onSeeAll: () => ref.read(tabIndexProvider.notifier).select(1),

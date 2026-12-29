@@ -16,7 +16,7 @@ class RecentWorkouts extends StatelessWidget {
     required this.onRecord,
   });
 
-  /// Newest first. Only the first three are shown.
+  /// Only the first three are shown.
   final List<Workout> workouts;
   final ValueChanged<Workout> onOpen;
   final VoidCallback onSeeAll;

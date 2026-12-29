@@ -73,7 +73,7 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
           ref.read(exercisesProvider.notifier).load();
           ref.read(activitiesProvider.notifier).load();
         },
-        child: _buildContent(workouts.items),
+        child: _buildContent(ref.watch(doneWorkoutsProvider)),
       ),
     );
   }
