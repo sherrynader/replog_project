@@ -14,6 +14,7 @@ import '../../notifiers/activities_notifier.dart';
 import '../../notifiers/goals_notifier.dart';
 import '../../notifiers/water_notifier.dart';
 import '../../widgets/activity_card.dart';
+import '../../widgets/app_card.dart';
 import '../../widgets/state_views.dart';
 import '../../widgets/water_header.dart';
 import '../../widgets/weekly_goals_card.dart';
@@ -44,6 +45,7 @@ class ActivityScreen extends ConsumerWidget {
                 ),
               ),
             ),
+            SliverToBoxAdapter(child: _buildCoachCard(context)),
             ..._buildActivities(context, ref, activitiesState),
             // Keeps the add button off the last card
             const SliverToBoxAdapter(child: SizedBox(height: 96)),
@@ -83,6 +85,32 @@ class ActivityScreen extends ConsumerWidget {
           ? null
           : () => notifier.deleteItem(lastDrink.id!),
       onRetry: notifier.load,
+    );
+  }
+
+  /// Opens the AI Coach.
+  Widget _buildCoachCard(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+      child: AppCard(
+        color: AppColors.tealTint,
+        onTap: () => context.push('/coach'),
+        child: Row(
+          children: [
+            const Icon(Icons.forum_rounded, color: AppColors.ink),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Ask the AI Coach',
+                // The card stays light in dark mode, so its text stays dark
+                style: Theme.of(context).textTheme.bodyLarge
+                    ?.copyWith(color: AppColors.ink),
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded, color: AppColors.ink),
+          ],
+        ),
+      ),
     );
   }
 
