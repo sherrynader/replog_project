@@ -96,24 +96,6 @@ void main() {
     }
   });
 
-  testWidgets('the bottom bar fits every open tab on a small phone', (
-    tester,
-  ) async {
-    await pump(tester, size: const Size(320, 640), textScale: 1.3);
-
-    for (final name in [
-      'Workouts',
-      'Exercises',
-      'Activity',
-      'Profile',
-      'Home',
-    ]) {
-      await tester.tap(find.byTooltip(name));
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), null, reason: name);
-    }
-  });
-
   testWidgets('fits a narrow phone with large text', (tester) async {
     await pump(tester, size: const Size(320, 640), textScale: 1.3);
 

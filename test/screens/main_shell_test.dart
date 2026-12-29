@@ -111,6 +111,39 @@ void main() {
     expect(find.text('2 sets of 8 reps, 31.5 kg'), findsOneWidget);
   });
 
+  testWidgets('the bottom bar fits every open tab on a small phone', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    appRouter.go('/');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...loggedIn,
+          ...sampleOverrides(isEmpty: true, withUser: false),
+        ],
+        child: const MyApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    for (final name in [
+      'Workouts',
+      'Exercises',
+      'Activity',
+      'Profile',
+      'Home',
+    ]) {
+      await tester.tap(find.byTooltip(name));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), null, reason: name);
+    }
+  });
+
   testWidgets('every route in the plan opens', (tester) async {
     await pumpApp(tester);
     const paths = [

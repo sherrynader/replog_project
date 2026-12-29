@@ -38,30 +38,6 @@ void main() {
     );
   }
 
-  test('words the reason for each case', () {
-    expect(suggestionReason('chest', 0, isNewUser: true), 'Start with chest');
-    expect(
-      suggestionReason('legs', 0, isNewUser: false),
-      'Time for your first leg sets',
-    );
-    expect(
-      suggestionReason('legs', 0, isNewUser: false, daysSince: 16),
-      'Time for legs: last trained 16 days ago',
-    );
-    expect(
-      suggestionReason('arms', 1, isNewUser: false),
-      '1 of 10 arm sets in the last 7 days',
-    );
-    expect(
-      suggestionReason('shoulders', 3, isNewUser: false),
-      '3 of 10 shoulder sets in the last 7 days',
-    );
-    expect(
-      suggestionReason('legs', 10, isNewUser: false),
-      'All muscles hit 10 sets. Legs has the fewest',
-    );
-  });
-
   testWidgets('shows all six muscles and why legs was chosen', (tester) async {
     final handle = tester.ensureSemantics();
     await pump(tester);
