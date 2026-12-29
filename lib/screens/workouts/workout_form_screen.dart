@@ -8,6 +8,7 @@ import '../../models/workout.dart';
 import '../../models/workout_exercise.dart';
 import '../../notifiers/workouts_notifier.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/app_message.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/choice_pills.dart';
 import '../../widgets/exercise_entry_card.dart';
@@ -18,10 +19,13 @@ import 'exercise_entry.dart';
 /// What the workout form can be opened with: a saved workout to edit, or
 /// suggested exercises for a new workout. Both are null for an empty form.
 class WorkoutFormArgs {
-  const WorkoutFormArgs({this.existing, this.suggested});
+  const WorkoutFormArgs({this.existing, this.suggested, this.title = ''});
 
   final Workout? existing;
   final List<WorkoutExercise>? suggested;
+
+  /// The name of a suggested workout, such as Leg day. The user can change it.
+  final String title;
 }
 
 /// The form for a new workout, an edited workout or a suggested workout.
@@ -56,6 +60,7 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
   @override
   void initState() {
     super.initState();
+    _titleController.text = widget.args?.title ?? '';
 
     final existing = _existing;
     if (existing != null) {
@@ -166,7 +171,7 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
     FocusScope.of(context).unfocus();
 
     if (!_validate()) {
-      _showMessage('Please check the marked fields.');
+      showAppMessage(context, 'Please check the marked fields.', isError: true);
       return;
     }
 
@@ -183,22 +188,20 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
     if (!mounted) return;
 
     if (isSaved) {
-      if (_isPlanned) _showMessage('Saved. Open it to start.');
-      context.pop();
+      if (_isPlanned) {
+        showAppMessage(context, 'Saved to your workouts. Open it to start.');
+      }
+      context.pop(true); // tells the suggestion page to close too
       return;
     }
 
     // Stay on the form, so nothing the user typed is lost
     setState(() => _isSaving = false);
-    _showMessage(
+    showAppMessage(
+      context,
       ref.read(workoutsProvider).error ?? 'Could not save the workout.',
+      isError: true,
     );
-  }
-
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -211,52 +214,44 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        body: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                child: Stack(
-                  children: [
-                    WorkoutFormHeader(
-                      heading: _existing == null
-                          ? 'New workout'
-                          : 'Edit workout',
-                      height: headerHeight,
-                      titleController: _titleController,
-                      date: _date,
-                      durationMin: _durationMin,
-                      isPlanned: _isPlanned,
-                      error: _headerError,
-                      onDateTap: _pickDate,
-                      onDurationTap: _pickDuration,
-                      onBack: _isSaving ? null : () => context.pop(),
-                      onChanged: () => setState(() => _headerError = null),
-                    ),
-                    // Starts 24 higher, so the first card covers the edge
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        20,
-                        headerHeight -
-                            (_canPlan || _entries.isEmpty ? -20 : 24),
-                        20,
-                        20,
-                      ),
-                      child: _buildFields(),
-                    ),
-                  ],
+        // Here and not in the body, so messages show above the button
+        bottomNavigationBar: SafeArea(
+          top: false,
+          minimum: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          child: AppButton(
+            label: 'Save workout',
+            isLoading: _isSaving,
+            onPressed: _save,
+          ),
+        ),
+        body: SingleChildScrollView(
+          child: Stack(
+            children: [
+              WorkoutFormHeader(
+                heading: _existing == null ? 'New workout' : 'Edit workout',
+                height: headerHeight,
+                titleController: _titleController,
+                date: _date,
+                durationMin: _durationMin,
+                isPlanned: _isPlanned,
+                error: _headerError,
+                onDateTap: _pickDate,
+                onDurationTap: _pickDuration,
+                onBack: _isSaving ? null : () => context.pop(),
+                onChanged: () => setState(() => _headerError = null),
+              ),
+              // Starts 24 higher, so the first card covers the edge
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  headerHeight - (_canPlan || _entries.isEmpty ? -20 : 24),
+                  20,
+                  20,
                 ),
+                child: _buildFields(),
               ),
-            ),
-            SafeArea(
-              top: false,
-              minimum: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-              child: AppButton(
-                label: 'Save workout',
-                isLoading: _isSaving,
-                onPressed: _save,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

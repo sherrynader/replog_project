@@ -135,7 +135,7 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
             ],
           ),
         ),
-        if (picks.isNotEmpty) _buildButton(picks),
+        if (picks.isNotEmpty) _buildButton(muscle, picks),
       ],
     );
   }
@@ -230,16 +230,25 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
     );
   }
 
-  Widget _buildButton(List<WorkoutExercise> picks) {
+  /// Opens the form with the exercises and the name filled in.
+  Future<void> _use(String muscle, List<WorkoutExercise> picks) async {
+    // Keeps this muscle, because saving a workout changes the suggestion
+    setState(() => _picked = muscle);
+    final isSaved = await context.push<bool>(
+      '/workouts/form',
+      extra: WorkoutFormArgs(suggested: picks, title: dayTitle(muscle)),
+    );
+    // The workout is ready, so go back instead of suggesting one more
+    if (isSaved == true && mounted) context.pop();
+  }
+
+  Widget _buildButton(String muscle, List<WorkoutExercise> picks) {
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       child: AppButton(
         label: 'Use this workout',
-        onPressed: () => context.push(
-          '/workouts/form',
-          extra: WorkoutFormArgs(suggested: picks),
-        ),
+        onPressed: () => _use(muscle, picks),
       ),
     );
   }

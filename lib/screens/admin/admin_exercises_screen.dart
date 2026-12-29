@@ -11,6 +11,7 @@ import '../../widgets/admin/admin_exercise_card.dart';
 import '../../widgets/admin/admin_header.dart';
 import '../../widgets/admin/admin_pill_row.dart';
 import '../../widgets/admin/admin_search_field.dart';
+import '../../widgets/app_message.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/form_dropdown.dart';
 import '../../widgets/state_views.dart';
@@ -67,8 +68,10 @@ class _AdminExercisesScreenState extends ConsumerState<AdminExercisesScreen> {
     setState(() => _savingId = null);
 
     final done = exercise.isArchived ? 'restored' : 'archived';
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(error ?? '${exercise.name} was $done.')),
+    showAppMessage(
+      context,
+      error ?? '${exercise.name} was $done.',
+      isError: error != null,
     );
   }
 

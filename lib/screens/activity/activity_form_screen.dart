@@ -9,6 +9,7 @@ import '../../models/activity.dart';
 import '../../notifiers/activities_notifier.dart';
 import '../../widgets/activity_page_header.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/app_message.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/form_dropdown.dart';
@@ -130,11 +131,11 @@ class _ActivityFormScreenState extends ConsumerState<ActivityFormScreen> {
     // Stay on the form, so nothing the user typed is lost
     setState(() => _isBusy = false);
     final error = ref.read(activitiesProvider).error;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(error ?? 'Something went wrong. Try again.')),
-      );
+    showAppMessage(
+      context,
+      error ?? 'Something went wrong. Try again.',
+      isError: true,
+    );
   }
 
   @override

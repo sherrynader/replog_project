@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/app_colors.dart';
 import '../../core/validators.dart';
 import '../../notifiers/auth_notifier.dart';
+import '../../widgets/app_message.dart';
 import '../../widgets/page_header.dart';
 import '../../widgets/password_field.dart';
 import '../../widgets/submit_button.dart';
@@ -53,9 +54,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
       });
       return;
     }
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Your password was changed.')));
+    showAppMessage(context, 'Your password was changed.');
     context.pop();
   }
 

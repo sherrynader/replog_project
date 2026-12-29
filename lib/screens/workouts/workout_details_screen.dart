@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../models/workout.dart';
 import '../../notifiers/workouts_notifier.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/app_message.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/exercise_details_card.dart';
 import '../../widgets/workout_details_header.dart';
@@ -57,8 +58,10 @@ class _WorkoutDetailsScreenState extends ConsumerState<WorkoutDetailsScreen> {
 
     setState(() => _isDeleting = false);
     final message = ref.read(workoutsProvider).error;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message ?? 'Could not delete the workout.')),
+    showAppMessage(
+      context,
+      message ?? 'Could not delete the workout.',
+      isError: true,
     );
   }
 

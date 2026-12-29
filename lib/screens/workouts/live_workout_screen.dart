@@ -9,6 +9,7 @@ import '../../core/live_workout.dart';
 import '../../models/workout.dart';
 import '../../notifiers/workouts_notifier.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/app_message.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/live_exercise_card.dart';
 import '../home/home_header.dart';
@@ -85,7 +86,7 @@ class _LiveWorkoutScreenState extends ConsumerState<LiveWorkoutScreen> {
     final time = _time; // before the question, so waiting does not count
     final skipped = skippedNames(_exercises);
     if (skipped.length == _exercises.length) {
-      _showMessage('Mark at least one set first.');
+      showAppMessage(context, 'Mark at least one set first.', isError: true);
       return;
     }
     if (skipped.isNotEmpty) {
@@ -107,21 +108,17 @@ class _LiveWorkoutScreenState extends ConsumerState<LiveWorkoutScreen> {
     if (!mounted) return;
 
     if (isSaved) {
-      _showMessage('Well done! Saved ${workout.durationMin} min.');
+      showAppMessage(context, 'Well done! Saved ${workout.durationMin} min.');
       context.pop();
       return;
     }
     // Stay here, so nothing the user marked is lost
     setState(() => _isSaving = false);
-    _showMessage(
+    showAppMessage(
+      context,
       ref.read(workoutsProvider).error ?? 'Could not save the workout.',
+      isError: true,
     );
-  }
-
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -132,6 +129,16 @@ class _LiveWorkoutScreenState extends ConsumerState<LiveWorkoutScreen> {
         if (!didPop) _leave();
       },
       child: Scaffold(
+        // Here and not in the body, so messages show above the button
+        bottomNavigationBar: SafeArea(
+          top: false,
+          minimum: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          child: AppButton(
+            label: 'Finish workout',
+            isLoading: _isSaving,
+            onPressed: _finish,
+          ),
+        ),
         body: Column(
           children: [
             _buildHeader(), // stays on top, so the time is always visible
@@ -150,15 +157,6 @@ class _LiveWorkoutScreenState extends ConsumerState<LiveWorkoutScreen> {
                       ),
                     ),
                 ],
-              ),
-            ),
-            SafeArea(
-              top: false,
-              minimum: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-              child: AppButton(
-                label: 'Finish workout',
-                isLoading: _isSaving,
-                onPressed: _finish,
               ),
             ),
           ],

@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:replog/app.dart';
@@ -78,7 +77,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ExerciseEntryCard), findsNWidgets(4));
 
-    await tester.enterText(find.byType(TextFormField).at(0), 'Suggested');
+    // The name is filled in already
     await tester.tap(find.text('Already done'));
     await tester.pumpAndSettle();
     await pickNumber(tester, find.text('30 min'), 5);
@@ -87,6 +86,11 @@ void main() {
 
     expect(notifier.added.single.durationMin, 35);
     expect(notifier.added.single.exercises.length, 4);
+    expect(notifier.added.single.title, endsWith('day'));
+
+    // Back on Home, and not on another suggestion
+    expect(find.text('Use this workout'), findsNothing);
+    expect(find.text('workouts this week'), findsOneWidget);
   });
 
   testWidgets('the details route without a workout goes back to the tabs', (

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../models/exercise.dart';
 import '../../notifiers/exercises_notifier.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/app_message.dart';
 import '../../widgets/app_text_field.dart';
 import 'exercise_form_header.dart';
 import 'muscle_form_field.dart';
@@ -81,8 +82,10 @@ class _ExerciseFormScreenState extends ConsumerState<ExerciseFormScreen> {
 
     // Stay here with the text kept, so the user can try again.
     setState(() => _isSaving = false);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Could not save the exercise. Try again.')),
+    showAppMessage(
+      context,
+      'Could not save the exercise. Try again.',
+      isError: true,
     );
   }
 

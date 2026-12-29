@@ -8,6 +8,7 @@ import '../../models/goal.dart';
 import '../../notifiers/goals_notifier.dart';
 import '../../widgets/activity_page_header.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/app_message.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/form_dropdown.dart';
@@ -94,11 +95,11 @@ class _GoalFormScreenState extends ConsumerState<GoalFormScreen> {
     // Stay on the form, so nothing the user typed is lost
     setState(() => _isBusy = false);
     final error = ref.read(goalsProvider).error;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(error ?? 'Something went wrong. Try again.')),
-      );
+    showAppMessage(
+      context,
+      error ?? 'Something went wrong. Try again.',
+      isError: true,
+    );
   }
 
   @override

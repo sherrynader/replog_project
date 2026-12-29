@@ -12,6 +12,7 @@ import '../../models/profile.dart';
 import '../../notifiers/admin_dashboard_notifier.dart';
 import '../../notifiers/admin_exercises_notifier.dart';
 import '../../widgets/admin/exercise_photo_field.dart';
+import '../../widgets/app_message.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/form_dropdown.dart';
 import '../../widgets/page_header.dart';
@@ -125,9 +126,7 @@ class _AdminExerciseFormScreenState
       return;
     }
     ref.invalidate(adminDashboardProvider); // the totals have changed
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('${exercise.name} was saved for every user.')),
-    );
+    showAppMessage(context, '${exercise.name} was saved for every user.');
     context.pop();
   }
 

@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../core/app_colors.dart';
 import '../core/live_workout.dart';
-import '../models/workout_exercise.dart';
 import 'app_card.dart';
 import 'exercise_card_title.dart';
-import 'number_stepper.dart';
+import 'number_input.dart';
+import 'number_wheel_picker.dart';
 
 /// One exercise of the running workout: a circle for each set, the reps and
 /// weight that can be changed, and a button to skip it.
@@ -47,9 +47,7 @@ class LiveExerciseCard extends StatelessWidget {
             const SizedBox(height: 12),
             _buildSets(context),
             const SizedBox(height: 12),
-            _buildReps(),
-            const SizedBox(height: 8),
-            _buildWeight(),
+            _buildNumbers(),
           ],
           TextButton(
             onPressed: () =>
@@ -97,32 +95,31 @@ class LiveExerciseCard extends StatelessWidget {
     );
   }
 
-  Widget _buildReps() {
-    final reps = exercise.reps;
-
-    return NumberStepper(
-      label: 'reps',
-      text: '$reps',
-      onMinus: reps > 1 ? () => onChange(() => exercise.reps--) : null,
-      onPlus: reps < 100 ? () => onChange(() => exercise.reps++) : null,
-    );
-  }
-
-  Widget _buildWeight() {
-    const step = 2.5; // the usual step between gym weights
-    final weight = exercise.weightKg;
-
-    return NumberStepper(
-      label: 'kg',
-      text: formatNumber(weight),
-      onMinus: weight > 0
-          ? () => onChange(
-              () => exercise.weightKg = weight < step ? 0 : weight - step,
-            )
-          : null,
-      onPlus: weight + step <= maxWeightKg
-          ? () => onChange(() => exercise.weightKg = weight + step)
-          : null,
+  /// The reps and the weight side by side. Tapping one opens its wheel.
+  Widget _buildNumbers() {
+    return Row(
+      children: [
+        Expanded(
+          child: NumberInput(
+            title: 'Reps',
+            label: 'reps',
+            range: repsRange,
+            value: exercise.reps.toDouble(),
+            onChanged: (number) =>
+                onChange(() => exercise.reps = number.toInt()),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: NumberInput(
+            title: 'Weight',
+            label: 'kg',
+            range: weightRange,
+            value: exercise.weightKg,
+            onChanged: (number) => onChange(() => exercise.weightKg = number),
+          ),
+        ),
+      ],
     );
   }
 }

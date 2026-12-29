@@ -6,6 +6,7 @@ import 'package:replog/models/workout_exercise.dart';
 import 'package:replog/screens/workouts/workout_form_screen.dart';
 
 import '../helpers/fake_workouts_notifier.dart';
+import '../helpers/number_wheel.dart';
 import '../helpers/test_app.dart';
 
 const plank = WorkoutExercise(
@@ -68,6 +69,10 @@ void main() {
     await tapFinder(tester, find.text('Save workout'));
 
     expect(notifier.added.single.isPlanned, true);
+    expect(
+      find.text('Saved to your workouts. Open it to start.'),
+      findsOneWidget,
+    );
     expect(find.text('Ready to start'), findsOneWidget);
     expect(find.text('This week'), findsNothing);
     expect(find.text('0'), findsNWidgets(2)); // it does not count yet
@@ -80,8 +85,8 @@ void main() {
     expect(find.text('0 of 2 exercises finished'), findsOneWidget);
 
     await tapFinder(tester, find.byTooltip('Set 2').first);
-    await tapFinder(tester, find.byTooltip('Less reps').first);
-    await tapFinder(tester, find.byTooltip('More kg').first);
+    await pickNumber(tester, find.text('reps').first, -1);
+    await pickNumber(tester, find.text('kg').first, 5);
     await tapFinder(tester, find.text('Skip this exercise').last);
     expect(find.text('Skipped'), findsOneWidget);
     expect(find.text('1 of 2 exercises finished'), findsOneWidget);
