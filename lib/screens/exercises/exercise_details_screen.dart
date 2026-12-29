@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/app_colors.dart';
 import '../../models/exercise.dart';
 import '../../models/workout_exercise.dart';
 import '../../notifiers/exercises_notifier.dart';
@@ -39,7 +38,7 @@ class ExerciseDetailsScreen extends ConsumerWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: SingleChildScrollView(
           child: Stack(
             children: [
@@ -51,7 +50,13 @@ class ExerciseDetailsScreen extends ConsumerWidget {
               ),
               // Front layer: starts 36 higher, so the cards cover the edge.
               Padding(
-                padding: EdgeInsets.fromLTRB(20, headerHeight - 36, 20, 24),
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  headerHeight - 36,
+                  20,
+                  // Above the buttons or gesture line of the phone
+                  24 + MediaQuery.paddingOf(context).bottom,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 24,
@@ -141,7 +146,9 @@ class ExerciseDetailsScreen extends ConsumerWidget {
         if (steps.isEmpty)
           Text(
             'No instructions added.',
-            style: textTheme.bodyLarge?.copyWith(color: AppColors.muted),
+            style: textTheme.bodyLarge?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         for (final (index, step) in steps.indexed)
           ExerciseStepCard(

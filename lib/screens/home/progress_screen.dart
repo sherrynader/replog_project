@@ -15,16 +15,20 @@ import '../../notifiers/weight_notifier.dart';
 import '../../notifiers/workouts_notifier.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
+import '../../widgets/app_message.dart';
 import '../../widgets/minutes_card.dart';
 import '../../widgets/muscle_balance_card.dart';
 import '../../widgets/page_header.dart';
-import '../../widgets/progress_highlights.dart';
+import '../../widgets/saved_weights_view.dart';
 import '../../widgets/stat_list.dart';
+import '../../widgets/status_bar_color.dart';
 import '../../widgets/target_weight_card.dart';
 import '../../widgets/week_chart_section.dart';
 import '../../widgets/weight_trend_card.dart';
 import 'dashboard_data.dart';
 import 'data_state.dart';
+import 'pull_to_refresh.dart';
+import 'weight_history_sheet.dart';
 import 'weight_entry_sheet.dart';
 
 /// Six weeks of workouts and minutes, the weights and the best lifts.
@@ -40,21 +44,60 @@ class ProgressScreen extends ConsumerWidget {
       ref.watch(weightLogsProvider),
       ref.watch(goalsProvider),
     ]);
+    // With weights already on screen, a failed reload would go unnoticed
+    ref.listen(weightLogsProvider, (previous, next) {
+      // Only a reload: the sheet shows its own saving errors
+      final didReloadFail =
+          (previous?.isLoading ?? false) &&
+          next.error != null &&
+          next.items.isNotEmpty;
+      if (!didReloadFail) return;
+      showAppMessage(
+        context,
+        next.error!,
+        isError: true,
+        isAboveAddButton: true,
+      );
+    });
 
+    final weights = ref.watch(weightLogsProvider).items;
     return Scaffold(
-      body: DataState(
-        state: state,
-        onRetry: () => _reload(ref),
-        child: _buildContent(context, ref, workouts.items),
+      body: StatusBarColor(
+        color: AppColors.ink,
+        child: DataState(
+          state: state,
+          onRetry: () => _reload(ref),
+          // Without internet, the weights saved on the phone are worth showing
+          fallback: weights.isEmpty
+              ? null
+              : SavedWeightsView(
+                  weights: weights,
+                  onRetry: () => _reload(ref),
+                  onSeeAll: () =>
+                      showWeightHistorySheet(context, canEdit: false),
+                ),
+          child: _buildContent(context, ref, ref.watch(doneWorkoutsProvider)),
+        ),
       ),
     );
   }
 
-  void _reload(WidgetRef ref) {
-    ref.read(workoutsProvider.notifier).load();
-    ref.read(activitiesProvider.notifier).load();
-    ref.read(weightLogsProvider.notifier).load();
-    ref.read(goalsProvider.notifier).load();
+  Future<void> _reload(WidgetRef ref) {
+    return Future.wait([
+      ref.read(workoutsProvider.notifier).load(),
+      ref.read(activitiesProvider.notifier).load(),
+      ref.read(weightLogsProvider.notifier).load(),
+      ref.read(goalsProvider.notifier).load(),
+    ]);
+  }
+
+  bool _hasFailed(WidgetRef ref) {
+    return [
+      ref.read(workoutsProvider),
+      ref.read(activitiesProvider),
+      ref.read(weightLogsProvider),
+      ref.read(goalsProvider),
+    ].any((list) => list.error != null);
   }
 
   Widget _buildContent(
@@ -72,29 +115,34 @@ class ProgressScreen extends ConsumerWidget {
     return Column(
       children: [
         Expanded(
-          child: ListView(
-            padding: EdgeInsets.zero,
-            children: [
-              // Ink block with the workouts chart
-              PageHeader(
-                color: AppColors.ink,
-                laneColor: AppColors.inkLane,
-                heading: 'Progress',
-                child: WeekChartSection(weeks: weeks, goal: goal),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(20),
-                child: _buildCards(
-                  context,
-                  weeks,
-                  goal,
-                  weights,
-                  lifts,
-                  recentSets(workouts, days: 30),
-                  ref.watch(goalTargetProvider(GoalType.targetWeight)),
+          child: PullToRefresh(
+            reload: () => _reload(ref),
+            hasFailed: () => _hasFailed(ref),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.zero,
+              children: [
+                // Ink block with the workouts chart
+                PageHeader(
+                  color: AppColors.ink,
+                  laneColor: AppColors.inkLane,
+                  heading: 'Progress',
+                  child: WeekChartSection(weeks: weeks, goal: goal),
                 ),
-              ),
-            ],
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: _buildCards(
+                    context,
+                    weeks,
+                    goal,
+                    weights,
+                    lifts,
+                    recentSets(workouts),
+                    ref.watch(goalTargetProvider(GoalType.targetWeight)),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         SafeArea(
@@ -130,25 +178,31 @@ class ProgressScreen extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 12),
-        ProgressHighlights(weights: weights, lifts: lifts),
-        const SizedBox(height: 12),
         WeightTrendCard(weights: weights),
-        const SizedBox(height: 12),
-        TargetWeightCard(
-          weights: weights,
-          target: target,
-          onSetTarget: () => context.push('/goals/form'),
-        ),
-        const SizedBox(height: 12),
-        StatList(
-          title: 'Weights',
-          emptyText: 'Add your first weight.',
-          rows: [
-            for (final log in weights)
-              StatRow(formatDate(log.logDate), '${formatKg(log.weightKg)} kg'),
-          ],
-          onRowTap: (index) => showWeightEntrySheet(context, weights[index]),
-        ),
+        // Without a weight, the card above says what to do
+        if (weights.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          TargetWeightCard(
+            weights: weights,
+            target: target,
+            onSetTarget: () =>
+                context.push('/goals/form', extra: GoalType.targetWeight),
+          ),
+          const SizedBox(height: 12),
+          StatList(
+            title: 'Weights',
+            emptyText: 'Add your first weight.',
+            rows: [
+              for (final log in weights)
+                StatRow(
+                  formatDate(log.logDate),
+                  '${formatKg(log.weightKg)} kg',
+                ),
+            ],
+            onRowTap: (index) => showWeightEntrySheet(context, weights[index]),
+            onSeeAll: () => showWeightHistorySheet(context),
+          ),
+        ],
         const SizedBox(height: 12),
         MuscleBalanceCard(sets: muscleSets),
         const SizedBox(height: 12),

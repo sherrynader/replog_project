@@ -24,10 +24,10 @@ class WorkoutHistoryScreen extends ConsumerWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: Column(
           children: [
-            WorkoutHistoryHeader(workouts: workoutsState.items),
+            WorkoutHistoryHeader(workouts: ref.watch(doneWorkoutsProvider)),
             Expanded(child: _buildBody(context, ref, workoutsState)),
           ],
         ),
@@ -52,14 +52,14 @@ class WorkoutHistoryScreen extends ConsumerWidget {
       return Column(
         children: [
           if (workoutsState.isLoading)
-            const LinearProgressIndicator(
+            LinearProgressIndicator(
               color: AppColors.orange,
-              backgroundColor: AppColors.background,
+              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
               semanticsLabel: 'Loading',
             ),
           // The old list stays on screen when loading it again failed
           if (error != null) _buildErrorBar(context, ref, error),
-          Expanded(child: _buildHistory(context, workoutsState.items)),
+          Expanded(child: _buildHistory(context, ref)),
         ],
       );
     }
@@ -89,7 +89,9 @@ class WorkoutHistoryScreen extends ConsumerWidget {
           Expanded(
             child: Text(
               message,
-              style: textTheme.bodyMedium?.copyWith(color: AppColors.error),
+              style: textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.error,
+              ),
             ),
           ),
           TextButton(
@@ -101,19 +103,28 @@ class WorkoutHistoryScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildHistory(BuildContext context, List<Workout> workouts) {
-    final weeks = groupByWeek(workouts, (workout) => workout.workoutDate);
-    final weekStarts = weeks.keys.toList();
+  /// The workouts to start, then a section for every week.
+  Widget _buildHistory(BuildContext context, WidgetRef ref) {
+    final planned = ref.watch(plannedWorkoutsProvider);
+    final weeks = groupByWeek(
+      ref.watch(doneWorkoutsProvider),
+      (workout) => workout.workoutDate,
+    );
+    final sections = [
+      if (planned.isNotEmpty) (title: 'Ready to start', workouts: planned),
+      for (final week in weeks.entries)
+        (title: weekTitle(week.key), workouts: week.value),
+    ];
 
     return ListView.builder(
       // The space at the bottom keeps the add button off the last card
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 96),
-      itemCount: weekStarts.length,
+      itemCount: sections.length,
       itemBuilder: (context, index) {
-        final weekStart = weekStarts[index];
+        final section = sections[index];
         return WeekSection(
-          weekStart: weekStart,
-          workouts: weeks[weekStart]!,
+          title: section.title,
+          workouts: section.workouts,
           onWorkoutTap: (workout) {
             context.push('/workouts/details', extra: workout);
           },

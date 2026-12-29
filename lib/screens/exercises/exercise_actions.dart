@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../models/exercise.dart';
 import '../../notifiers/exercises_notifier.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/app_message.dart';
 import '../../widgets/confirm_dialog.dart';
 
 /// The Edit and Delete buttons under the user's own exercise.
@@ -42,10 +43,10 @@ class _ExerciseActionsState extends ConsumerState<ExerciseActions> {
     }
 
     setState(() => _isDeleting = false);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Could not delete the exercise. Try again.'),
-      ),
+    showAppMessage(
+      context,
+      'Could not delete the exercise. Try again.',
+      isError: true,
     );
   }
 

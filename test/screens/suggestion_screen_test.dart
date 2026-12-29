@@ -10,7 +10,9 @@ import 'package:replog/models/activity.dart';
 import 'package:replog/models/workout.dart';
 import 'package:replog/models/workout_exercise.dart';
 import 'package:replog/screens/home/home_theme.dart';
-import 'package:replog/screens/home/sample_data.dart';
+
+import '../helpers/sample_data.dart';
+
 import 'package:replog/screens/home/suggestion_screen.dart';
 import 'package:replog/widgets/muscle_tile.dart';
 
@@ -220,15 +222,37 @@ void main() {
     expect(find.text('Leg press'), findsNothing);
     expect(find.text('Walking lunge'), findsOneWidget);
     expect(
-      find.text('Only 1 leg exercise fits home. Add your own in Exercises.'),
+      find.text(
+        'Only 1 leg exercise fits your equipment. Add your own in Exercises.',
+      ),
       findsOneWidget,
     );
 
-    // A fresh start of the app still has Home chosen
+    // Adding the machine brings its exercise back
+    await tester.tap(find.text('My equipment: Dumbbells'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Other machines'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('My equipment: Dumbbells, Other machines'),
+      findsOneWidget,
+    );
+    expect(find.text('Leg press'), findsOneWidget);
+
+    // The equipment of the gym is another list
+    await tester.tap(find.text('Gym'));
+    await tester.pumpAndSettle();
+    expect(find.text('My equipment: all'), findsOneWidget);
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+
+    // A fresh start of the app still has Home and its equipment chosen
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
     expect(find.text('Walking lunge'), findsOneWidget);
-    expect(find.text('Leg press'), findsNothing);
+    expect(find.text('Leg press'), findsOneWidget);
   });
 
   testWidgets('a run today moves the suggestion off legs', (tester) async {
@@ -255,10 +279,21 @@ void main() {
     expect(find.textContaining('Legs wait after your run'), findsOneWidget);
   });
 
+  testWidgets('shows the exercises before the muscle grid', (tester) async {
+    await pump(tester, size: const Size(375, 812));
+    await tester.pumpAndSettle();
+
+    // The first exercise is on screen without scrolling
+    expect(find.text('Squat'), findsOneWidget);
+    expect(tester.getTopLeft(find.text('Squat')).dy, lessThan(600));
+  });
+
   testWidgets('tapping a muscle shows its workout, and back', (tester) async {
     final handle = tester.ensureSemantics();
     await pump(tester, size: const Size(360, 1200));
 
+    await tester.ensureVisible(find.text('Chest'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Chest'));
     await tester.pumpAndSettle();
     expect(find.text('Chest day'), findsOneWidget);
@@ -275,6 +310,8 @@ void main() {
       isSemantics(isSelected: true, isButton: true, hasTapAction: true),
     );
 
+    await tester.ensureVisible(find.text('Legs'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Legs'));
     await tester.pumpAndSettle();
     expect(find.text('Leg day'), findsOneWidget);

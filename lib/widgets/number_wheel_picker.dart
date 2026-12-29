@@ -52,7 +52,7 @@ Future<double?> showNumberWheel(
   return showModalBottomSheet<double>(
     context: context,
     isScrollControlled: true, // lets the sheet be as tall as it needs
-    backgroundColor: AppColors.surface,
+    backgroundColor: Theme.of(context).colorScheme.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(36)),
     ),
@@ -118,7 +118,9 @@ class _NumberWheelPickerState extends State<NumberWheelPicker> {
               Text(
                 'Now ${formatNumber(_selected)} ${widget.unit}. '
                 'Scroll to change it.',
-                style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+                style: textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             const SizedBox(height: 16),
             _buildWheel(textTheme),
@@ -129,7 +131,7 @@ class _NumberWheelPickerState extends State<NumberWheelPicker> {
                   child: OutlinedButton(
                     onPressed: () => Navigator.pop(context),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.ink,
+                      foregroundColor: Theme.of(context).colorScheme.onSurface,
                       textStyle: textTheme.labelLarge,
                       minimumSize: const Size.fromHeight(56),
                       side: const BorderSide(color: AppColors.blueTint),
@@ -159,7 +161,7 @@ class _NumberWheelPickerState extends State<NumberWheelPicker> {
     return Container(
       height: 220,
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: Theme.of(context).scaffoldBackgroundColor,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Stack(
@@ -172,7 +174,8 @@ class _NumberWheelPickerState extends State<NumberWheelPicker> {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             alignment: Alignment.centerRight,
             decoration: BoxDecoration(
-              color: AppColors.orangeTint,
+              // See-through, so it fits the light and the dark theme
+              color: AppColors.orange.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: AppColors.orange, width: 2),
             ),

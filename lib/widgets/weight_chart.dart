@@ -2,7 +2,6 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-import '../core/app_colors.dart';
 import '../core/app_dates.dart';
 import '../core/progress_stats.dart';
 import '../models/weight_log.dart';
@@ -48,7 +47,7 @@ class WeightChart extends StatelessWidget {
           height: height,
           child: LayoutBuilder(
             builder: (context, box) =>
-                _buildPlot(box.maxWidth, shown, averages, low, high),
+                _buildPlot(context, box.maxWidth, shown, averages, low, high),
           ),
         ),
         Text('${formatKg(kilos.reduce(min))} kg lowest'),
@@ -68,6 +67,7 @@ class WeightChart extends StatelessWidget {
   }
 
   Widget _buildPlot(
+    BuildContext context,
     double width,
     List<WeightLog> shown,
     List<double> averages,
@@ -94,7 +94,7 @@ class WeightChart extends StatelessWidget {
           LineSegment(
             from: line[i - 1],
             to: line[i],
-            color: AppColors.teal,
+            color: Theme.of(context).colorScheme.tertiary,
             thickness: 3,
           ),
         for (final log in shown)
@@ -102,9 +102,9 @@ class WeightChart extends StatelessWidget {
             key: ValueKey('weight-${log.id}'),
             left: point(log, log.weightKg).dx - 5,
             top: point(log, log.weightKg).dy - 5,
-            child: const CircleAvatar(
+            child: CircleAvatar(
               radius: 5,
-              backgroundColor: AppColors.blue,
+              backgroundColor: Theme.of(context).colorScheme.primary,
             ),
           ),
       ],

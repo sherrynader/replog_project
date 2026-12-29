@@ -3,16 +3,44 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:replog/core/exercise_storage.dart';
 import 'package:replog/models/exercise.dart';
 import 'package:replog/notifiers/auth_notifier.dart';
 import 'package:replog/notifiers/exercises_notifier.dart';
 import 'package:replog/notifiers/favorites_notifier.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+/// Remembers what was changed on the phone, without a real database.
+class FakeStorage extends ExerciseStorage {
+  final List<String> changes = [];
+
+  @override
+  Future<List<Exercise>> read(String userId) async => [];
+
+  @override
+  Future<void> save(String userId, List<Exercise> exercises) async {}
+
+  @override
+  Future<void> add(Exercise exercise) async {
+    changes.add('add ${exercise.id}');
+  }
+
+  @override
+  Future<void> update(Exercise exercise) async {
+    changes.add('update ${exercise.name}');
+  }
+
+  @override
+  Future<void> delete(String id) async => changes.add('delete $id');
+}
+
 // The real Notifiers, but connected to the fake server below.
 class TestExercisesNotifier extends ExercisesNotifier {
-  TestExercisesNotifier(this.client);
+  TestExercisesNotifier(this.client, this.storage);
   final SupabaseClient client;
+
+  @override
+  final ExerciseStorage storage;
 
   @override
   SupabaseClient get supabase => client;
@@ -29,6 +57,7 @@ class TestFavoritesNotifier extends FavoritesNotifier {
 void main() {
   late HttpServer server;
   late SupabaseClient client;
+  late FakeStorage storage;
   late ProviderContainer container;
   late List<Map<String, dynamic>> exercises;
   late Set<String> favorites;
@@ -69,10 +98,11 @@ void main() {
         case 'POST':
           final saved = jsonDecode(body) as Map<String, dynamic>;
           exercises.add({...saved, 'id': 'new', 'user_id': 'u1'});
+          result = exercises.last;
         case 'PATCH':
           final row = exercises.firstWhere((row) => row['id'] == id);
           row.addAll(jsonDecode(body) as Map<String, dynamic>);
-          result = {'id': id};
+          result = row;
         case 'DELETE':
           exercises.removeWhere((row) => row['id'] == id);
           result = {'id': id};
@@ -96,10 +126,13 @@ void main() {
     server = await HttpServer.bind('localhost', 0);
     server.listen(answer);
     client = SupabaseClient('http://localhost:${server.port}', 'test-key');
+    storage = FakeStorage();
     container = ProviderContainer(
       overrides: [
         currentUserIdProvider.overrideWithValue('u1'),
-        exercisesProvider.overrideWith(() => TestExercisesNotifier(client)),
+        exercisesProvider.overrideWith(
+          () => TestExercisesNotifier(client, storage),
+        ),
         favoriteIdsProvider.overrideWith(() => TestFavoritesNotifier(client)),
       ],
     );
@@ -135,6 +168,21 @@ void main() {
   test('deleting removes the exercise', () async {
     expect(await notifier().deleteItem('mine'), isTrue);
     expect(names(), ['Squat']);
+  });
+
+  test('every change is also made in the copy on the phone', () async {
+    await notifier().addItem(
+      const Exercise(name: 'Plank', muscleGroup: 'core'),
+    );
+    await notifier().editItem(
+      const Exercise(id: 'mine', name: 'Wide row', muscleGroup: 'back'),
+    );
+    await notifier().deleteItem('mine');
+    expect(storage.changes, ['add new', 'update Wide row', 'delete mine']);
+
+    isBroken = true; // a change that failed in Supabase is not copied
+    await notifier().deleteItem('new');
+    expect(storage.changes.length, 3);
   });
 
   test('a starter exercise cannot be changed or deleted', () async {

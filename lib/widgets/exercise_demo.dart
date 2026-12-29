@@ -78,7 +78,9 @@ class _ExerciseDemoState extends ConsumerState<ExerciseDemo> {
         padding: const EdgeInsets.only(top: 12),
         child: Text(
           'No demonstration for this exercise',
-          style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+          style: textTheme.bodyMedium?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
       );
     }
@@ -95,7 +97,7 @@ class _ExerciseDemoState extends ConsumerState<ExerciseDemo> {
           ),
           label: Text(_isOpen ? 'Hide demonstration' : 'Show how to do it'),
           style: TextButton.styleFrom(
-            foregroundColor: AppColors.blue,
+            foregroundColor: Theme.of(context).colorScheme.primary,
             textStyle: textTheme.bodyMedium,
             minimumSize: const Size(0, 48),
             padding: const EdgeInsets.only(right: 8),
@@ -121,7 +123,9 @@ class _ExerciseDemoState extends ConsumerState<ExerciseDemo> {
               padding: const EdgeInsets.only(top: 4),
               child: Text(
                 'Video: Goulart, wger.de, CC BY-SA 4.0',
-                style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+                style: textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
         ],
@@ -141,7 +145,9 @@ class _ExerciseDemoState extends ConsumerState<ExerciseDemo> {
             padding: const EdgeInsets.only(top: 8),
             child: Text(
               'The video could not load. Check your internet.',
-              style: textTheme.bodyMedium?.copyWith(color: AppColors.error),
+              style: textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.error,
+              ),
             ),
           ),
         if (videoUrl != null) ...[

@@ -27,6 +27,7 @@ class StatList extends StatefulWidget {
     this.emptyText = 'Nothing yet.',
     this.onRowTap,
     this.limit = 3,
+    this.onSeeAll,
   });
 
   final String title;
@@ -38,6 +39,10 @@ class StatList extends StatefulWidget {
 
   /// How many rows show before "See all".
   final int limit;
+
+  /// Opens the full list somewhere else. Without it, "See all" shows the rest
+  /// right here.
+  final VoidCallback? onSeeAll;
 
   @override
   State<StatList> createState() => _StatListState();
@@ -63,7 +68,8 @@ class _StatListState extends State<StatList> {
             _buildRow(textTheme, index, row),
           if (rows.length > widget.limit)
             TextButton(
-              onPressed: () => setState(() => _showAll = !_showAll),
+              onPressed:
+                  widget.onSeeAll ?? () => setState(() => _showAll = !_showAll),
               child: Text(_showAll ? 'Show less' : 'See all ${rows.length}'),
             ),
         ],
@@ -72,7 +78,9 @@ class _StatListState extends State<StatList> {
   }
 
   Widget _buildRow(TextTheme textTheme, int index, StatRow row) {
-    final muted = textTheme.bodyMedium?.copyWith(color: AppColors.muted);
+    final muted = textTheme.bodyMedium?.copyWith(
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
 
     return InkWell(
       onTap: widget.onRowTap == null ? null : () => widget.onRowTap!(index),
@@ -102,7 +110,10 @@ class _StatListState extends State<StatList> {
                   color: AppColors.orangeTint,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text('New', style: textTheme.bodyMedium),
+                child: Text(
+                  'New',
+                  style: textTheme.bodyMedium?.copyWith(color: AppColors.ink),
+                ),
               ),
             Text(row.value),
           ],

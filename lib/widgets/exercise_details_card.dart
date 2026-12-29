@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../core/app_colors.dart';
 import '../models/workout_exercise.dart';
 import 'app_card.dart';
 import 'exercise_card_title.dart';
@@ -14,8 +13,6 @@ class ExerciseDetailsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -29,11 +26,11 @@ class ExerciseDetailsCard extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              _buildNumber(textTheme, '${exercise.sets}', 'sets'),
+              _buildNumber(context, '${exercise.sets}', 'sets'),
               const SizedBox(width: 8),
-              _buildNumber(textTheme, '${exercise.reps}', 'reps'),
+              _buildNumber(context, '${exercise.reps}', 'reps'),
               const SizedBox(width: 8),
-              _buildNumber(textTheme, exercise.weightText, 'kg'),
+              _buildNumber(context, exercise.weightText, 'kg'),
             ],
           ),
         ],
@@ -41,12 +38,14 @@ class ExerciseDetailsCard extends StatelessWidget {
     );
   }
 
-  Widget _buildNumber(TextTheme textTheme, String number, String label) {
+  Widget _buildNumber(BuildContext context, String number, String label) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: AppColors.background,
+          color: Theme.of(context).scaffoldBackgroundColor,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
@@ -54,7 +53,9 @@ class ExerciseDetailsCard extends StatelessWidget {
             Text(number, style: textTheme.titleLarge),
             Text(
               label,
-              style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+              style: textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),

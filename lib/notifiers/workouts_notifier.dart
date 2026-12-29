@@ -11,6 +11,19 @@ final workoutsProvider = NotifierProvider<WorkoutsNotifier, ListState<Workout>>(
   WorkoutsNotifier.new,
 );
 
+/// Only the workouts that were done. Goals, records and charts use these, so
+/// a workout saved for later does not count yet.
+final doneWorkoutsProvider = Provider<List<Workout>>((ref) {
+  final workouts = ref.watch(workoutsProvider).items;
+  return workouts.where((workout) => !workout.isPlanned).toList();
+});
+
+/// The workouts saved for later.
+final plannedWorkoutsProvider = Provider<List<Workout>>((ref) {
+  final workouts = ref.watch(workoutsProvider).items;
+  return workouts.where((workout) => workout.isPlanned).toList();
+});
+
 /// Holds the user's workouts and does every Supabase operation on them.
 /// addItem, editItem and deleteItem return true when they succeed. When they
 /// fail, the message for the user is in state.error.

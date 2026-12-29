@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/app_dates.dart';
 import '../core/progress_stats.dart';
 import '../models/weight_log.dart';
 import 'app_card.dart';
@@ -11,6 +12,16 @@ class WeightTrendCard extends StatelessWidget {
 
   /// Newest first.
   final List<WeightLog> weights;
+
+  /// Such as "Down 1.5 kg since 1 Dec 2026".
+  String _change(double average) {
+    final difference = average - weights.last.weightKg;
+    final since = formatDate(weights.last.logDate);
+    if (difference.abs() < 0.05) return 'No change since $since';
+    final word = difference < 0 ? 'Down' : 'Up';
+    final kg = double.parse(difference.abs().toStringAsFixed(1));
+    return '$word ${formatKg(kg)} kg since $since';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +42,7 @@ class WeightTrendCard extends StatelessWidget {
                 ? 'Add a weight to see your trend.'
                 : '7-day average: ${formatKg(average)} kg',
           ),
+          if (average != null && weights.length >= 2) Text(_change(average)),
           if (WeightChart.shownFrom(weights).length >= 2) ...[
             const Text('Dots: weigh-ins. Line: 7-day average'),
             const SizedBox(height: 8),

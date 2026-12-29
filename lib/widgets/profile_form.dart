@@ -3,9 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 
-import '../core/app_colors.dart';
 import '../core/app_dates.dart';
 import '../core/validators.dart';
 import '../models/profile.dart';
@@ -55,21 +53,10 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
   }
 
   Future<void> _pickPhoto() async {
-    final source = await showPhotoSourceSheet(context);
-    if (source == null) return;
-
     try {
-      // A smaller photo uploads faster
-      final file = await ImagePicker().pickImage(
-        source: source,
-        maxWidth: 600,
-        maxHeight: 600,
-        imageQuality: 80,
-      );
-      if (file == null) return; // no photo chosen, so keep the old one
-
-      final photo = await file.readAsBytes();
-      if (mounted) setState(() => _newPhoto = photo);
+      final photo = await pickProfilePhoto(context);
+      if (photo == null || !mounted) return; // keeps the old photo
+      setState(() => _newPhoto = photo);
     } catch (error) {
       debugPrint('Picking a photo failed: $error');
       if (!mounted) return;
@@ -199,11 +186,11 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
         borderRadius: BorderRadius.circular(18),
         child: InputDecorator(
           isEmpty: date == null,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             labelText: 'Birth date',
             suffixIcon: Icon(
               Icons.calendar_today_rounded,
-              color: AppColors.muted,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           // The empty text keeps the field as tall as the others

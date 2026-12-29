@@ -59,7 +59,9 @@ class WorkoutDetailsHeader extends StatelessWidget {
               _buildInfo(
                 textTheme,
                 Icons.timer_rounded,
-                '${workout.durationMin} min',
+                workout.isPlanned
+                    ? 'Ready to start'
+                    : '${workout.durationMin} min',
               ),
             ],
           ),

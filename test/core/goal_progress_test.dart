@@ -42,25 +42,25 @@ void main() {
 
   test('counts the workouts since Saturday', () {
     final result = progress(GoalType.weeklyWorkouts, 4);
-    expect(result.text, '2 of 4');
+    expect(result.text, '2 of 4 workouts');
     expect(result.share, 0.5);
   });
 
   test('adds workout and activity minutes of this week', () {
     final result = progress(GoalType.weeklyActiveMinutes, 200);
-    expect(result.text, '137 of 200');
+    expect(result.text, '137 of 200 min');
     expect(result.share, closeTo(0.685, 0.001));
   });
 
   test('adds only the water of today', () {
     final result = progress(GoalType.dailyWater, 2000);
-    expect(result.text, '1,250 of 2,000');
+    expect(result.text, '1,250 of 2,000 ml');
     expect(result.share, 0.625);
   });
 
   test('a passed goal fills the bar and no more', () {
     final result = progress(GoalType.weeklyWorkouts, 1);
-    expect(result.text, '2 of 1');
+    expect(result.text, '2 of 1 workouts');
     expect(result.share, 1);
   });
 

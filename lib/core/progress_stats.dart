@@ -243,11 +243,15 @@ String weekSummary(List<WeekStats> weeks, int? goal) {
   final workouts = goal != null
       ? '$count of $goal workouts'
       : '$count ${count == 1 ? 'workout' : 'workouts'}';
-  final summary = '$workouts and ${week.minutes} active minutes this week.';
+  final minutes =
+      '${week.minutes} active ${week.minutes == 1 ? 'minute' : 'minutes'}';
+  final summary = '$workouts and $minutes this week.';
 
   if (weeks.length < 2) return summary;
   final more = week.minutes - weeks[weeks.length - 2].minutes;
-  return more > 0 ? '$summary $more more minutes than last week.' : summary;
+  if (more <= 0) return summary;
+  final word = more == 1 ? 'minute' : 'minutes';
+  return '$summary $more more $word than last week.';
 }
 
 /// What is left of the weekly workout [goal].

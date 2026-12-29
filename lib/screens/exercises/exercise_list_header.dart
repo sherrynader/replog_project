@@ -9,13 +9,21 @@ class ExerciseListHeader extends StatelessWidget {
   const ExerciseListHeader({
     super.key,
     required this.count,
+    required this.total,
     required this.onSearchChanged,
     required this.onAdd,
   });
 
+  /// The exercises shown now, and all of them.
   final int count;
+  final int total;
   final ValueChanged<String> onSearchChanged;
   final VoidCallback onAdd;
+
+  String get _countText {
+    if (count != total) return '$count of $total exercises';
+    return total == 1 ? '1 exercise' : '$total exercises';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,11 +50,18 @@ class ExerciseListHeader extends StatelessWidget {
                     // Shrinks the title when it is too wide for one line.
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text('Exercises', style: textTheme.displaySmall),
+                      child: Text(
+                        'Exercises',
+                        style: textTheme.displaySmall?.copyWith(
+                          color: AppColors.ink,
+                        ),
+                      ),
                     ),
                     Text(
-                      count == 1 ? '1 exercise' : '$count exercises',
-                      style: textTheme.bodyMedium,
+                      _countText,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: AppColors.ink,
+                      ),
                     ),
                   ],
                 ),

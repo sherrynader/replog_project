@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:replog/core/weight_storage.dart';
 import 'package:replog/models/weight_log.dart';
 import 'package:replog/notifiers/auth_notifier.dart';
 import 'package:replog/notifiers/weight_notifier.dart';
@@ -7,10 +8,33 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../helpers/fake_activity_server.dart';
 
+/// Keeps the copy in a list, because tests have no phone to save it on.
+class FakeStorage extends WeightStorage {
+  FakeStorage([this.saved = const [], this.isBroken = false]);
+
+  List<WeightLog> saved;
+  final bool isBroken;
+
+  @override
+  Future<List<WeightLog>> read(String userId) async {
+    if (isBroken) throw Exception('No storage');
+    return saved;
+  }
+
+  @override
+  Future<void> save(String userId, List<WeightLog> logs) async {
+    if (isBroken) throw Exception('No storage');
+    saved = logs;
+  }
+}
+
 class TestWeightNotifier extends WeightNotifier {
-  TestWeightNotifier(this.client);
+  TestWeightNotifier(this.client, this.storage);
 
   final SupabaseClient client;
+
+  @override
+  final WeightStorage storage;
 
   @override
   SupabaseClient get supabase => client;
@@ -20,7 +44,10 @@ void main() {
   late FakeActivityServer server;
   late SupabaseClient client;
 
+  late FakeStorage storage;
+
   setUp(() async {
+    storage = FakeStorage();
     server = FakeActivityServer();
     server.tables['weight_logs'] = [];
     await server.start();
@@ -39,7 +66,9 @@ void main() {
     final container = ProviderContainer.test(
       overrides: [
         currentUserIdProvider.overrideWithValue(user),
-        weightLogsProvider.overrideWith(() => TestWeightNotifier(client)),
+        weightLogsProvider.overrideWith(
+          () => TestWeightNotifier(client, storage),
+        ),
       ],
     );
     container.listen(weightLogsProvider, (_, _) {});
@@ -163,6 +192,34 @@ void main() {
       container.read(weightLogsProvider).error,
       'Could not save your weight. Please try again.',
     );
+  });
+
+  test('keeps a copy of what it loaded', () async {
+    seed('a', 64, '2026-12-01');
+
+    await start();
+
+    expect(storage.saved.single.weightKg, 64);
+  });
+
+  test('without internet, the copy on the phone is shown', () async {
+    storage = FakeStorage([log(63, 12, id: 'a')]);
+    server.failures.add('GET weight_logs');
+
+    final container = await start();
+
+    expect(weights(container), [63]);
+    expect(container.read(weightLogsProvider).error, isNotNull);
+  });
+
+  test('a problem with the phone storage does not stop loading', () async {
+    storage = FakeStorage([], true);
+    seed('a', 64, '2026-12-01');
+
+    final container = await start();
+
+    expect(weights(container), [64]);
+    expect(container.read(weightLogsProvider).error, null);
   });
 
   test('says when loading fails', () async {

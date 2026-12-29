@@ -73,7 +73,7 @@ class MuscleRadar extends StatelessWidget {
               color: AppColors.blueTint,
             ),
           // The user's shape, with a dot on each corner
-          ..._shape(values, AppColors.blue, 3),
+          ..._shape(values, Theme.of(context).colorScheme.primary, 3),
           for (final (i, muscle) in muscleGroups.indexed)
             Positioned(
               key: ValueKey('dot-$muscle'),

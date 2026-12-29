@@ -45,13 +45,20 @@ class WeekWorkoutsChart extends StatelessWidget {
             decoration: BoxDecoration(
               color: isToday(day.day, now: today)
                   ? AppColors.orange
-                  : AppColors.blue,
+                  : Theme.of(context).colorScheme.primary,
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(4),
               ),
             ),
           ),
-          _fit(Text(name, style: style?.copyWith(color: AppColors.muted))),
+          _fit(
+            Text(
+              name,
+              style: style?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
         ],
       ),
     );

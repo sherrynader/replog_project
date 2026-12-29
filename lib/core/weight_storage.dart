@@ -1,0 +1,61 @@
+import 'package:sqflite/sqflite.dart';
+
+import '../models/weight_log.dart';
+import 'app_dates.dart';
+
+/// Keeps a copy of the weights on the phone, so they can be read without
+/// internet. SQFlite saves them in a table, in one file on the phone.
+class WeightStorage {
+  const WeightStorage();
+
+  /// Opens the file. The first time, it also creates the table.
+  Future<Database> _open() {
+    return openDatabase(
+      'weights.db',
+      version: 1,
+      onCreate: (db, version) => db.execute('''
+        CREATE TABLE weight_logs (
+          id TEXT PRIMARY KEY,
+          user_id TEXT NOT NULL,
+          weight_kg REAL NOT NULL,
+          log_date TEXT NOT NULL
+        )
+      '''),
+    );
+  }
+
+  /// Reads the weights of [userId], newest first.
+  Future<List<WeightLog>> read(String userId) async {
+    final db = await _open();
+    final rows = await db.query(
+      'weight_logs',
+      // The ? is replaced by userId, so typed text can never become SQL.
+      where: 'user_id = ?',
+      whereArgs: [userId],
+      orderBy: 'log_date DESC',
+    );
+    return [for (final row in rows) WeightLog.fromMap(row)];
+  }
+
+  /// Replaces the copy of this user with [logs], after loading from Supabase.
+  Future<void> save(String userId, List<WeightLog> logs) async {
+    final db = await _open();
+
+    // A transaction does everything or nothing, so the copy is never half full.
+    await db.transaction((txn) async {
+      await txn.delete(
+        'weight_logs',
+        where: 'user_id = ?',
+        whereArgs: [userId],
+      );
+      for (final log in logs) {
+        await txn.insert('weight_logs', {
+          'id': log.id,
+          'user_id': userId,
+          'weight_kg': log.weightKg,
+          'log_date': toDatabaseDate(log.logDate),
+        });
+      }
+    });
+  }
+}

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../core/app_colors.dart';
 import '../core/goal_progress.dart';
 import '../models/goal.dart';
 import 'app_card.dart';
@@ -34,7 +33,10 @@ class WeeklyGoalsCard extends StatelessWidget {
               Expanded(
                 child: Text('Weekly goals', style: textTheme.titleLarge),
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.ink),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
             ],
           ),
           if (weekly.isEmpty)
@@ -42,7 +44,9 @@ class WeeklyGoalsCard extends StatelessWidget {
               padding: const EdgeInsets.only(top: 8),
               child: Text(
                 'Set a weekly goal to see your progress here.',
-                style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+                style: textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
           for (final progress in weekly)

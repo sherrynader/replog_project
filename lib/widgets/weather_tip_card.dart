@@ -30,7 +30,9 @@ class WeatherTipCard extends ConsumerWidget {
             // Open-Meteo is free, and asks to be named
             Text(
               'Open-Meteo',
-              style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+              style: textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),

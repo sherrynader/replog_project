@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../core/app_colors.dart';
-
 /// The white card with height, weight and level side by side.
 class ProfileStats extends StatelessWidget {
   const ProfileStats({
@@ -18,23 +16,23 @@ class ProfileStats extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
     return Card(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 12),
         child: Row(
           children: [
-            _buildStat(textTheme, height, 'Height'),
-            _buildStat(textTheme, weight, 'Weight'),
-            _buildStat(textTheme, level, 'Level'),
+            _buildStat(context, height, 'Height'),
+            _buildStat(context, weight, 'Weight'),
+            _buildStat(context, level, 'Level'),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildStat(TextTheme textTheme, String? value, String label) {
+  Widget _buildStat(BuildContext context, String? value, String label) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Expanded(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -50,7 +48,9 @@ class ProfileStats extends StatelessWidget {
               fit: BoxFit.scaleDown,
               child: Text(
                 label,
-                style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+                style: textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
           ],

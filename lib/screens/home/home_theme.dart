@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../../core/app_colors.dart';
-
-/// Temporary theme for Member 5's screens, until Member 1 sets the app theme.
+/// The theme of the tabs and the pages opened from them. It takes its colours
+/// from the app theme, so it follows dark mode too.
 class HomeTheme extends StatelessWidget {
   const HomeTheme({super.key, required this.child});
 
@@ -12,11 +11,16 @@ class HomeTheme extends StatelessWidget {
 
   final Widget child;
 
-  TextStyle _style(double size, FontWeight weight, {bool condensed = false}) {
+  TextStyle _style(
+    Color color,
+    double size,
+    FontWeight weight, {
+    bool condensed = false,
+  }) {
     final style = TextStyle(
       fontSize: size,
       fontWeight: weight,
-      color: AppColors.ink,
+      color: color,
       height: condensed ? 1 : 1.3,
     );
     if (!useGoogleFonts) return style;
@@ -27,34 +31,31 @@ class HomeTheme extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final appTheme = Theme.of(context);
+    final colors = appTheme.colorScheme;
+    final text = colors.onSurface;
     const bold = FontWeight.bold;
     const medium = FontWeight.w500;
     final buttonShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(18),
     );
     final textTheme = TextTheme(
-      displayLarge: _style(92, bold, condensed: true),
-      displaySmall: _style(40, bold, condensed: true),
-      titleLarge: _style(24, bold, condensed: true),
-      bodyLarge: _style(16, medium),
-      bodyMedium: _style(14, medium),
-      labelLarge: _style(17, bold),
+      displayLarge: _style(text, 92, bold, condensed: true),
+      displaySmall: _style(text, 40, bold, condensed: true),
+      titleLarge: _style(text, 24, bold, condensed: true),
+      bodyLarge: _style(text, 16, medium),
+      bodyMedium: _style(text, 14, medium),
+      labelLarge: _style(text, 17, bold),
     );
 
     return Theme(
       data: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: AppColors.blue,
-          primary: AppColors.blue,
-          surface: AppColors.surface,
-          onSurface: AppColors.ink,
-          error: AppColors.error,
-        ),
-        scaffoldBackgroundColor: AppColors.background,
+        colorScheme: colors,
+        scaffoldBackgroundColor: appTheme.scaffoldBackgroundColor,
         textTheme: textTheme,
         outlinedButtonTheme: OutlinedButtonThemeData(
           style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.blue,
+            foregroundColor: colors.primary,
             minimumSize: const Size.fromHeight(56),
             textStyle: textTheme.labelLarge,
             shape: buttonShape,

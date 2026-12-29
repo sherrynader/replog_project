@@ -32,4 +32,19 @@ class AppColors {
   static const surface = Color(0xFFFFFFFF);
   static const muted = Color(0xFF565E80);
   static const error = Color(0xFFB3261E);
+
+  // The same jobs in dark mode (see AppTheme.dark)
+  static const darkBackground = Color(0xFF0A0D1F);
+  static const darkSurface = Color(0xFF1C2444);
+  static const darkText = Color(0xFFEFF2FA);
+  static const darkMuted = Color(0xFFAAB2D5);
+  static const darkBlue = Color(0xFF9AA8FF);
+  static const darkTeal = Color(0xFF5FD3CC);
+  static const darkError = Color(0xFFFFB4AB);
+
+  /// The text colour on a coloured block: ink on a light one, white on a dark
+  /// one. Blocks keep their colour in dark mode, so their text must too.
+  static Color textOn(Color block) {
+    return block.computeLuminance() > 0.3 ? ink : surface;
+  }
 }

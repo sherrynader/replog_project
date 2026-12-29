@@ -3,10 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/app_colors.dart';
 import '../../models/exercise.dart';
 import '../../notifiers/exercises_notifier.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/app_message.dart';
 import '../../widgets/app_text_field.dart';
 import 'exercise_form_header.dart';
 import 'muscle_form_field.dart';
@@ -82,8 +82,10 @@ class _ExerciseFormScreenState extends ConsumerState<ExerciseFormScreen> {
 
     // Stay here with the text kept, so the user can try again.
     setState(() => _isSaving = false);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Could not save the exercise. Try again.')),
+    showAppMessage(
+      context,
+      'Could not save the exercise. Try again.',
+      isError: true,
     );
   }
 
@@ -94,7 +96,7 @@ class _ExerciseFormScreenState extends ConsumerState<ExerciseFormScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: SingleChildScrollView(
           child: Column(
             children: [
@@ -103,13 +105,17 @@ class _ExerciseFormScreenState extends ConsumerState<ExerciseFormScreen> {
                 muscle: _muscle,
                 onBack: () => context.pop(),
               ),
-              Padding(
-                padding: const EdgeInsets.all(20),
-                child: Form(
-                  key: _formKey,
-                  // After an error, check again while the user corrects it.
-                  autovalidateMode: AutovalidateMode.onUserInteractionIfError,
-                  child: _buildFields(isEditing),
+              // Keeps the button above the buttons or gesture line of the phone
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Form(
+                    key: _formKey,
+                    // After an error, check again while the user corrects it.
+                    autovalidateMode: AutovalidateMode.onUserInteractionIfError,
+                    child: _buildFields(isEditing),
+                  ),
                 ),
               ),
             ],

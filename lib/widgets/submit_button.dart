@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../core/app_colors.dart';
 import 'app_button.dart';
 
 /// The orange button under a form, with the form's error above it.
@@ -34,7 +33,9 @@ class SubmitButton extends StatelessWidget {
               liveRegion: true,
               child: Text(
                 error!,
-                style: textTheme.bodyLarge?.copyWith(color: AppColors.error),
+                style: textTheme.bodyLarge?.copyWith(
+                  color: Theme.of(context).colorScheme.error,
+                ),
               ),
             ),
           ),

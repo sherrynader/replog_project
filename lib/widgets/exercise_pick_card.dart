@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../core/app_colors.dart';
 import '../core/progress_stats.dart';
 import '../models/workout_exercise.dart';
 import 'app_card.dart';
@@ -47,7 +46,9 @@ class ExercisePickCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final muted = textTheme.bodyMedium?.copyWith(color: AppColors.muted);
+    final muted = textTheme.bodyMedium?.copyWith(
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
     final isMore = last != null && pick.weightKg > last!.weightKg;
     // Without added weight there is nothing to show
     final weight = pick.weightKg == 0 ? '' : ', ${formatKg(pick.weightKg)} kg';
@@ -83,10 +84,10 @@ class ExercisePickCard extends StatelessWidget {
           Row(
             children: [
               if (isMore) ...[
-                const Icon(
+                Icon(
                   Icons.arrow_upward_rounded,
                   size: 16,
-                  color: AppColors.teal,
+                  color: Theme.of(context).colorScheme.tertiary,
                 ),
                 const SizedBox(width: 4),
               ],
@@ -94,7 +95,9 @@ class ExercisePickCard extends StatelessWidget {
                 child: Text(
                   _note,
                   style: isMore
-                      ? textTheme.bodyMedium?.copyWith(color: AppColors.teal)
+                      ? textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.tertiary,
+                        )
                       : muted,
                 ),
               ),

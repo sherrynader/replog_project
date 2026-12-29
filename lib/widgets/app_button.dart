@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../core/app_colors.dart';
 
-/// The app's wide button. The main one is orange, the second one is ink.
+/// The app's wide button. The main one is orange, the second one is ink,
+/// or white in dark mode.
 /// It cannot be tapped while [isLoading] is true or [onPressed] is null.
 class AppButton extends StatelessWidget {
   const AppButton({
@@ -20,8 +21,9 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final background = isSecondary ? AppColors.ink : AppColors.orange;
-    final foreground = isSecondary ? AppColors.surface : AppColors.ink;
+    final colors = Theme.of(context).colorScheme;
+    final background = isSecondary ? colors.onSurface : AppColors.orange;
+    final foreground = isSecondary ? colors.surface : AppColors.ink;
 
     return FilledButton(
       // A null onPressed turns the button off.

@@ -50,7 +50,9 @@ class ExerciseCardTitle extends ConsumerWidget {
               const SizedBox(height: 4),
               Text(
                 details,
-                style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+                style: textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
           ),

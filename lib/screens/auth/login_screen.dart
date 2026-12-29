@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/app_colors.dart';
 import '../../core/validators.dart';
 import '../../notifiers/auth_notifier.dart';
+import '../../widgets/app_logo.dart';
 import '../../widgets/password_field.dart';
 import '../../widgets/submit_button.dart';
 import '../../widgets/top_header.dart';
@@ -74,10 +75,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'MoveMate',
-            style: textTheme.titleLarge?.copyWith(color: AppColors.surface),
-          ),
+          const AppLogo(),
           const SizedBox(height: 64),
           Text(
             'Welcome back',

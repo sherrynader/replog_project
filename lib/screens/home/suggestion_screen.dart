@@ -3,16 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/app_colors.dart';
+import '../../core/equipment_rules.dart';
 import '../../core/suggestion_rules.dart';
 import '../../models/workout.dart';
 import '../../models/workout_exercise.dart';
 import '../../notifiers/activities_notifier.dart';
 import '../../notifiers/equipment_notifier.dart';
 import '../../notifiers/exercises_notifier.dart';
+import '../../notifiers/my_equipment_notifier.dart';
 import '../../notifiers/profile_notifier.dart';
 import '../../notifiers/workouts_notifier.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/choice_pills.dart';
+import '../../widgets/equipment_picker.dart';
 import '../../widgets/exercise_pick_card.dart';
 import '../../widgets/muscle_sets_card.dart';
 import '../../widgets/page_header.dart';
@@ -22,7 +25,10 @@ import 'data_state.dart';
 
 /// Up to 4 exercises for the least-trained muscle group, or the one tapped.
 class SuggestionScreen extends ConsumerStatefulWidget {
-  const SuggestionScreen({super.key});
+  const SuggestionScreen({super.key, this.muscle});
+
+  /// The muscle to open with, or null for the least-trained one.
+  final String? muscle;
 
   @override
   ConsumerState<SuggestionScreen> createState() => _SuggestionScreenState();
@@ -30,10 +36,28 @@ class SuggestionScreen extends ConsumerStatefulWidget {
 
 class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
   /// The tapped muscle, or null to show the suggestion.
-  String? _picked;
+  late String? _picked = widget.muscle;
 
   /// Exercises swapped out on this visit.
   List<String> _skipped = const [];
+
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Shows the tapped muscle's exercises, which are back at the top.
+  void _pick(String muscle) {
+    setState(() => _picked = muscle);
+    _scroll.animateTo(
+      0,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +76,7 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
           ref.read(exercisesProvider.notifier).load();
           ref.read(activitiesProvider.notifier).load();
         },
-        child: _buildContent(workouts.items),
+        child: _buildContent(ref.watch(doneWorkoutsProvider)),
       ),
     );
   }
@@ -62,9 +86,13 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
     final profile = ref.watch(profileProvider);
     final sets = recentSets(workouts);
     final cardio = recentCardio(ref.watch(activitiesProvider).items);
-    final suggested = leastTrainedMuscle(workouts, cardio: cardio);
-    final muscle = _picked ?? suggested;
     final library = ref.watch(exerciseChoicesProvider);
+    final suggested = leastTrainedMuscle(
+      workouts,
+      cardio: cardio,
+      library: library,
+    );
+    final muscle = _picked ?? suggested;
     final picks = suggestWorkout(
       workouts: workouts,
       library: library,
@@ -92,6 +120,7 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
         Expanded(
           // The header scrolls too, so large text never runs out of room
           child: ListView(
+            controller: _scroll,
             padding: EdgeInsets.zero,
             children: [
               _buildHeader(muscle, reason),
@@ -113,7 +142,7 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
             ],
           ),
         ),
-        if (picks.isNotEmpty) _buildButton(picks),
+        if (picks.isNotEmpty) _buildButton(muscle, picks),
       ],
     );
   }
@@ -129,23 +158,9 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MuscleSetsCard(
-          sets: sets,
-          suggested: suggested,
-          selected: muscle,
-          onSelect: (tapped) => setState(() => _picked = tapped),
-        ),
-        const SizedBox(height: 12),
+        // The workout comes first: it is what the user opened the screen for
         _buildPlace(muscle, picks.length),
         const SizedBox(height: 12),
-        // Full movement matters, and training to failure does not (41843416)
-        if (picks.isNotEmpty)
-          const Padding(
-            padding: EdgeInsets.only(bottom: 12),
-            child: Text(
-              'Use the full movement and stop with a rep or two to spare.',
-            ),
-          ),
         for (final pick in picks)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
@@ -157,13 +172,32 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
               onSwap: onSwap == null ? null : () => onSwap(pick.exerciseId!),
             ),
           ),
+        // Full movement matters, and training to failure does not (41843416)
+        if (picks.isNotEmpty)
+          const Padding(
+            padding: EdgeInsets.only(bottom: 12),
+            child: Text(
+              'Use the full movement and stop with a rep or two to spare.',
+            ),
+          ),
+        MuscleSetsCard(
+          sets: sets,
+          suggested: suggested,
+          selected: muscle,
+          onSelect: _pick,
+        ),
       ],
     );
   }
 
   Widget _buildPlace(String muscle, int count) {
     final place = ref.watch(equipmentProvider);
-    final note = placeNote(muscle, count, isAtHome: place == 'home');
+    final mine = ref.watch(myEquipmentProvider);
+    final note = equipmentNote(
+      muscle,
+      count,
+      hasAll: mine.length == equipmentNames.length,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -177,6 +211,14 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
             setState(() => _skipped = const []);
             ref.read(equipmentProvider.notifier).choose(chosen);
           },
+        ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => showEquipmentSheet(context),
+            icon: const Icon(Icons.tune_rounded),
+            label: Text('My equipment: ${equipmentText(mine)}'),
+          ),
         ),
         if (note != null) Text(note),
       ],
@@ -208,16 +250,25 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
     );
   }
 
-  Widget _buildButton(List<WorkoutExercise> picks) {
+  /// Opens the form with the exercises and the name filled in.
+  Future<void> _use(String muscle, List<WorkoutExercise> picks) async {
+    // Keeps this muscle, because saving a workout changes the suggestion
+    setState(() => _picked = muscle);
+    final isSaved = await context.push<bool>(
+      '/workouts/form',
+      extra: WorkoutFormArgs(suggested: picks, title: dayTitle(muscle)),
+    );
+    // The workout is ready, so go back instead of suggesting one more
+    if (isSaved == true && mounted) context.pop();
+  }
+
+  Widget _buildButton(String muscle, List<WorkoutExercise> picks) {
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       child: AppButton(
         label: 'Use this workout',
-        onPressed: () => context.push(
-          '/workouts/form',
-          extra: WorkoutFormArgs(suggested: picks),
-        ),
+        onPressed: () => _use(muscle, picks),
       ),
     );
   }

@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:replog/app.dart';
 import 'package:replog/core/app_router.dart';
+import 'package:replog/core/list_state.dart';
 import 'package:replog/notifiers/auth_notifier.dart';
 import 'package:replog/screens/home/home_theme.dart';
-import 'package:replog/screens/home/sample_data.dart';
+
+import '../helpers/sample_data.dart';
 
 import '../helpers/logged_in.dart';
 
@@ -142,6 +144,32 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), null, reason: name);
     }
+  });
+
+  testWidgets('without internet, Home still leads to the saved weights', (
+    tester,
+  ) async {
+    appRouter.go('/');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authProvider.overrideWithBuild((ref, notifier) => 'preview'),
+          // The workouts could not load, and the weights are on the phone
+          ...sampleOverrides(
+            workouts: const ListState(error: 'Check your internet.'),
+          ),
+        ],
+        child: const MyApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Show saved weights'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('saved on this phone'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('62.5 kg'), 200);
+    expect(find.text('Add weight'), findsNothing);
   });
 
   testWidgets('every route in the plan opens', (tester) async {

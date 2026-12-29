@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../core/app_colors.dart';
-
 /// A dropdown that looks like AppTextField: the label above a white box.
 /// [items] maps each value to its text on screen.
 class FormDropdown<T> extends StatelessWidget {
@@ -40,16 +38,16 @@ class FormDropdown<T> extends StatelessWidget {
             validator: validator,
             isExpanded: true,
             style: textTheme.bodyLarge,
-            dropdownColor: AppColors.surface,
+            dropdownColor: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(18),
             decoration: InputDecoration(
               filled: true,
-              fillColor: AppColors.surface,
+              fillColor: Theme.of(context).colorScheme.surface,
               contentPadding: const EdgeInsets.all(16),
               enabledBorder: _border(Colors.transparent),
-              focusedBorder: _border(AppColors.blue),
-              errorBorder: _border(AppColors.error),
-              focusedErrorBorder: _border(AppColors.error),
+              focusedBorder: _border(Theme.of(context).colorScheme.primary),
+              errorBorder: _border(Theme.of(context).colorScheme.error),
+              focusedErrorBorder: _border(Theme.of(context).colorScheme.error),
             ),
             items: [
               for (final item in items.entries)

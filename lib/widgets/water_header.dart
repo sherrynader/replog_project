@@ -124,7 +124,8 @@ class WaterHeader extends StatelessWidget {
         child: Text(
           '+$ml ml',
           semanticsLabel: 'Add $ml ml of water',
-          style: Theme.of(context).textTheme.labelLarge,
+          style: Theme.of(context).textTheme.labelLarge
+              ?.copyWith(color: AppColors.ink),
         ),
       ),
     );

@@ -65,7 +65,7 @@ class ExerciseTile extends StatelessWidget {
           Flexible(
             child: Text(
               exercise.name,
-              style: textTheme.titleLarge,
+              style: textTheme.titleLarge?.copyWith(color: AppColors.ink),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
@@ -81,7 +81,7 @@ class ExerciseTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   muscleGroupLabel(exercise.muscleGroup),
-                  style: textTheme.bodyMedium,
+                  style: textTheme.bodyMedium?.copyWith(color: AppColors.ink),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

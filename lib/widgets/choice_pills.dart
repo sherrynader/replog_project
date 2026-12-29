@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../core/app_colors.dart';
-
 /// A title with a few pills under it. One pill can be chosen.
 class ChoicePills extends StatelessWidget {
   const ChoicePills({
@@ -39,12 +37,12 @@ class ChoicePills extends StatelessWidget {
                 showCheckmark: false,
                 shape: const StadiumBorder(),
                 side: BorderSide.none,
-                backgroundColor: AppColors.surface,
-                selectedColor: AppColors.ink,
+                backgroundColor: Theme.of(context).colorScheme.surface,
+                selectedColor: Theme.of(context).colorScheme.onSurface,
                 labelStyle: textTheme.bodyLarge?.copyWith(
                   color: choice.key == selected
-                      ? AppColors.surface
-                      : AppColors.ink,
+                      ? Theme.of(context).colorScheme.surface
+                      : Theme.of(context).colorScheme.onSurface,
                 ),
               ),
           ],

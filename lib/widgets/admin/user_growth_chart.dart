@@ -34,7 +34,9 @@ class _UserGrowthChartState extends State<UserGrowthChart> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final muted = textTheme.bodyMedium?.copyWith(color: AppColors.muted);
+    final muted = textTheme.bodyMedium?.copyWith(
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
     final points = widget.points;
     // A shorter period can have fewer days than the one that was tapped
     final selected = min(_tapped ?? points.length - 1, points.length - 1);
@@ -103,17 +105,20 @@ class _UserGrowthChartState extends State<UserGrowthChart> {
           LineSegment(
             from: place(i - 1),
             to: place(i),
-            color: AppColors.blue,
+            color: Theme.of(context).colorScheme.primary,
             thickness: 2,
           ),
-        // White around the dot keeps it apart from the line
+        // The card's colour around the dot keeps it apart from the line
         Positioned(
           left: dot.dx - 7,
           top: dot.dy - 7,
-          child: const CircleAvatar(
+          child: CircleAvatar(
             radius: 7,
-            backgroundColor: AppColors.surface,
-            child: CircleAvatar(radius: 5, backgroundColor: AppColors.orange),
+            backgroundColor: Theme.of(context).colorScheme.surface,
+            child: const CircleAvatar(
+              radius: 5,
+              backgroundColor: AppColors.orange,
+            ),
           ),
         ),
       ],

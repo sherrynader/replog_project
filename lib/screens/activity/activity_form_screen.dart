@@ -3,13 +3,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/app_colors.dart';
 import '../../core/app_dates.dart';
 import '../../core/progress_stats.dart';
 import '../../models/activity.dart';
 import '../../notifiers/activities_notifier.dart';
 import '../../widgets/activity_page_header.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/app_message.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/form_dropdown.dart';
@@ -131,11 +131,11 @@ class _ActivityFormScreenState extends ConsumerState<ActivityFormScreen> {
     // Stay on the form, so nothing the user typed is lost
     setState(() => _isBusy = false);
     final error = ref.read(activitiesProvider).error;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(error ?? 'Something went wrong. Try again.')),
-      );
+    showAppMessage(
+      context,
+      error ?? 'Something went wrong. Try again.',
+      isError: true,
+    );
   }
 
   @override
@@ -145,7 +145,7 @@ class _ActivityFormScreenState extends ConsumerState<ActivityFormScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: SingleChildScrollView(
           child: Column(
             children: [
@@ -153,9 +153,13 @@ class _ActivityFormScreenState extends ConsumerState<ActivityFormScreen> {
                 title: isEditing ? 'Edit activity' : 'New activity',
                 onBack: _isBusy ? null : () => context.pop(),
               ),
-              Padding(
-                padding: const EdgeInsets.all(20),
-                child: Form(key: _formKey, child: _buildFields(isEditing)),
+              // Keeps the button above the buttons or gesture line of the phone
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Form(key: _formKey, child: _buildFields(isEditing)),
+                ),
               ),
             ],
           ),
@@ -197,7 +201,7 @@ class _ActivityFormScreenState extends ConsumerState<ActivityFormScreen> {
           icon: const Icon(Icons.calendar_today_rounded),
           label: Text(formatDate(_date)),
           style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.blue,
+            foregroundColor: Theme.of(context).colorScheme.primary,
             textStyle: textTheme.labelLarge,
             minimumSize: const Size.fromHeight(56),
             shape: RoundedRectangleBorder(
@@ -214,7 +218,7 @@ class _ActivityFormScreenState extends ConsumerState<ActivityFormScreen> {
           TextButton(
             onPressed: _isBusy ? null : _delete,
             style: TextButton.styleFrom(
-              foregroundColor: AppColors.error,
+              foregroundColor: Theme.of(context).colorScheme.error,
               textStyle: textTheme.labelLarge,
               minimumSize: const Size.fromHeight(48),
             ),

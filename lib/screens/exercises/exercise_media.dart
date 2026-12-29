@@ -54,7 +54,9 @@ class _ExerciseMediaState extends State<ExerciseMedia> {
             if (videoUrl.contains('wger.de'))
               Text(
                 'Video: Goulart, wger.de, CC BY-SA 4.0',
-                style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+                style: textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
           ] else ...[
             if (imageUrl != null)
@@ -65,7 +67,9 @@ class _ExerciseMediaState extends State<ExerciseMedia> {
             if (_hasFailed)
               Text(
                 'The video could not load. Check your internet.',
-                style: textTheme.bodyMedium?.copyWith(color: AppColors.error),
+                style: textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.error,
+                ),
               ),
             if (videoUrl != null) _buildPlayButton(textTheme),
           ],

@@ -9,18 +9,20 @@ class ProfileMenuItem extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
-    this.color = AppColors.ink,
-    this.tileColor = AppColors.background,
+    this.isWarning = false,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-  final Color color;
-  final Color tileColor;
+
+  /// Red, for a row such as Log out.
+  final bool isWarning;
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final color = isWarning ? colors.error : colors.onSurface;
     final style = Theme.of(context).textTheme.bodyLarge;
 
     return InkWell(
@@ -33,10 +35,12 @@ class ProfileMenuItem extends StatelessWidget {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: tileColor,
+                color: isWarning
+                    ? AppColors.orangeTint
+                    : Theme.of(context).scaffoldBackgroundColor,
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: Icon(icon, color: color),
+              child: Icon(icon, color: isWarning ? AppColors.error : color),
             ),
             const SizedBox(width: 16),
             Expanded(

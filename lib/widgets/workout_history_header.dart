@@ -55,7 +55,7 @@ class WorkoutHistoryHeader extends StatelessWidget {
                   textTheme,
                   Icons.timer_rounded,
                   '$totalMinutes',
-                  'minutes',
+                  totalMinutes == 1 ? 'minute' : 'minutes',
                 ),
               ],
             ),

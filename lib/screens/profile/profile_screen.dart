@@ -119,7 +119,9 @@ class ProfileScreen extends ConsumerWidget {
       Text(
         goal == null ? 'No goal chosen yet' : 'Goal: ${goal.toLowerCase()}',
         textAlign: TextAlign.center,
-        style: textTheme.bodyLarge?.copyWith(color: AppColors.muted),
+        style: textTheme.bodyLarge?.copyWith(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
       ),
       const SizedBox(height: 16),
       ProfileStats(
@@ -151,8 +153,7 @@ class ProfileScreen extends ConsumerWidget {
             ProfileMenuItem(
               icon: Icons.logout_rounded,
               label: 'Log out',
-              color: AppColors.error,
-              tileColor: AppColors.orangeTint,
+              isWarning: true,
               onTap: () {
                 // The next user starts on Home, not here
                 ref.read(tabIndexProvider.notifier).select(0);

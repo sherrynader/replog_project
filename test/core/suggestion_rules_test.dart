@@ -200,20 +200,14 @@ void main() {
   });
 
   test('knows what can be done at home, and says when little fits', () {
-    expect(fitsHome('Dumbbells'), true);
-    expect(fitsHome('Bodyweight'), true);
-    expect(fitsHome(''), true);
-    expect(fitsHome('Barbell'), false);
-    expect(fitsHome('Cable machine'), false);
-
-    expect(placeNote('back', 4, isAtHome: false), null);
+    expect(equipmentNote('back', 4, hasAll: true), null);
     expect(
-      placeNote('back', 1, isAtHome: true),
-      'Only 1 back exercise fits home. Add your own in Exercises.',
+      equipmentNote('back', 1, hasAll: false),
+      'Only 1 back exercise fits your equipment. Add your own in Exercises.',
     );
     expect(
-      placeNote('legs', 0, isAtHome: true),
-      'No leg exercises fit home yet. Add one in Exercises.',
+      equipmentNote('legs', 0, hasAll: false),
+      'No leg exercises fit your equipment. Add one in Exercises.',
     );
   });
 

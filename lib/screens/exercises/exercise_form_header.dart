@@ -39,7 +39,11 @@ class ExerciseFormHeader extends StatelessWidget {
           // Shrinks the title when it is too wide for one line.
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(title, style: Theme.of(context).textTheme.displaySmall),
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.displaySmall
+                  ?.copyWith(color: AppColors.ink),
+            ),
           ),
         ],
       ),

@@ -1,13 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/equipment_rules.dart';
 import '../../core/list_state.dart';
 import '../../core/progress_stats.dart';
 import '../../core/suggestion_rules.dart';
 import '../../models/goal.dart';
 import '../../notifiers/activities_notifier.dart';
-import '../../notifiers/equipment_notifier.dart';
 import '../../notifiers/exercises_notifier.dart';
 import '../../notifiers/goals_notifier.dart';
+import '../../notifiers/my_equipment_notifier.dart';
 import '../../notifiers/water_notifier.dart';
 
 /// The other members' data, in the shape Member 5's calculations take.
@@ -34,18 +35,18 @@ final goalTargetProvider = Provider.family<double?, GoalType>((ref, type) {
   return null;
 });
 
-/// The exercises that can be suggested where the user trains.
+/// The exercises that can be suggested with the user's equipment.
 final exerciseChoicesProvider = Provider<List<ExerciseChoice>>((ref) {
-  final isAtHome = ref.watch(equipmentProvider) == 'home';
+  final mine = ref.watch(myEquipmentProvider);
   return [
     for (final exercise in ref.watch(exercisesProvider).items)
-      if (!isAtHome || fitsHome(exercise.equipment))
-      if (!exercise.isArchived)
-        (
-          id: exercise.id!,
-          name: exercise.name,
-          muscleGroup: exercise.muscleGroup,
-        ),
+      if (fitsEquipment(exercise.equipment, mine))
+        if (!exercise.isArchived)
+          (
+            id: exercise.id!,
+            name: exercise.name,
+            muscleGroup: exercise.muscleGroup,
+          ),
   ];
 });
 

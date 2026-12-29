@@ -17,7 +17,9 @@ class AdminUserCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final muted = textTheme.bodyMedium?.copyWith(color: AppColors.muted);
+    final muted = textTheme.bodyMedium?.copyWith(
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
     final count = user.workoutCount;
 
     return AppCard(
@@ -49,7 +51,7 @@ class AdminUserCard extends StatelessWidget {
                       label: user.isActive() ? 'Active' : 'Inactive',
                       color: user.isActive()
                           ? AppColors.tealTint
-                          : AppColors.background,
+                          : Theme.of(context).scaffoldBackgroundColor,
                     ),
                     AdminTag(
                       label: '$count ${count == 1 ? 'workout' : 'workouts'}',
@@ -60,7 +62,10 @@ class AdminUserCard extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.muted),
+          Icon(
+            Icons.chevron_right_rounded,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ],
       ),
     );

@@ -1,4 +1,4 @@
--- MoveMate database: nine tables, their security rules and photo storage.
+-- RepLog database: nine tables, their security rules and photo storage.
 -- Run this once in the Supabase SQL Editor, then run seed_exercises.sql.
 -- begin and commit make it all or nothing: if one line fails, nothing is kept.
 

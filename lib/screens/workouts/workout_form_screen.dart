@@ -3,13 +3,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/app_colors.dart';
 import '../../models/exercise.dart';
 import '../../models/workout.dart';
 import '../../models/workout_exercise.dart';
 import '../../notifiers/workouts_notifier.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/app_message.dart';
 import '../../widgets/app_text_field.dart';
+import '../../widgets/choice_pills.dart';
 import '../../widgets/exercise_entry_card.dart';
 import '../../widgets/number_wheel_picker.dart';
 import '../../widgets/workout_form_header.dart';
@@ -18,10 +19,13 @@ import 'exercise_entry.dart';
 /// What the workout form can be opened with: a saved workout to edit, or
 /// suggested exercises for a new workout. Both are null for an empty form.
 class WorkoutFormArgs {
-  const WorkoutFormArgs({this.existing, this.suggested});
+  const WorkoutFormArgs({this.existing, this.suggested, this.title = ''});
 
   final Workout? existing;
   final List<WorkoutExercise>? suggested;
+
+  /// The name of a suggested workout, such as Leg day. The user can change it.
+  final String title;
 }
 
 /// The form for a new workout, an edited workout or a suggested workout.
@@ -45,16 +49,23 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
   String? _exercisesError;
   bool _isSaving = false;
 
+  /// Saved for later, and not done yet. A done workout cannot go back.
+  late bool _isPlanned = _existing?.isPlanned ?? true;
+
   Workout? get _existing => widget.args?.existing;
+
+  /// Asks when the workout is, except for one that is done already.
+  bool get _canPlan => _existing?.isPlanned ?? true;
 
   @override
   void initState() {
     super.initState();
+    _titleController.text = widget.args?.title ?? '';
 
     final existing = _existing;
     if (existing != null) {
       _titleController.text = existing.title;
-      _durationMin = existing.durationMin;
+      if (!existing.isPlanned) _durationMin = existing.durationMin;
       _notesController.text = existing.notes ?? '';
       _date = existing.workoutDate;
     }
@@ -148,8 +159,11 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
     return Workout(
       id: _existing?.id,
       title: _titleController.text.trim(),
-      workoutDate: _date,
-      durationMin: _durationMin,
+      // Editing a plan keeps the day it was made
+      workoutDate: _isPlanned
+          ? _existing?.workoutDate ?? DateTime.now()
+          : _date,
+      durationMin: _isPlanned ? 0 : _durationMin,
       notes: notes.isEmpty ? null : notes,
       exercises: exercises,
     );
@@ -160,7 +174,7 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
     FocusScope.of(context).unfocus();
 
     if (!_validate()) {
-      _showMessage('Please check the marked fields.');
+      showAppMessage(context, 'Please check the marked fields.', isError: true);
       return;
     }
 
@@ -177,21 +191,24 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
     if (!mounted) return;
 
     if (isSaved) {
-      context.pop();
+      if (_isPlanned) {
+        showAppMessage(
+          context,
+          'Saved to your workouts. Open it to start.',
+          isAboveAddButton: true,
+        );
+      }
+      context.pop(true); // tells the suggestion page to close too
       return;
     }
 
     // Stay on the form, so nothing the user typed is lost
     setState(() => _isSaving = false);
-    _showMessage(
+    showAppMessage(
+      context,
       ref.read(workoutsProvider).error ?? 'Could not save the workout.',
+      isError: true,
     );
-  }
-
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -203,51 +220,45 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColors.background,
-        body: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                child: Stack(
-                  children: [
-                    WorkoutFormHeader(
-                      heading: _existing == null
-                          ? 'New workout'
-                          : 'Edit workout',
-                      height: headerHeight,
-                      titleController: _titleController,
-                      date: _date,
-                      durationMin: _durationMin,
-                      error: _headerError,
-                      onDateTap: _pickDate,
-                      onDurationTap: _pickDuration,
-                      onBack: _isSaving ? null : () => context.pop(),
-                      onChanged: () => setState(() => _headerError = null),
-                    ),
-                    // Starts 24 higher, so the first card covers the edge
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        20,
-                        headerHeight - (_entries.isEmpty ? -20 : 24),
-                        20,
-                        20,
-                      ),
-                      child: _buildFields(),
-                    ),
-                  ],
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        // Here and not in the body, so messages show above the button
+        bottomNavigationBar: SafeArea(
+          top: false,
+          minimum: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          child: AppButton(
+            label: 'Save workout',
+            isLoading: _isSaving,
+            onPressed: _save,
+          ),
+        ),
+        body: SingleChildScrollView(
+          child: Stack(
+            children: [
+              WorkoutFormHeader(
+                heading: _existing == null ? 'New workout' : 'Edit workout',
+                height: headerHeight,
+                titleController: _titleController,
+                date: _date,
+                durationMin: _durationMin,
+                isPlanned: _isPlanned,
+                error: _headerError,
+                onDateTap: _pickDate,
+                onDurationTap: _pickDuration,
+                onBack: _isSaving ? null : () => context.pop(),
+                onChanged: () => setState(() => _headerError = null),
+              ),
+              // Starts 24 higher, so the first card covers the edge
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  headerHeight - (_canPlan || _entries.isEmpty ? -20 : 24),
+                  20,
+                  20,
                 ),
+                child: _buildFields(),
               ),
-            ),
-            SafeArea(
-              top: false,
-              minimum: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-              child: AppButton(
-                label: 'Save workout',
-                isLoading: _isSaving,
-                onPressed: _save,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -262,6 +273,15 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (_canPlan) ...[
+          ChoicePills(
+            title: 'When is this workout?',
+            choices: const {'later': 'I will do it', 'done': 'Already done'},
+            selected: _isPlanned ? 'later' : 'done',
+            onSelect: (value) => setState(() => _isPlanned = value == 'later'),
+          ),
+          const SizedBox(height: 16),
+        ],
         for (final entry in _entries)
           Padding(
             key: ObjectKey(entry),
@@ -276,10 +296,13 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
           icon: const Icon(Icons.add_rounded),
           label: const Text('Add exercise'),
           style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.blue,
+            foregroundColor: Theme.of(context).colorScheme.primary,
             textStyle: textTheme.labelLarge,
             minimumSize: const Size.fromHeight(56),
-            side: const BorderSide(color: AppColors.blue, width: 2),
+            side: BorderSide(
+              color: Theme.of(context).colorScheme.primary,
+              width: 2,
+            ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),
             ),
@@ -290,7 +313,9 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
             padding: const EdgeInsets.only(top: 8),
             child: Text(
               _exercisesError!,
-              style: textTheme.bodyMedium?.copyWith(color: AppColors.error),
+              style: textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.error,
+              ),
             ),
           ),
         const SizedBox(height: 16),

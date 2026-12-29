@@ -9,23 +9,49 @@ class AppTheme {
   static bool useGoogleFonts = true;
 
   static ThemeData get light {
-    final textTheme = _textTheme();
+    return _theme(
+      ColorScheme.fromSeed(
+        seedColor: AppColors.blue,
+        primary: AppColors.blue,
+        tertiary: AppColors.teal,
+        surface: AppColors.surface,
+        onSurface: AppColors.ink,
+        onSurfaceVariant: AppColors.muted,
+        error: AppColors.error,
+      ),
+      AppColors.background,
+    );
+  }
+
+  static ThemeData get dark {
+    return _theme(
+      ColorScheme.fromSeed(
+        brightness: Brightness.dark,
+        seedColor: AppColors.blue,
+        primary: AppColors.darkBlue,
+        tertiary: AppColors.darkTeal,
+        surface: AppColors.darkSurface,
+        onSurface: AppColors.darkText,
+        onSurfaceVariant: AppColors.darkMuted,
+        error: AppColors.darkError,
+      ),
+      AppColors.darkBackground,
+    );
+  }
+
+  /// Both themes have the same fonts and shapes. Only the colours change.
+  static ThemeData _theme(ColorScheme colors, Color background) {
+    final textTheme = _textTheme(colors.onSurface);
     final buttonShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(18),
     );
 
     return ThemeData(
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: AppColors.blue,
-        primary: AppColors.blue,
-        surface: AppColors.surface,
-        onSurface: AppColors.ink,
-        error: AppColors.error,
-      ),
-      scaffoldBackgroundColor: AppColors.background,
+      colorScheme: colors,
+      scaffoldBackgroundColor: background,
       textTheme: textTheme,
       cardTheme: CardThemeData(
-        color: AppColors.surface,
+        color: colors.surface,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -42,32 +68,33 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.blue,
+          foregroundColor: colors.primary,
           minimumSize: const Size.fromHeight(56),
           textStyle: textTheme.labelLarge,
           shape: buttonShape,
         ),
       ),
-      inputDecorationTheme: _fieldTheme(textTheme),
+      inputDecorationTheme: _fieldTheme(textTheme, colors),
     );
   }
 
-  static TextTheme _textTheme() {
+  static TextTheme _textTheme(Color color) {
     const bold = FontWeight.bold;
     const medium = FontWeight.w500;
 
     return TextTheme(
-      displayLarge: _style(92, bold, isCondensed: true),
-      displaySmall: _style(40, bold, isCondensed: true),
-      titleLarge: _style(24, bold, isCondensed: true),
-      bodyLarge: _style(16, medium),
-      bodyMedium: _style(14, medium),
-      labelLarge: _style(17, bold),
+      displayLarge: _style(color, 92, bold, isCondensed: true),
+      displaySmall: _style(color, 40, bold, isCondensed: true),
+      titleLarge: _style(color, 24, bold, isCondensed: true),
+      bodyLarge: _style(color, 16, medium),
+      bodyMedium: _style(color, 14, medium),
+      labelLarge: _style(color, 17, bold),
     );
   }
 
   /// Barlow Condensed for titles and numbers, Barlow for everything else.
   static TextStyle _style(
+    Color color,
     double size,
     FontWeight weight, {
     bool isCondensed = false,
@@ -75,7 +102,7 @@ class AppTheme {
     final style = TextStyle(
       fontSize: size,
       fontWeight: weight,
-      color: AppColors.ink,
+      color: color,
       height: isCondensed ? 1 : 1.3,
     );
     if (!useGoogleFonts) return style;
@@ -86,7 +113,10 @@ class AppTheme {
 
   /// White fields without a border. The border shows only when it has a
   /// meaning: blue for the open field, red for a mistake.
-  static InputDecorationThemeData _fieldTheme(TextTheme textTheme) {
+  static InputDecorationThemeData _fieldTheme(
+    TextTheme textTheme,
+    ColorScheme colors,
+  ) {
     InputBorder border(Color color) {
       return _FieldBorder(
         borderRadius: BorderRadius.circular(18),
@@ -96,16 +126,16 @@ class AppTheme {
 
     return InputDecorationThemeData(
       filled: true,
-      fillColor: AppColors.surface,
+      fillColor: colors.surface,
       contentPadding: const EdgeInsets.all(16),
-      labelStyle: textTheme.bodyLarge?.copyWith(color: AppColors.muted),
-      errorStyle: textTheme.bodyMedium?.copyWith(color: AppColors.error),
+      labelStyle: textTheme.bodyLarge?.copyWith(color: colors.onSurfaceVariant),
+      errorStyle: textTheme.bodyMedium?.copyWith(color: colors.error),
       errorMaxLines: 2,
       border: border(Colors.transparent),
       enabledBorder: border(Colors.transparent),
-      focusedBorder: border(AppColors.blue),
-      errorBorder: border(AppColors.error),
-      focusedErrorBorder: border(AppColors.error),
+      focusedBorder: border(colors.primary),
+      errorBorder: border(colors.error),
+      focusedErrorBorder: border(colors.error),
     );
   }
 }

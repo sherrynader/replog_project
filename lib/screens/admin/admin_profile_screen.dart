@@ -51,7 +51,9 @@ class AdminProfileScreen extends ConsumerWidget {
                               Text(
                                 email,
                                 style: textTheme.bodyMedium?.copyWith(
-                                  color: AppColors.muted,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
                                 ),
                               ),
                               const AdminTag(
@@ -94,8 +96,7 @@ class AdminProfileScreen extends ConsumerWidget {
             ProfileMenuItem(
               icon: Icons.logout_rounded,
               label: 'Log out',
-              color: AppColors.error,
-              tileColor: AppColors.orangeTint,
+              isWarning: true,
               onTap: ref.read(authProvider.notifier).logOut,
             ),
           ],

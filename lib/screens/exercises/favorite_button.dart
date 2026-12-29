@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/app_colors.dart';
 import '../../notifiers/favorites_notifier.dart';
+import '../../widgets/app_message.dart';
 
 /// The heart that adds an exercise to the favourites or removes it.
 class FavoriteButton extends ConsumerWidget {
@@ -39,8 +40,10 @@ class FavoriteButton extends ConsumerWidget {
         .toggle(exerciseId);
 
     if (isSaved || !context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Could not save the favourite. Try again.')),
+    showAppMessage(
+      context,
+      'Could not save the favourite. Try again.',
+      isError: true,
     );
   }
 }

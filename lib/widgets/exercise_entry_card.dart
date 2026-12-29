@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../core/app_colors.dart';
 import '../screens/workouts/exercise_entry.dart';
 import 'app_card.dart';
 import 'exercise_card_title.dart';
@@ -45,7 +44,10 @@ class _ExerciseEntryCardState extends State<ExerciseEntryCard> {
               IconButton(
                 onPressed: widget.onRemove,
                 tooltip: 'Remove ${entry.exerciseName}',
-                icon: const Icon(Icons.close_rounded, color: AppColors.muted),
+                icon: Icon(
+                  Icons.close_rounded,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
           ),

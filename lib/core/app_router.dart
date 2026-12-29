@@ -23,6 +23,7 @@ import '../screens/home/home_theme.dart';
 import '../screens/home/progress_screen.dart';
 import '../screens/home/suggestion_screen.dart';
 import '../screens/profile/edit_profile_screen.dart';
+import '../screens/workouts/live_workout_screen.dart';
 import '../screens/workouts/workout_details_screen.dart';
 import '../screens/workouts/workout_form_screen.dart';
 
@@ -78,6 +79,17 @@ final appRouter = GoRouter(
       ),
     ),
     GoRoute(
+      path: '/workouts/live',
+      // Without exercises there is nothing to do, so go back to the tabs
+      redirect: (context, state) {
+        final workout = state.extra;
+        final canStart = workout is Workout && workout.exercises.isNotEmpty;
+        return canStart ? null : '/';
+      },
+      builder: (context, state) =>
+          HomeTheme(child: LiveWorkoutScreen(workout: state.extra! as Workout)),
+    ),
+    GoRoute(
       path: '/workouts/form',
       builder: (context, state) => HomeTheme(
         child: WorkoutFormScreen(args: state.extra as WorkoutFormArgs?),
@@ -97,8 +109,17 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: '/goals/form',
-      builder: (context, state) =>
-          HomeTheme(child: GoalFormScreen(goal: state.extra as Goal?)),
+      // A saved goal to edit, or the type of a new one
+      builder: (context, state) {
+        final extra = state.extra;
+        if (extra is Goal) {
+          return HomeTheme(
+            child: GoalFormScreen(type: extra.type, goal: extra),
+          );
+        }
+        final type = extra is GoalType ? extra : GoalType.weeklyWorkouts;
+        return HomeTheme(child: GoalFormScreen(type: type));
+      },
     ),
     GoRoute(
       path: '/coach',
@@ -112,7 +133,9 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: '/suggestion',
-      builder: (context, state) => const HomeTheme(child: SuggestionScreen()),
+      // The muscle of the tapped suggestion, or null for the best one
+      builder: (context, state) =>
+          HomeTheme(child: SuggestionScreen(muscle: state.extra as String?)),
     ),
 
     // Admin Portal. The four admin tabs sit inside / too (see AdminShell).

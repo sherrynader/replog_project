@@ -56,7 +56,8 @@ class BottomBarItem extends StatelessWidget {
                       fit: BoxFit.scaleDown,
                       child: Text(
                         name,
-                        style: Theme.of(context).textTheme.bodyMedium,
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(color: AppColors.ink),
                       ),
                     ),
                   ),

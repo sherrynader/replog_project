@@ -96,25 +96,18 @@ String _countSets(String muscle, int sets) {
 /// An exercise from the library that can be suggested.
 typedef ExerciseChoice = ({String id, String name, String muscleGroup});
 
-/// True when the equipment of an exercise is something people have at home.
-/// No equipment written counts too, as on an exercise the user added.
-bool fitsHome(String equipment) {
-  final text = equipment.trim().toLowerCase();
-  const atHome = ['dumbbell', 'bodyweight', 'kettlebell', 'band', 'none'];
-  return text.isEmpty || atHome.any(text.contains);
-}
-
-/// The line under the Gym or Home choice, or null when there is nothing to
-/// add. [count] is how many exercises are shown.
-String? placeNote(String muscle, int count, {required bool isAtHome}) {
+/// The line under the equipment, or null when there is nothing to add.
+/// [count] is how many exercises are shown.
+String? equipmentNote(String muscle, int count, {required bool hasAll}) {
   final word = _setWord(muscle);
-  if (!isAtHome) return count == 0 ? 'No exercises to suggest yet.' : null;
+  if (hasAll) return count == 0 ? 'No exercises to suggest yet.' : null;
   if (count == 0) {
-    return 'No $word exercises fit home yet. Add one in Exercises.';
+    return 'No $word exercises fit your equipment. Add one in Exercises.';
   }
-  if (count >= 4) return 'Dumbbell and bodyweight moves only.';
+  if (count >= 4) return null;
   final found = count == 1 ? 'exercise fits' : 'exercises fit';
-  return 'Only $count $word $found home. Add your own in Exercises.';
+  return 'Only $count $word $found your equipment. '
+      'Add your own in Exercises.';
 }
 
 /// The sets done for each muscle group in the last [days] days, with today.
@@ -220,10 +213,14 @@ List<String> skippedResting(
 /// The rested muscle group with the fewest recent sets. A tie goes to the one
 /// that has rested longest, then to the first in the list. When every muscle
 /// is resting, all of them are compared. After [cardio], legs are left out.
+/// [except] is left out too, which gives the second best muscle. So is every
+/// muscle without an exercise in the [library], unless that leaves none.
 String leastTrainedMuscle(
   List<Workout> workouts, {
   DateTime? now,
   String? cardio,
+  String? except,
+  List<ExerciseChoice> library = const [],
 }) {
   final sets = recentSets(workouts, now: now);
 
@@ -233,10 +230,15 @@ String leastTrainedMuscle(
     return days?.toDouble() ?? double.infinity;
   }
 
-  final fresh = [
+  final all = [
     for (final muscle in muscleGroups)
-      if (cardio == null || muscle != 'legs') muscle,
+      if (muscle != except && (cardio == null || muscle != 'legs')) muscle,
   ];
+  final possible = [
+    for (final muscle in all)
+      if (library.any((item) => item.muscleGroup == muscle)) muscle,
+  ];
+  final fresh = possible.isEmpty ? all : possible;
   final rested = [
     for (final muscle in fresh)
       if (!isResting(workouts, muscle, now: now)) muscle,

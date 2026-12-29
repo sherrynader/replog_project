@@ -19,9 +19,14 @@ class Workout {
 
   final String title;
   final DateTime workoutDate;
+
+  /// 0 for a workout that was saved for later and not done yet.
   final int durationMin;
   final String? notes;
   final List<WorkoutExercise> exercises;
+
+  /// True until the workout has been done.
+  bool get isPlanned => durationMin == 0;
 
   factory Workout.fromMap(Map<String, dynamic> map) {
     // The related rows arrive as a list when both tables are selected.

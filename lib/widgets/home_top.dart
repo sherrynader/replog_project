@@ -6,12 +6,14 @@ import '../core/progress_stats.dart';
 import '../screens/home/home_header.dart';
 import 'card_link.dart';
 import 'progress_ring.dart';
+import 'theme_button.dart';
 
 /// The blue block on Home: greeting, this week's workouts and the goal ring.
 class HomeTop extends StatelessWidget {
   const HomeTop({
     super.key,
     required this.name,
+    this.photoUrl,
     required this.count,
     required this.goal,
     required this.streak,
@@ -21,6 +23,7 @@ class HomeTop extends StatelessWidget {
   });
 
   final String name;
+  final String? photoUrl;
   final int count;
   final int? goal;
 
@@ -71,11 +74,25 @@ class HomeTop extends StatelessWidget {
                   ],
                 ),
               ),
+              const ThemeButton(),
+              const SizedBox(width: 8),
               CircleAvatar(
                 backgroundColor: white,
+                // Without a photo, or without internet, the letter shows
+                foregroundImage: photoUrl == null
+                    ? null
+                    : NetworkImage(photoUrl!),
+                onForegroundImageError: photoUrl == null
+                    ? null
+                    : (error, stackTrace) {},
                 child: name.isEmpty
                     ? const Icon(Icons.person_rounded, color: AppColors.ink)
-                    : Text(name[0], style: textTheme.titleLarge),
+                    : Text(
+                        name[0],
+                        style: textTheme.titleLarge?.copyWith(
+                          color: AppColors.ink,
+                        ),
+                      ),
               ),
             ],
           ),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../core/app_colors.dart';
 import 'app_button.dart';
 
 /// What a list shows while its items are loading.
@@ -9,9 +8,9 @@ class LoadingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: CircularProgressIndicator(
-        color: AppColors.blue,
+        color: Theme.of(context).colorScheme.primary,
         semanticsLabel: 'Loading',
       ),
     );
@@ -37,13 +36,19 @@ class EmptyView extends StatelessWidget {
 
     return _CenteredMessage(
       children: [
-        Icon(icon, size: 64, color: AppColors.muted),
+        Icon(
+          icon,
+          size: 64,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
         const SizedBox(height: 16),
         Text(title, style: textTheme.titleLarge, textAlign: TextAlign.center),
         const SizedBox(height: 8),
         Text(
           message,
-          style: textTheme.bodyLarge?.copyWith(color: AppColors.muted),
+          style: textTheme.bodyLarge?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
           textAlign: TextAlign.center,
         ),
       ],
@@ -62,7 +67,11 @@ class ErrorView extends StatelessWidget {
   Widget build(BuildContext context) {
     return _CenteredMessage(
       children: [
-        const Icon(Icons.cloud_off_rounded, size: 64, color: AppColors.error),
+        Icon(
+          Icons.cloud_off_rounded,
+          size: 64,
+          color: Theme.of(context).colorScheme.error,
+        ),
         const SizedBox(height: 16),
         Text(
           message,
