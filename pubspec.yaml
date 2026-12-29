@@ -42,7 +42,7 @@ dependencies:
   supabase_flutter: ^2.18.6
   image_picker: ^1.2.1
   video_player: ^2.14.1
-
+  sqflite: ^2.4.8
 dev_dependencies:
   flutter_test:
     sdk: flutter

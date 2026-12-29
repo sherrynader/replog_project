@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../core/exercise_storage.dart';
 import '../core/list_state.dart';
 import '../models/exercise.dart';
 import 'auth_notifier.dart';
@@ -19,6 +20,10 @@ class ExercisesNotifier extends Notifier<ListState<Exercise>> {
   @protected
   SupabaseClient get supabase => Supabase.instance.client;
 
+  // The copy on the phone. Tests replace this too.
+  @protected
+  ExerciseStorage get storage => const ExerciseStorage();
+
   @override
   ListState<Exercise> build() {
     // build() runs again when the user changes, so the old list is dropped.
@@ -33,13 +38,15 @@ class ExercisesNotifier extends Notifier<ListState<Exercise>> {
     return const ListState(isLoading: true);
   }
 
-  /// Loads every exercise the user may see, sorted by name.
+  /// Shows the copy on the phone first, then loads the newest exercises.
   Future<void> load() async {
     final userId = _userId;
     if (!ref.mounted || userId == null) return;
 
     // Keep the old list on screen while the new one is loading.
     state = ListState(items: state.items, isLoading: true);
+    if (state.items.isEmpty) await _showSaved(userId);
+    if (!_isCurrentUser(userId)) return;
 
     try {
       // No filter is needed here: the security rules in the database return
@@ -55,6 +62,7 @@ class ExercisesNotifier extends Notifier<ListState<Exercise>> {
       // Ignore the answer if another user logged in while we waited.
       if (!_isCurrentUser(userId)) return;
       state = ListState(items: exercises);
+      await _saveCopy(exercises);
     } catch (error) {
       debugPrint('Loading exercises failed: $error');
       if (!_isCurrentUser(userId)) return;
@@ -62,6 +70,27 @@ class ExercisesNotifier extends Notifier<ListState<Exercise>> {
         items: state.items,
         error: 'Could not load exercises. Check your internet.',
       );
+    }
+  }
+
+  /// Shows the exercises from the phone, so the list opens without internet.
+  Future<void> _showSaved(String userId) async {
+    try {
+      final saved = await storage.read(userId);
+      if (!_isCurrentUser(userId)) return;
+      state = ListState(items: saved, isLoading: true);
+    } catch (error) {
+      // The list still loads from Supabase, so no error screen is needed.
+      debugPrint('Reading the saved exercises failed: $error');
+    }
+  }
+
+  /// Keeps the newest exercises on the phone for the next time.
+  Future<void> _saveCopy(List<Exercise> exercises) async {
+    try {
+      await storage.save(exercises);
+    } catch (error) {
+      debugPrint('Saving the exercises on the phone failed: $error');
     }
   }
 
