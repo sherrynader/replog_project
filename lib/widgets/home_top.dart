@@ -13,6 +13,7 @@ class HomeTop extends StatelessWidget {
   const HomeTop({
     super.key,
     required this.name,
+    this.photoUrl,
     required this.count,
     required this.goal,
     required this.streak,
@@ -22,6 +23,7 @@ class HomeTop extends StatelessWidget {
   });
 
   final String name;
+  final String? photoUrl;
   final int count;
   final int? goal;
 
@@ -76,6 +78,13 @@ class HomeTop extends StatelessWidget {
               const SizedBox(width: 8),
               CircleAvatar(
                 backgroundColor: white,
+                // Without a photo, or without internet, the letter shows
+                foregroundImage: photoUrl == null
+                    ? null
+                    : NetworkImage(photoUrl!),
+                onForegroundImageError: photoUrl == null
+                    ? null
+                    : (error, stackTrace) {},
                 child: name.isEmpty
                     ? const Icon(Icons.person_rounded, color: AppColors.ink)
                     : Text(

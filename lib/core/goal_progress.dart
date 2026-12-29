@@ -59,7 +59,9 @@ GoalProgress progressOf(
   return GoalProgress(
     goal: goal,
     share: (done / goal.target).clamp(0.0, 1.0),
-    text: '${formatNumber(done)} of ${formatNumber(goal.target.round())}',
+    text:
+        '${formatNumber(done)} of ${formatNumber(goal.target.round())} '
+        '${goal.type.unit}',
   );
 }
 

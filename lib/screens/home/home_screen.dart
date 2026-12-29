@@ -81,6 +81,7 @@ class HomeScreen extends ConsumerWidget {
         children: [
           HomeTop(
             name: name,
+            photoUrl: ref.watch(profileProvider)?.avatarUrl,
             count: thisWeek.workoutCount,
             goal: goal,
             streak: weekStreak(workouts),

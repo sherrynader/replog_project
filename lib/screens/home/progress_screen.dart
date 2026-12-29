@@ -134,7 +134,8 @@ class ProgressScreen extends ConsumerWidget {
         TargetWeightCard(
           weights: weights,
           target: target,
-          onSetTarget: () => context.push('/goals/form'),
+          onSetTarget: () =>
+              context.push('/goals/form', extra: GoalType.targetWeight),
         ),
         const SizedBox(height: 12),
         StatList(

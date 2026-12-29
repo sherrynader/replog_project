@@ -3,27 +3,22 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/goal_progress.dart';
 import '../../core/list_state.dart';
 import '../../models/goal.dart';
 import '../../notifiers/goals_notifier.dart';
 import '../../widgets/activity_page_header.dart';
-import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/goal_bar.dart';
 import '../../widgets/state_views.dart';
 
-/// Every goal of the user with its progress. Tapping one edits it.
+/// The four goals, always in the same order. Tapping one sets or changes it.
 class GoalsScreen extends ConsumerWidget {
   const GoalsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final goalsState = ref.watch(goalsProvider);
-    // There is one goal for each type, so with all four nothing can be added
-    final canAdd =
-        goalsState.items.length < GoalType.values.length &&
-        (goalsState.items.isNotEmpty ||
-            (!goalsState.isLoading && goalsState.error == null));
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -33,22 +28,13 @@ class GoalsScreen extends ConsumerWidget {
           children: [
             ActivityPageHeader(title: 'Goals', onBack: () => context.pop()),
             Expanded(child: _buildBody(context, ref, goalsState)),
-            if (canAdd)
-              SafeArea(
-                top: false,
-                minimum: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                child: AppButton(
-                  label: 'Add goal',
-                  onPressed: () => context.push('/goals/form'),
-                ),
-              ),
           ],
         ),
       ),
     );
   }
 
-  /// Chooses between the four states: data, loading, error and empty.
+  /// Chooses between loading, an error and the goals.
   Widget _buildBody(
     BuildContext context,
     WidgetRef ref,
@@ -64,29 +50,59 @@ class GoalsScreen extends ConsumerWidget {
         onRetry: () => ref.read(goalsProvider.notifier).load(),
       );
     }
-    return const EmptyView(
-      icon: Icons.flag_rounded,
-      title: 'No goals yet',
-      message: 'Set a goal for your workouts, active minutes, water or weight.',
-    );
+    return _buildGoals(ref);
   }
 
   Widget _buildGoals(WidgetRef ref) {
-    final goals = ref.watch(goalProgressProvider);
+    final saved = ref.watch(goalProgressProvider);
 
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-      itemCount: goals.length,
+      itemCount: GoalType.values.length,
       itemBuilder: (context, index) {
-        final progress = goals[index];
+        final type = GoalType.values[index];
+        GoalProgress? progress; // stays null when this goal is not set
+        for (final item in saved) {
+          if (item.goal.type == type) progress = item;
+        }
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: AppCard(
-            onTap: () => context.push('/goals/form', extra: progress.goal),
-            child: GoalBar(progress: progress),
+            onTap: () =>
+                context.push('/goals/form', extra: progress?.goal ?? type),
+            child: progress == null
+                ? _buildUnset(context, type)
+                : GoalBar(progress: progress),
           ),
         );
       },
+    );
+  }
+
+  /// A goal the user has not set yet: its name, and a plus.
+  Widget _buildUnset(BuildContext context, GoalType type) {
+    final textTheme = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(type.label, style: textTheme.bodyMedium),
+              const SizedBox(height: 4),
+              Text(
+                'Not set. Tap to choose a target.',
+                style: textTheme.bodyMedium?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Icon(Icons.add_circle_rounded, color: colors.primary),
+      ],
     );
   }
 }

@@ -57,7 +57,7 @@ void main() {
   }
 
   const destinations = {
-    'Set a goal': 'New goal',
+    'Set a goal': 'Save goal',
     'Add water': 'Weekly goals',
     'Log a walk': 'New activity',
     'Record your first workout': 'New workout',

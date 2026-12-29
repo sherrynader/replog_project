@@ -108,8 +108,17 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: '/goals/form',
-      builder: (context, state) =>
-          HomeTheme(child: GoalFormScreen(goal: state.extra as Goal?)),
+      // A saved goal to edit, or the type of a new one
+      builder: (context, state) {
+        final extra = state.extra;
+        if (extra is Goal) {
+          return HomeTheme(
+            child: GoalFormScreen(type: extra.type, goal: extra),
+          );
+        }
+        final type = extra is GoalType ? extra : GoalType.weeklyWorkouts;
+        return HomeTheme(child: GoalFormScreen(type: type));
+      },
     ),
 
     // Member 5

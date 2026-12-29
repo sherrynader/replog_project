@@ -249,24 +249,24 @@ void main() {
       List<String> texts() => [
         for (final item in container.read(goalProgressProvider)) item.text,
       ];
-      expect(texts(), ['0 of 4', '0 of 100', '0 of 2,000']);
+      expect(texts(), ['0 of 4 workouts', '0 of 100 min', '0 of 2,000 ml']);
 
       await container
           .read(waterLogsProvider.notifier)
           .addItem(WaterLog(amountMl: 500, logDate: today));
-      expect(texts(), ['0 of 4', '0 of 100', '500 of 2,000']);
+      expect(texts(), ['0 of 4 workouts', '0 of 100 min', '500 of 2,000 ml']);
 
       await container
           .read(activitiesProvider.notifier)
           .addItem(walk(minutes: 40, date: today));
-      expect(texts(), ['0 of 4', '40 of 100', '500 of 2,000']);
+      expect(texts(), ['0 of 4 workouts', '40 of 100 min', '500 of 2,000 ml']);
 
       await container
           .read(workoutsProvider.notifier)
           .addItem(
             Workout(title: 'Leg day', workoutDate: today, durationMin: 45),
           );
-      expect(texts(), ['1 of 4', '85 of 100', '500 of 2,000']);
+      expect(texts(), ['1 of 4 workouts', '85 of 100 min', '500 of 2,000 ml']);
     });
   });
 

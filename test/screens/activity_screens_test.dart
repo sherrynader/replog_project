@@ -12,6 +12,7 @@ import 'package:replog/notifiers/goals_notifier.dart';
 import 'package:replog/notifiers/water_notifier.dart';
 import 'package:replog/screens/home/home_theme.dart';
 
+import '../helpers/number_wheel.dart';
 import '../helpers/logged_in.dart';
 
 /// These keep their items in memory, so the screens need no server.
@@ -231,7 +232,7 @@ void main() {
         'tab',
         goals: const ListState(items: [workoutGoal, waterGoal]),
       );
-      expect(find.text('0 of 4'), findsOneWidget);
+      expect(find.text('0 of 4 workouts'), findsOneWidget);
       expect(find.text('Water per day'), findsNothing);
 
       await tap(tester, find.text('Weekly goals'));
@@ -285,65 +286,47 @@ void main() {
   });
 
   group('Goals', () {
-    testWidgets('a new user adds a first goal', (tester) async {
+    testWidgets('a new user sees every goal and sets water in ml', (
+      tester,
+    ) async {
       await open(tester, '/goals');
-      expect(find.text('No goals yet'), findsOneWidget);
+      for (final type in GoalType.values) {
+        expect(find.text(type.label), findsOneWidget);
+      }
+      expect(find.text('Not set. Tap to choose a target.'), findsNWidgets(4));
 
-      await tap(tester, find.text('Add goal'));
-      await tap(tester, find.text('Add goal'));
-      expect(find.text('Enter a number.'), findsOneWidget);
-      await tester.enterText(find.byType(TextFormField), '4');
-      await tap(tester, find.text('Add goal'));
-      expect(find.text('0 of 4'), findsOneWidget);
+      await tap(tester, find.text('Water per day'));
+      expect(find.text('Set a goal'), findsOneWidget);
+      expect(find.text('ml'), findsOneWidget);
+      expect(find.text('kg'), findsNothing);
+      await pickNumber(tester, find.text('2000'), 2); // steps of 250 ml
+      await tap(tester, find.text('Save goal'));
+
+      expect(find.text('0 of 2,500 ml'), findsOneWidget);
+      expect(find.text('Not set. Tap to choose a target.'), findsNWidgets(3));
+      expect(tester.takeException(), null);
     });
 
-    testWidgets('offers only the types that are left', (tester) async {
+    testWidgets('a goal that is set already is changed, not added again', (
+      tester,
+    ) async {
+      // Opened without the goal, as from Home before the goals are loaded
       await open(
         tester,
         '/goals/form',
         goals: const ListState(items: [workoutGoal]),
       );
-      await tap(tester, find.text('Active minutes per week'));
-      expect(find.text('Water per day'), findsOneWidget);
-      expect(find.text('Workouts per week'), findsNothing);
-    });
-
-    testWidgets('adds a goal of another type', (tester) async {
-      await open(tester, '/goals');
-      await tap(tester, find.text('Add goal'));
-      await tap(tester, find.text('Workouts per week'));
-      await tap(tester, find.text('Water per day').last);
-      expect(find.text('Target in ml'), findsOneWidget);
-
-      await tester.enterText(find.byType(TextFormField), '2000');
-      await tap(tester, find.text('Add goal'));
-      expect(find.text('0 of 2,000'), findsOneWidget);
-      expect(tester.takeException(), null);
-    });
-
-    testWidgets('hides Add goal when every type is set', (tester) async {
-      await open(
-        tester,
-        '/goals',
-        goals: ListState(
-          items: [
-            for (final type in GoalType.values)
-              Goal(id: type.name, type: type, target: 60),
-          ],
-        ),
-      );
-      expect(find.text('Target weight'), findsOneWidget);
-      expect(find.text('Add goal'), findsNothing);
+      await tap(tester, find.text('Save goal'));
+      expect(goalsNotifier.state.items.single.id, workoutGoal.id);
+      expect(goalsNotifier.state.items.single.target, 3);
     });
 
     testWidgets('keeps the form open when saving fails', (tester) async {
       await open(tester, '/goals', goals: const ListState(items: [waterGoal]));
       await tap(tester, find.text('Water per day'));
-      expect(find.text('2000'), findsOneWidget);
-
       goalsNotifier.shouldFail = true;
-      await tester.enterText(find.byType(TextFormField), '2500');
-      await tap(tester, find.text('Save changes'));
+      await pickNumber(tester, find.text('2000'), 2);
+      await tap(tester, find.text('Save goal'));
       expect(find.text('No internet.'), findsOneWidget);
       expect(find.text('2500'), findsOneWidget);
     });
@@ -351,14 +334,14 @@ void main() {
     testWidgets('edits, then deletes after confirming', (tester) async {
       await open(tester, '/goals', goals: const ListState(items: [waterGoal]));
       await tap(tester, find.text('Water per day'));
-      await tester.enterText(find.byType(TextFormField), '2500');
-      await tap(tester, find.text('Save changes'));
-      expect(find.text('0 of 2,500'), findsOneWidget);
+      await pickNumber(tester, find.text('2000'), 2);
+      await tap(tester, find.text('Save goal'));
+      expect(find.text('0 of 2,500 ml'), findsOneWidget);
 
       await tap(tester, find.text('Water per day'));
       await tap(tester, find.text('Delete goal'));
       await tap(tester, find.text('Delete'));
-      expect(find.text('No goals yet'), findsOneWidget);
+      expect(find.text('Not set. Tap to choose a target.'), findsNWidgets(4));
     });
   });
 
