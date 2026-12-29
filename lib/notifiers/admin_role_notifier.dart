@@ -59,8 +59,9 @@ class RoleNotifier extends Notifier<UserRole> {
     try {
       final row = await supabase
           .from('admins')
-          .select('user_id')
-          .eq('user_id', userId)
+          .select('id')
+          .eq('id', userId)
+          .eq('is_active', true)
           .maybeSingle() // null when the user is not in the table
           .timeout(const Duration(seconds: 5));
 
