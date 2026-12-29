@@ -11,6 +11,7 @@ class ExercisePickCard extends StatelessWidget {
     super.key,
     required this.pick,
     required this.last,
+    this.isHold = false,
     this.onSwap,
   });
 
@@ -19,15 +20,28 @@ class ExercisePickCard extends StatelessWidget {
   /// The same exercise the latest time it was done, or null if never.
   final WorkoutExercise? last;
 
+  /// A hold such as a plank is kept still instead of counted.
+  final bool isHold;
+
   /// Shows a Swap button. Null when there is no other exercise to offer.
   final VoidCallback? onSwap;
 
   String get _note {
     final before = last;
-    if (before == null) return 'New: pick a weight you can control';
-    if (before.weightKg == 0) return 'No added weight';
-    if (pick.weightKg == before.weightKg) return 'Same as last time';
-    return '${formatKg(pick.weightKg - before.weightKg)} kg since last time';
+    if (before == null) {
+      return isHold
+          ? 'New: stop when your form slips'
+          : 'New: pick a weight you can control';
+    }
+    if (pick.weightKg > before.weightKg) {
+      return '${formatKg(pick.weightKg - before.weightKg)} kg since last time';
+    }
+    if (!isHold && pick.reps > before.reps) {
+      return before.weightKg == 0
+          ? 'More reps than last time'
+          : 'Same weight, more reps';
+    }
+    return before.weightKg == 0 ? 'No added weight' : 'Same as last time';
   }
 
   @override
@@ -35,8 +49,11 @@ class ExercisePickCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final muted = textTheme.bodyMedium?.copyWith(color: AppColors.muted);
     final isMore = last != null && pick.weightKg > last!.weightKg;
-    // A new exercise has no weight to show
-    final weight = last == null ? '' : ', ${formatKg(pick.weightKg)} kg';
+    // Without added weight there is nothing to show
+    final weight = pick.weightKg == 0 ? '' : ', ${formatKg(pick.weightKg)} kg';
+    final amount = isHold
+        ? '${pick.sets} holds, as long as your form is good'
+        : '${pick.sets} sets of ${pick.reps} reps';
 
     return AppCard(
       child: Column(
@@ -60,7 +77,7 @@ class ExercisePickCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Text('${pick.sets} sets of ${pick.reps} reps$weight', style: muted),
+          Text('$amount$weight', style: muted),
           const SizedBox(height: 4),
           // An arrow marks a heavier weight
           Row(

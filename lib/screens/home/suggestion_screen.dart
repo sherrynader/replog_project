@@ -6,10 +6,13 @@ import '../../core/app_colors.dart';
 import '../../core/suggestion_rules.dart';
 import '../../models/workout.dart';
 import '../../models/workout_exercise.dart';
+import '../../notifiers/activities_notifier.dart';
+import '../../notifiers/equipment_notifier.dart';
 import '../../notifiers/exercises_notifier.dart';
 import '../../notifiers/profile_notifier.dart';
 import '../../notifiers/workouts_notifier.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/choice_pills.dart';
 import '../../widgets/exercise_pick_card.dart';
 import '../../widgets/muscle_sets_card.dart';
 import '../../widgets/page_header.dart';
@@ -35,7 +38,11 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
   @override
   Widget build(BuildContext context) {
     final workouts = ref.watch(workoutsProvider);
-    final state = combinedState([workouts, ref.watch(exercisesProvider)]);
+    final state = combinedState([
+      workouts,
+      ref.watch(exercisesProvider),
+      ref.watch(activitiesProvider),
+    ]);
 
     return Scaffold(
       body: DataState(
@@ -43,6 +50,7 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
         onRetry: () {
           ref.read(workoutsProvider.notifier).load();
           ref.read(exercisesProvider.notifier).load();
+          ref.read(activitiesProvider.notifier).load();
         },
         child: _buildContent(workouts.items),
       ),
@@ -53,7 +61,8 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
     // Null while loading, which gives the beginner and stay fit numbers
     final profile = ref.watch(profileProvider);
     final sets = recentSets(workouts);
-    final suggested = leastTrainedMuscle(workouts);
+    final cardio = recentCardio(ref.watch(activitiesProvider).items);
+    final suggested = leastTrainedMuscle(workouts, cardio: cardio);
     final muscle = _picked ?? suggested;
     final library = ref.watch(exerciseChoicesProvider);
     final picks = suggestWorkout(
@@ -74,8 +83,9 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
             isNewUser: workouts.isEmpty,
             daysSince: daysSinceTrained(workouts, muscle),
             resting: skippedResting(workouts, muscle),
+            legsRestAfter: legsRestAfter(workouts, cardio),
           )
-        : choiceReason(muscle, sets[muscle]!);
+        : choiceReason(muscle, sets[muscle]!, after: cardio);
 
     return Column(
       children: [
@@ -126,16 +136,49 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
           onSelect: (tapped) => setState(() => _picked = tapped),
         ),
         const SizedBox(height: 12),
-        if (picks.isEmpty) const Text('No exercises to suggest yet.'),
+        _buildPlace(muscle, picks.length),
+        const SizedBox(height: 12),
+        // Full movement matters, and training to failure does not (41843416)
+        if (picks.isNotEmpty)
+          const Padding(
+            padding: EdgeInsets.only(bottom: 12),
+            child: Text(
+              'Use the full movement and stop with a rep or two to spare.',
+            ),
+          ),
         for (final pick in picks)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: ExercisePickCard(
               pick: pick,
               last: lastDone(workouts, pick.exerciseId!),
+              isHold:
+                  exerciseKind(pick.exerciseName, muscle) == ExerciseKind.hold,
               onSwap: onSwap == null ? null : () => onSwap(pick.exerciseId!),
             ),
           ),
+      ],
+    );
+  }
+
+  Widget _buildPlace(String muscle, int count) {
+    final place = ref.watch(equipmentProvider);
+    final note = placeNote(muscle, count, isAtHome: place == 'home');
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ChoicePills(
+          title: 'Where are you training?',
+          choices: const {'gym': 'Gym', 'home': 'Home'},
+          selected: place,
+          onSelect: (chosen) {
+            // Swaps were picked from the other list
+            setState(() => _skipped = const []);
+            ref.read(equipmentProvider.notifier).choose(chosen);
+          },
+        ),
+        if (note != null) Text(note),
       ],
     );
   }

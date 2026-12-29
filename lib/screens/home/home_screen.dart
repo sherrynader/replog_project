@@ -100,7 +100,8 @@ class HomeScreen extends ConsumerWidget {
     List<Workout> workouts,
     int weekMinutes,
   ) {
-    final muscle = leastTrainedMuscle(workouts);
+    final cardio = recentCardio(ref.watch(activitiesProvider).items);
+    final muscle = leastTrainedMuscle(workouts, cardio: cardio);
     final sets = recentSets(workouts)[muscle]!;
     final water = waterToday(ref.watch(waterAmountsProvider));
     final waterTarget = ref.watch(goalTargetProvider(GoalType.dailyWater));
@@ -120,6 +121,7 @@ class HomeScreen extends ConsumerWidget {
             isNewUser: workouts.isEmpty,
             daysSince: daysSinceTrained(workouts, muscle),
             resting: skippedResting(workouts, muscle),
+            legsRestAfter: legsRestAfter(workouts, cardio),
           ),
           onTap: () => context.push('/suggestion'),
         ),

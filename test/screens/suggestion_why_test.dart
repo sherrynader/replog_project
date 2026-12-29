@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:replog/models/exercise.dart' show Exercise;
+import 'package:replog/notifiers/exercises_notifier.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:replog/core/list_state.dart';
 import 'package:replog/core/suggestion_rules.dart';
+import 'package:replog/models/activity.dart';
 import 'package:replog/models/workout.dart';
 import 'package:replog/models/workout_exercise.dart';
 import 'package:replog/screens/home/home_theme.dart';
@@ -12,6 +16,7 @@ import 'package:replog/widgets/muscle_tile.dart';
 
 void main() {
   setUpAll(() => HomeTheme.useGoogleFonts = false);
+  setUp(() => SharedPreferences.setMockInitialValues({}));
 
   Future<void> pump(
     WidgetTester tester, {
@@ -175,15 +180,103 @@ void main() {
       ),
     );
 
-    expect(find.text('2 sets of 10 reps, 32.5 kg'), findsOneWidget);
-    expect(find.text('2.5 kg since last time'), findsOneWidget);
-    expect(find.text('2 sets of 10 reps, 30 kg'), findsOneWidget);
-    expect(find.text('Same as last time'), findsOneWidget);
-    expect(find.text('2 sets of 10 reps, 0 kg'), findsOneWidget);
-    expect(find.text('No added weight'), findsOneWidget);
-    expect(find.text('2 sets of 10 reps'), findsOneWidget);
+    // Squat reached 10 reps, so it gets about 5% more and starts at 8 again
+    expect(find.text('2 sets of 8 reps, 31.5 kg'), findsOneWidget);
+    expect(find.text('1.5 kg since last time'), findsOneWidget);
+    // The lunge did 6 reps, so it keeps the weight and aims for 8
+    expect(find.text('2 sets of 8 reps, 30 kg'), findsOneWidget);
+    expect(find.text('Same weight, more reps'), findsOneWidget);
+    // The leg press had no weight, so only its reps go up
+    expect(find.text('2 sets of 11 reps'), findsOneWidget);
+    expect(find.text('More reps than last time'), findsOneWidget);
+    // The leg curl was never done
+    expect(find.text('2 sets of 8 reps'), findsOneWidget);
     expect(find.text('New: pick a weight you can control'), findsOneWidget);
     expect(find.byIcon(Icons.arrow_upward_rounded), findsOneWidget);
+  });
+
+  testWidgets('holds a plank instead of counting reps', (tester) async {
+    await pump(tester, size: const Size(360, 1600));
+
+    await tester.tap(find.text('Core'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('2 holds, as long as your form is good'), findsOneWidget);
+  });
+
+  testWidgets('Home hides machine exercises, and is remembered', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Widget app() => ProviderScope(
+      key: UniqueKey(),
+      overrides: [
+        ...sampleOverrides(withExercises: false),
+        exercisesProvider.overrideWithBuild(
+          (ref, notifier) => const ListState(
+            items: [
+              Exercise(
+                id: 'a',
+                name: 'Leg press',
+                muscleGroup: 'legs',
+                equipment: 'Leg press machine',
+              ),
+              Exercise(
+                id: 'b',
+                name: 'Walking lunge',
+                muscleGroup: 'legs',
+                equipment: 'Bodyweight',
+              ),
+            ],
+          ),
+        ),
+      ],
+      child: const MaterialApp(home: HomeTheme(child: SuggestionScreen())),
+    );
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    expect(find.text('Leg press'), findsOneWidget);
+
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    expect(find.text('Leg press'), findsNothing);
+    expect(find.text('Walking lunge'), findsOneWidget);
+    expect(
+      find.text('Only 1 leg exercise fits home. Add your own in Exercises.'),
+      findsOneWidget,
+    );
+
+    // A fresh start of the app still has Home chosen
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    expect(find.text('Walking lunge'), findsOneWidget);
+    expect(find.text('Leg press'), findsNothing);
+  });
+
+  testWidgets('a run today moves the suggestion off legs', (tester) async {
+    tester.view.physicalSize = const Size(360, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: sampleOverrides(
+          activities: [
+            Activity(
+              type: ActivityType.run,
+              durationMin: 30,
+              activityDate: DateTime.now(),
+            ),
+          ],
+        ),
+        child: const MaterialApp(home: HomeTheme(child: SuggestionScreen())),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Leg day'), findsNothing);
+    expect(find.textContaining('Legs wait after your run'), findsOneWidget);
   });
 
   testWidgets('tapping a muscle shows its workout, and back', (tester) async {

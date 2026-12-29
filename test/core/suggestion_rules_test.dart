@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:replog/core/suggestion_rules.dart';
+import 'package:replog/models/activity.dart';
 import 'package:replog/models/workout.dart';
 import 'package:replog/models/workout_exercise.dart';
 
@@ -137,15 +138,131 @@ void main() {
   });
 
   test('reps follow the goal and sets follow the level', () {
-    expect(repsForGoal('build_muscle'), 10);
-    expect(repsForGoal('stay_fit'), 12);
-    expect(repsForGoal('lose_weight'), 15);
-    expect(repsForGoal(null), 12);
+    expect(repsForGoal('build_muscle'), 8);
+    expect(repsForGoal('stay_fit'), 10);
+    expect(repsForGoal('lose_weight'), 10);
+    expect(repsForGoal(null), 10);
+    expect(repsForGoal('stay_fit', ExerciseKind.hold), 1);
 
     expect(setsForLevel('beginner'), 2);
     expect(setsForLevel('intermediate'), 3);
-    expect(setsForLevel('advanced'), 4);
+    expect(setsForLevel('advanced'), 3);
     expect(setsForLevel(null), 2);
+  });
+
+  test('tells the kind of each starter exercise from its name', () {
+    ExerciseKind kind(String name, [String muscle = 'chest']) =>
+        exerciseKind(name, muscle);
+
+    expect(kind('Bench press'), ExerciseKind.big);
+    expect(kind('Walking lunge', 'legs'), ExerciseKind.big);
+    expect(kind('Bench dip', 'arms'), ExerciseKind.big);
+    expect(kind('Dumbbell fly'), ExerciseKind.small);
+    expect(kind('Standing calf raise', 'legs'), ExerciseKind.small);
+    expect(kind('Overhead triceps extension', 'arms'), ExerciseKind.small);
+    expect(kind('Hanging knee raise', 'core'), ExerciseKind.core);
+    expect(kind('Plank', 'core'), ExerciseKind.hold);
+    expect(kind('My own move'), ExerciseKind.standard);
+  });
+
+  test('big lifts come first, with a step of about 5%', () {
+    const moves = <ExerciseChoice>[
+      (id: 'a', name: 'Standing calf raise', muscleGroup: 'legs'),
+      (id: 'b', name: 'Squat', muscleGroup: 'legs'),
+    ];
+    final done = Workout(
+      title: 'Test',
+      workoutDate: DateTime(2026, 12, 20),
+      durationMin: 30,
+      exercises: [
+        for (final move in moves)
+          WorkoutExercise(
+            exerciseId: move.id,
+            exerciseName: move.name,
+            muscleGroup: 'legs',
+            sets: 3,
+            reps: 20,
+            weightKg: 20,
+          ),
+      ],
+    );
+
+    final picks = suggestWorkout(
+      workouts: [done],
+      library: moves,
+      muscle: 'legs',
+      level: 'intermediate',
+      now: now,
+    );
+
+    expect(picks.map((p) => p.exerciseName), ['Squat', 'Standing calf raise']);
+    expect(picks.map((p) => p.weightKg), [21, 21]);
+  });
+
+  test('knows what can be done at home, and says when little fits', () {
+    expect(fitsHome('Dumbbells'), true);
+    expect(fitsHome('Bodyweight'), true);
+    expect(fitsHome(''), true);
+    expect(fitsHome('Barbell'), false);
+    expect(fitsHome('Cable machine'), false);
+
+    expect(placeNote('back', 4, isAtHome: false), null);
+    expect(
+      placeNote('back', 1, isAtHome: true),
+      'Only 1 back exercise fits home. Add your own in Exercises.',
+    );
+    expect(
+      placeNote('legs', 0, isAtHome: true),
+      'No leg exercises fit home yet. Add one in Exercises.',
+    );
+  });
+
+  Activity activity(ActivityType type, int day, {int minutes = 30}) {
+    return Activity(
+      type: type,
+      durationMin: minutes,
+      activityDate: DateTime(2026, 12, day),
+    );
+  }
+
+  test('only a long enough run or ride from today counts', () {
+    String? after(List<Activity> done) => recentCardio(done, now: now);
+
+    expect(after([activity(ActivityType.run, 28)]), 'run');
+    expect(after([activity(ActivityType.cycle, 28)]), 'ride');
+    expect(after([activity(ActivityType.run, 27)]), null); // yesterday
+    expect(after([activity(ActivityType.run, 29)]), null); // tomorrow
+    expect(after([activity(ActivityType.run, 28, minutes: 19)]), null);
+    expect(after([activity(ActivityType.walk, 28)]), null);
+    expect(after([activity(ActivityType.swim, 28)]), null);
+  });
+
+  test('a run rests the legs, and the reason says so', () {
+    final done = [
+      workout(DateTime(2026, 12, 24), {
+        'chest': 12,
+        'back': 11,
+        'legs': 2,
+        'shoulders': 12,
+        'arms': 12,
+        'core': 12,
+      }),
+    ];
+
+    expect(leastTrainedMuscle(done, now: now), 'legs');
+    expect(leastTrainedMuscle(done, now: now, cardio: 'run'), 'back');
+    expect(legsRestAfter(done, 'run', now: now), 'run');
+    expect(
+      suggestionReason('back', 11, isNewUser: false, legsRestAfter: 'run'),
+      'Back is next. Legs wait after your run today',
+    );
+    expect(
+      choiceReason('legs', 2, after: 'ride'),
+      'Your choice: 2 leg sets in the last 7 days. '
+      'Your legs may feel weaker after your ride today',
+    );
+    // A new user starts with chest anyway, so there is nothing to explain
+    expect(legsRestAfter([], 'run', now: now), null);
   });
 
   test('finds the latest time, whatever the list order', () {
@@ -159,8 +276,8 @@ void main() {
     expect(lastDone(workouts, 'unknown'), null);
   });
 
-  test('adds 2.5 kg only when sets and reps reached the target', () {
-    WorkoutExercise done({int sets = 3, int reps = 10, double kg = 30}) {
+  test('adds reps first, then about 5% more weight', () {
+    WorkoutExercise done({int sets = 3, int reps = 10, double kg = 40}) {
       return WorkoutExercise(
         exerciseName: 'Squat',
         muscleGroup: 'legs',
@@ -170,11 +287,20 @@ void main() {
       );
     }
 
-    expect(nextWeight(done(), sets: 3, reps: 10), 32.5);
-    expect(nextWeight(done(sets: 2), sets: 3, reps: 10), 30);
-    expect(nextWeight(done(reps: 9), sets: 3, reps: 10), 30);
-    expect(nextWeight(done(kg: 0), sets: 3, reps: 10), 0);
-    expect(nextWeight(null, sets: 3, reps: 10), 0);
+    ({int reps, double weightKg}) next(WorkoutExercise? last) =>
+        nextTarget(last, sets: 3, reps: 8);
+
+    expect(next(null), (reps: 8, weightKg: 0.0));
+    expect(next(done(reps: 8)), (reps: 9, weightKg: 40.0));
+    expect(next(done(reps: 10)), (reps: 8, weightKg: 42.0));
+    // A missed set gets no extra rep and no extra weight
+    expect(next(done(sets: 2)), (reps: 10, weightKg: 40.0));
+    expect(next(done(reps: 5)), (reps: 8, weightKg: 40.0));
+    expect(next(done(reps: 12, kg: 0)), (reps: 13, weightKg: 0.0));
+
+    expect(weightStep(10), 1);
+    expect(weightStep(30), 1.5);
+    expect(weightStep(100), 5);
   });
 
   test('suggests four exercises of the least-trained group', () {
@@ -193,7 +319,7 @@ void main() {
       'chest-4',
     ]);
     expect(picks.first.sets, 3);
-    expect(picks.first.reps, 10);
+    expect(picks.first.reps, 8);
     expect(picks.first.weightKg, 0);
   });
 
@@ -229,7 +355,7 @@ void main() {
     expect(ids(done), ['chest-1', 'chest-2', 'chest-3', 'chest-5']);
   });
 
-  test('keeps two familiar exercises and rotates the other two', () {
+  test('keeps three familiar exercises and changes one', () {
     final done = [
       chestDay(DateTime(2026, 12, 14), [1, 2, 3, 4]),
       chestDay(DateTime(2026, 12, 20), [1, 2, 3, 5]),

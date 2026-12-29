@@ -5,6 +5,7 @@ import '../../core/progress_stats.dart';
 import '../../core/suggestion_rules.dart';
 import '../../models/goal.dart';
 import '../../notifiers/activities_notifier.dart';
+import '../../notifiers/equipment_notifier.dart';
 import '../../notifiers/exercises_notifier.dart';
 import '../../notifiers/goals_notifier.dart';
 import '../../notifiers/water_notifier.dart';
@@ -33,17 +34,19 @@ final goalTargetProvider = Provider.family<double?, GoalType>((ref, type) {
   return null;
 });
 
-/// The exercise library, as the suggestion rules take it.
-final exerciseChoicesProvider = Provider<List<ExerciseChoice>>(
-  (ref) => [
+/// The exercises that can be suggested where the user trains.
+final exerciseChoicesProvider = Provider<List<ExerciseChoice>>((ref) {
+  final isAtHome = ref.watch(equipmentProvider) == 'home';
+  return [
     for (final exercise in ref.watch(exercisesProvider).items)
-      (
-        id: exercise.id!,
-        name: exercise.name,
-        muscleGroup: exercise.muscleGroup,
-      ),
-  ],
-);
+      if (!isAtHome || fitsHome(exercise.equipment))
+        (
+          id: exercise.id!,
+          name: exercise.name,
+          muscleGroup: exercise.muscleGroup,
+        ),
+  ];
+});
 
 /// One state for a screen that needs several lists: loading while any list
 /// has nothing to show yet, then the first error, else ready.

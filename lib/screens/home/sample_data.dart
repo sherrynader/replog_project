@@ -78,6 +78,8 @@ List<Override> sampleOverrides({
   bool withUser = true,
   bool withActivities = true,
   bool withWorkouts = true,
+  bool withExercises = true,
+  List<Activity>? activities,
 }) {
   // Each list is empty for a new user
   ListState<T> list<T>(List<T> items) => ListState(items: isEmpty ? [] : items);
@@ -108,7 +110,7 @@ List<Override> sampleOverrides({
       ),
     if (withActivities)
       activitiesProvider.overrideWithBuild(
-        (ref, notifier) => list([_walk(0, 42), _walk(8, 30)]),
+        (ref, notifier) => list(activities ?? [_walk(0, 42), _walk(8, 30)]),
       ),
     waterLogsProvider.overrideWithBuild(
       (ref, notifier) => list([
@@ -129,19 +131,20 @@ List<Override> sampleOverrides({
         ],
       ),
     ),
-    exercisesProvider.overrideWithBuild(
-      (ref, notifier) => ListState(
-        items: [
-          for (final entry in _names.entries)
-            for (var i = 0; i < entry.value.length; i++)
-              Exercise(
-                id: '${entry.key}-${i + 1}',
-                name: entry.value[i],
-                muscleGroup: entry.key,
-              ),
-        ],
+    if (withExercises)
+      exercisesProvider.overrideWithBuild(
+        (ref, notifier) => ListState(
+          items: [
+            for (final entry in _names.entries)
+              for (var i = 0; i < entry.value.length; i++)
+                Exercise(
+                  id: '${entry.key}-${i + 1}',
+                  name: entry.value[i],
+                  muscleGroup: entry.key,
+                ),
+          ],
+        ),
       ),
-    ),
     weightLogsProvider.overrideWith(
       () => SampleWeightNotifier(isEmpty ? const ListState() : null),
     ),
