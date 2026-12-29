@@ -7,6 +7,7 @@ import 'package:replog/screens/home/home_theme.dart';
 import 'package:replog/screens/home/progress_screen.dart';
 import 'package:replog/screens/home/sample_data.dart';
 import 'package:replog/widgets/home_top.dart';
+import 'package:replog/widgets/suggestion_card.dart';
 import 'package:replog/widgets/week_bar_chart.dart';
 import 'package:replog/widgets/week_strip.dart';
 import 'package:replog/widgets/workout_card.dart';
@@ -104,6 +105,19 @@ void main() {
     for (final label in actions) {
       expect(find.text(label), findsNothing);
     }
+  });
+
+  testWidgets('both suggestions open their own workout', (tester) async {
+    await pump(tester, isEmpty: false);
+    final titles = tester
+        .widgetList<SuggestionCard>(find.byType(SuggestionCard))
+        .map((card) => card.title)
+        .toList();
+    expect(titles.toSet(), hasLength(2));
+
+    await tapAction(tester, titles.last);
+    expect(find.text('Suggested workout'), findsOneWidget);
+    expect(find.text(titles.last), findsOneWidget);
   });
 
   // The letters of the test font are very wide, so these pages need more room

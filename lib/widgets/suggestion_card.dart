@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/app_colors.dart';
 import 'app_card.dart';
 
-/// The ink card on Home that opens the suggested workout.
+/// An ink card on Home that opens a suggested workout.
 class SuggestionCard extends StatelessWidget {
   const SuggestionCard({
     super.key,
@@ -30,7 +30,6 @@ class SuggestionCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Suggested for you', style: small),
                 Text(
                   title,
                   style: textTheme.displaySmall?.copyWith(

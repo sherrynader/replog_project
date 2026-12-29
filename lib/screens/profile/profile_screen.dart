@@ -9,7 +9,6 @@ import '../../models/profile.dart';
 import '../../notifiers/auth_notifier.dart';
 import '../../notifiers/profile_notifier.dart';
 import '../../notifiers/tab_index_notifier.dart';
-import '../../notifiers/theme_notifier.dart';
 import '../../notifiers/weight_notifier.dart';
 import '../../widgets/profile_avatar.dart';
 import '../../widgets/profile_menu_item.dart';
@@ -150,19 +149,6 @@ class ProfileScreen extends ConsumerWidget {
               icon: Icons.flag_rounded,
               label: 'My goals',
               onTap: () => context.push('/goals'),
-            ),
-            SwitchListTile(
-              secondary: const SizedBox(
-                width: 48, // as wide as the icon tiles of the other rows
-                child: Icon(Icons.dark_mode_rounded),
-              ),
-              title: Text(
-                'Dark mode',
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
-              value: ref.watch(themeModeProvider) == ThemeMode.dark,
-              onChanged: (isOn) =>
-                  ref.read(themeModeProvider.notifier).setDark(isOn),
             ),
             ProfileMenuItem(
               icon: Icons.logout_rounded,

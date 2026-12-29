@@ -22,7 +22,10 @@ import 'data_state.dart';
 
 /// Up to 4 exercises for the least-trained muscle group, or the one tapped.
 class SuggestionScreen extends ConsumerStatefulWidget {
-  const SuggestionScreen({super.key});
+  const SuggestionScreen({super.key, this.muscle});
+
+  /// The muscle to open with, or null for the least-trained one.
+  final String? muscle;
 
   @override
   ConsumerState<SuggestionScreen> createState() => _SuggestionScreenState();
@@ -30,7 +33,7 @@ class SuggestionScreen extends ConsumerStatefulWidget {
 
 class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
   /// The tapped muscle, or null to show the suggestion.
-  String? _picked;
+  late String? _picked = widget.muscle;
 
   /// Exercises swapped out on this visit.
   List<String> _skipped = const [];

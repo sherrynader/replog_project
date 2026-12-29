@@ -105,8 +105,9 @@ class HomeScreen extends ConsumerWidget {
     int weekMinutes,
   ) {
     final cardio = recentCardio(ref.watch(activitiesProvider).items);
-    final muscle = leastTrainedMuscle(workouts, cardio: cardio);
-    final sets = recentSets(workouts)[muscle]!;
+    final first = leastTrainedMuscle(workouts, cardio: cardio);
+    final second = leastTrainedMuscle(workouts, cardio: cardio, except: first);
+    final sets = recentSets(workouts);
     final water = waterToday(ref.watch(waterAmountsProvider));
     final waterTarget = ref.watch(goalTargetProvider(GoalType.dailyWater));
 
@@ -117,17 +118,24 @@ class HomeScreen extends ConsumerWidget {
           workoutDates: [for (final item in workouts) item.workoutDate],
         ),
         const SizedBox(height: 12),
+        const SectionTitle(title: 'Suggested for you'),
         SuggestionCard(
-          title: dayTitle(muscle),
+          title: dayTitle(first),
           reason: suggestionReason(
-            muscle,
-            sets,
+            first,
+            sets[first]!,
             isNewUser: workouts.isEmpty,
-            daysSince: daysSinceTrained(workouts, muscle),
-            resting: skippedResting(workouts, muscle),
+            daysSince: daysSinceTrained(workouts, first),
+            resting: skippedResting(workouts, first),
             legsRestAfter: legsRestAfter(workouts, cardio),
           ),
           onTap: () => context.push('/suggestion'),
+        ),
+        const SizedBox(height: 12),
+        SuggestionCard(
+          title: dayTitle(second),
+          reason: 'Another good choice today',
+          onTap: () => context.push('/suggestion', extra: second),
         ),
         const SizedBox(height: 12),
         const SectionTitle(title: 'Today'),

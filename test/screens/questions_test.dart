@@ -14,6 +14,7 @@ import 'package:replog/notifiers/goals_notifier.dart';
 import 'package:replog/notifiers/profile_notifier.dart';
 import 'package:replog/notifiers/weight_notifier.dart';
 import 'package:replog/screens/home/home_theme.dart';
+import 'package:replog/widgets/suggestion_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/fake_account.dart';
@@ -120,16 +121,14 @@ void main() {
 
   Finder field(String label) => find.widgetWithText(TextFormField, label);
 
-  testWidgets('the answers are saved, then the first workout opens', (
-    tester,
-  ) async {
+  testWidgets('the answers are saved, then Home opens', (tester) async {
     await open(tester);
     expect(find.text('What is your goal?'), findsOneWidget);
 
     await answer(tester);
     await tester.enterText(field('Height'), '165');
     await tester.enterText(field('Weight'), '62.5');
-    await tapText(tester, 'See my workout');
+    await tapText(tester, 'Finish');
 
     expect(profiles.saved?.fitnessGoal, 'build_muscle');
     expect(profiles.saved?.level, 'advanced');
@@ -138,15 +137,11 @@ void main() {
     expect(goals.saved.single.type, GoalType.weeklyWorkouts);
     expect(goals.saved.single.target, 4);
     expect(weights.added.single.weightKg, 62.5);
-    expect(find.text('Suggested workout'), findsOneWidget);
+    expect(find.byType(SuggestionCard), findsNWidgets(2));
+    expect(find.text('workouts this week'), findsOneWidget);
 
     final app = tester.element(find.byType(MyApp));
     expect(ProviderScope.containerOf(app).read(equipmentProvider), 'home');
-
-    // Back goes to Home, not to the questions
-    await tester.tap(find.byTooltip('Back').first);
-    await tester.pumpAndSettle();
-    expect(find.text('workouts this week'), findsOneWidget);
   });
 
   testWidgets('Next needs an answer, and Back keeps it', (tester) async {
@@ -169,12 +164,12 @@ void main() {
     await open(tester);
     await answer(tester);
     await tester.enterText(field('Weight'), '20');
-    await tapText(tester, 'See my workout');
+    await tapText(tester, 'Finish');
     expect(find.text('Weight must be from 30 to 300 kg.'), findsOneWidget);
     expect(profiles.saved, null);
 
     await tester.enterText(field('Weight'), '');
-    await tapText(tester, 'See my workout');
+    await tapText(tester, 'Finish');
     expect(profiles.saved?.heightCm, null);
     expect(weights.added, isEmpty);
   });
@@ -187,7 +182,7 @@ void main() {
       saved: const [Goal(id: 'g1', type: GoalType.weeklyWorkouts, target: 2)],
     );
     await answer(tester);
-    await tapText(tester, 'See my workout');
+    await tapText(tester, 'Finish');
 
     expect(goals.saved.single.id, 'g1');
     expect(goals.saved.single.target, 4);
@@ -199,12 +194,12 @@ void main() {
     await open(tester);
     await answer(tester);
     goals.error = 'Could not load goals. Please try again.';
-    await tapText(tester, 'See my workout');
+    await tapText(tester, 'Finish');
     expect(find.text(goals.error!), findsOneWidget);
     expect(profiles.saved, null);
 
     goals.error = null;
-    await tapText(tester, 'See my workout');
+    await tapText(tester, 'Finish');
     expect(profiles.saved?.level, 'advanced');
   });
 
@@ -235,7 +230,7 @@ void main() {
   ) async {
     await open(tester, size: const Size(320, 568), textScale: 2);
     await answer(tester);
-    expect(find.text('See my workout'), findsOneWidget);
+    expect(find.text('Finish'), findsOneWidget);
     expect(tester.takeException(), null);
   });
 }

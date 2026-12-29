@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/app_colors.dart';
 import '../../core/validators.dart';
@@ -168,15 +167,9 @@ class _QuestionsScreenState extends ConsumerState<QuestionsScreen> {
       _error = null;
     });
 
-    // AuthGate removes this screen after the save, so keep the router
-    final router = GoRouter.of(context);
+    // After the save, AuthGate shows Home instead of this screen
     final error = await _save();
-
-    if (error == null) {
-      router.push('/suggestion'); // the first workout made for this user
-      return;
-    }
-    if (!mounted) return;
+    if (error == null || !mounted) return;
     setState(() {
       _isBusy = false;
       _error = error;
@@ -407,7 +400,7 @@ class _QuestionsScreenState extends ConsumerState<QuestionsScreen> {
       children: [
         if (_isLastStep)
           SubmitButton(
-            label: 'See my workout',
+            label: 'Finish',
             isBusy: _isBusy,
             error: _error,
             onPressed: _finish,

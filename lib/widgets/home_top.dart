@@ -6,6 +6,7 @@ import '../core/progress_stats.dart';
 import '../screens/home/home_header.dart';
 import 'card_link.dart';
 import 'progress_ring.dart';
+import 'theme_button.dart';
 
 /// The blue block on Home: greeting, this week's workouts and the goal ring.
 class HomeTop extends StatelessWidget {
@@ -71,6 +72,8 @@ class HomeTop extends StatelessWidget {
                   ],
                 ),
               ),
+              const ThemeButton(),
+              const SizedBox(width: 8),
               CircleAvatar(
                 backgroundColor: white,
                 child: name.isEmpty

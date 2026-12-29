@@ -107,7 +107,9 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: '/suggestion',
-      builder: (context, state) => const HomeTheme(child: SuggestionScreen()),
+      // The muscle of the tapped suggestion, or null for the best one
+      builder: (context, state) =>
+          HomeTheme(child: SuggestionScreen(muscle: state.extra as String?)),
     ),
 
     // Admin Portal. The four admin tabs sit inside / too (see AdminShell).

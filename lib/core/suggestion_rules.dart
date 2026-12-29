@@ -220,10 +220,12 @@ List<String> skippedResting(
 /// The rested muscle group with the fewest recent sets. A tie goes to the one
 /// that has rested longest, then to the first in the list. When every muscle
 /// is resting, all of them are compared. After [cardio], legs are left out.
+/// [except] is left out too, which gives the second best muscle.
 String leastTrainedMuscle(
   List<Workout> workouts, {
   DateTime? now,
   String? cardio,
+  String? except,
 }) {
   final sets = recentSets(workouts, now: now);
 
@@ -235,7 +237,7 @@ String leastTrainedMuscle(
 
   final fresh = [
     for (final muscle in muscleGroups)
-      if (cardio == null || muscle != 'legs') muscle,
+      if (muscle != except && (cardio == null || muscle != 'legs')) muscle,
   ];
   final rested = [
     for (final muscle in fresh)
