@@ -27,6 +27,7 @@ import '../../widgets/week_chart_section.dart';
 import '../../widgets/weight_trend_card.dart';
 import 'dashboard_data.dart';
 import 'data_state.dart';
+import 'weight_history_sheet.dart';
 import 'weight_entry_sheet.dart';
 
 /// Six weeks of workouts and minutes, the weights and the best lifts.
@@ -66,7 +67,11 @@ class ProgressScreen extends ConsumerWidget {
       body: StatusBarColor(
         color: AppColors.ink,
         child: showsSaved
-            ? SavedWeightsView(weights: weights, onRetry: () => _reload(ref))
+            ? SavedWeightsView(
+                weights: weights,
+                onRetry: () => _reload(ref),
+                onSeeAll: () => showWeightHistorySheet(context, canEdit: false),
+              )
             : DataState(
                 state: state,
                 onRetry: () => _reload(ref),
@@ -182,6 +187,7 @@ class ProgressScreen extends ConsumerWidget {
                 ),
             ],
             onRowTap: (index) => showWeightEntrySheet(context, weights[index]),
+            onSeeAll: () => showWeightHistorySheet(context),
           ),
         ],
         const SizedBox(height: 12),

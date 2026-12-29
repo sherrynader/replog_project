@@ -15,12 +15,14 @@ class SavedWeightsView extends StatelessWidget {
     super.key,
     required this.weights,
     required this.onRetry,
+    required this.onSeeAll,
   });
 
   /// Newest first.
   final List<WeightLog> weights;
 
   final VoidCallback onRetry;
+  final VoidCallback onSeeAll;
 
   @override
   Widget build(BuildContext context) {
@@ -52,6 +54,7 @@ class SavedWeightsView extends StatelessWidget {
               const SizedBox(height: 12),
               StatList(
                 title: 'Weights',
+                onSeeAll: onSeeAll,
                 rows: [
                   for (final log in weights)
                     StatRow(

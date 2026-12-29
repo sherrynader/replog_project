@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/sample_data.dart';
 
+import 'package:replog/models/weight_log.dart';
 import 'package:replog/notifiers/weight_notifier.dart';
 import 'package:replog/screens/home/home_theme.dart';
 import 'package:replog/screens/home/progress_screen.dart';
@@ -166,5 +167,60 @@ void main() {
     expect(find.text('Could not load.'), findsOneWidget);
     // The weights stay on screen
     await tester.scrollUntilVisible(find.text('62.5 kg'), 200);
+  });
+
+  /// Opens Progress with [days] weights and taps "See all".
+  Future<void> openHistory(WidgetTester tester, int days) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: sampleOverrides(),
+        child: const MaterialApp(home: ProgressScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final notifier = ProviderScope.containerOf(
+      tester.element(find.byType(ProgressScreen)),
+    ).read(weightLogsProvider.notifier);
+    for (var i = 1; i <= days - 3; i++) {
+      await notifier.addItem(
+        WeightLog(weightKg: 70, logDate: DateTime(2026, 11, 1 - i)),
+      );
+    }
+    await tester.pumpAndSettle();
+    final button = find.text('See all $days');
+    await tester.scrollUntilVisible(button, 200);
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('See all opens the history, building only what shows', (
+    tester,
+  ) async {
+    await openHistory(tester, 200);
+
+    expect(find.text('Weight history'), findsOneWidget);
+    // 200 weights, but only the rows near the screen exist
+    final rows = find.byType(ListTile).evaluate().length;
+    expect(rows, greaterThan(3));
+    expect(rows, lessThan(30));
+  });
+
+  testWidgets('a weight tapped in the history opens for editing', (
+    tester,
+  ) async {
+    await openHistory(tester, 6);
+
+    await tester.tap(find.widgetWithText(ListTile, '26 Dec 2026'));
+    await tester.pumpAndSettle();
+    expect(find.text('Weight history'), findsNothing);
+    expect(find.text('Edit weight'), findsOneWidget);
+
+    await save(tester, '60');
+    expect(find.text('Weight saved.'), findsOneWidget);
   });
 }
