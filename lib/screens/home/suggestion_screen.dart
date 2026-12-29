@@ -35,6 +35,24 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
   /// Exercises swapped out on this visit.
   List<String> _skipped = const [];
 
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Shows the tapped muscle's exercises, which are back at the top.
+  void _pick(String muscle) {
+    setState(() => _picked = muscle);
+    _scroll.animateTo(
+      0,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final workouts = ref.watch(workoutsProvider);
@@ -92,6 +110,7 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
         Expanded(
           // The header scrolls too, so large text never runs out of room
           child: ListView(
+            controller: _scroll,
             padding: EdgeInsets.zero,
             children: [
               _buildHeader(muscle, reason),
@@ -129,23 +148,9 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MuscleSetsCard(
-          sets: sets,
-          suggested: suggested,
-          selected: muscle,
-          onSelect: (tapped) => setState(() => _picked = tapped),
-        ),
-        const SizedBox(height: 12),
+        // The workout comes first: it is what the user opened the screen for
         _buildPlace(muscle, picks.length),
         const SizedBox(height: 12),
-        // Full movement matters, and training to failure does not (41843416)
-        if (picks.isNotEmpty)
-          const Padding(
-            padding: EdgeInsets.only(bottom: 12),
-            child: Text(
-              'Use the full movement and stop with a rep or two to spare.',
-            ),
-          ),
         for (final pick in picks)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
@@ -157,6 +162,20 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
               onSwap: onSwap == null ? null : () => onSwap(pick.exerciseId!),
             ),
           ),
+        // Full movement matters, and training to failure does not (41843416)
+        if (picks.isNotEmpty)
+          const Padding(
+            padding: EdgeInsets.only(bottom: 12),
+            child: Text(
+              'Use the full movement and stop with a rep or two to spare.',
+            ),
+          ),
+        MuscleSetsCard(
+          sets: sets,
+          suggested: suggested,
+          selected: muscle,
+          onSelect: _pick,
+        ),
       ],
     );
   }

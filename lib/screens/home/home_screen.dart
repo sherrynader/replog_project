@@ -128,7 +128,7 @@ class HomeScreen extends ConsumerWidget {
         const SizedBox(height: 12),
         TodayNumbers(
           waterMl: water,
-          waterShare: waterTarget == null ? null : water / waterTarget,
+          waterTarget: waterTarget?.round(),
           minutes: activeMinutesToday(
             workouts,
             ref.watch(activityMinutesProvider),

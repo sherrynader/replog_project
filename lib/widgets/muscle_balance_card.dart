@@ -6,11 +6,11 @@ import '../core/suggestion_rules.dart';
 import 'app_card.dart';
 import 'muscle_radar.dart';
 
-/// Which muscles got the most sets in the last 30 days.
+/// Which muscles got the most sets in the last 7 days.
 class MuscleBalanceCard extends StatelessWidget {
   const MuscleBalanceCard({super.key, required this.sets});
 
-  /// Sets by muscle group over 30 days, as recentSets() returns them.
+  /// Sets by muscle group over 7 days, as recentSets() returns them.
   final Map<String, int> sets;
 
   /// The chart in words, for screen readers.
@@ -18,7 +18,7 @@ class MuscleBalanceCard extends StatelessWidget {
     final parts = [
       for (final muscle in muscleGroups) '$muscle ${sets[muscle] ?? 0}',
     ];
-    return 'Muscle balance, sets in 30 days: ${parts.join(', ')}';
+    return 'Muscle balance, sets in the last 7 days: ${parts.join(', ')}';
   }
 
   @override
@@ -36,7 +36,7 @@ class MuscleBalanceCard extends StatelessWidget {
           if (busiest == 0)
             const Text('Record a workout to see your balance.')
           else ...[
-            Text('Sets in 30 days. Outer ring: $most'),
+            Text('Sets in the last 7 days. Outer ring: $most'),
             LayoutBuilder(
               builder: (context, box) => Center(
                 child: Semantics(

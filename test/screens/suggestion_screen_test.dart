@@ -255,10 +255,21 @@ void main() {
     expect(find.textContaining('Legs wait after your run'), findsOneWidget);
   });
 
+  testWidgets('shows the exercises before the muscle grid', (tester) async {
+    await pump(tester, size: const Size(375, 812));
+    await tester.pumpAndSettle();
+
+    // The first exercise is on screen without scrolling
+    expect(find.text('Squat'), findsOneWidget);
+    expect(tester.getTopLeft(find.text('Squat')).dy, lessThan(600));
+  });
+
   testWidgets('tapping a muscle shows its workout, and back', (tester) async {
     final handle = tester.ensureSemantics();
     await pump(tester, size: const Size(360, 1200));
 
+    await tester.ensureVisible(find.text('Chest'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Chest'));
     await tester.pumpAndSettle();
     expect(find.text('Chest day'), findsOneWidget);
@@ -275,6 +286,8 @@ void main() {
       isSemantics(isSelected: true, isButton: true, hasTapAction: true),
     );
 
+    await tester.ensureVisible(find.text('Legs'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Legs'));
     await tester.pumpAndSettle();
     expect(find.text('Leg day'), findsOneWidget);

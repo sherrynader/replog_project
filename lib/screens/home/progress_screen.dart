@@ -18,7 +18,6 @@ import '../../widgets/app_card.dart';
 import '../../widgets/minutes_card.dart';
 import '../../widgets/muscle_balance_card.dart';
 import '../../widgets/page_header.dart';
-import '../../widgets/progress_highlights.dart';
 import '../../widgets/stat_list.dart';
 import '../../widgets/target_weight_card.dart';
 import '../../widgets/week_chart_section.dart';
@@ -90,7 +89,7 @@ class ProgressScreen extends ConsumerWidget {
                   goal,
                   weights,
                   lifts,
-                  recentSets(workouts, days: 30),
+                  recentSets(workouts),
                   ref.watch(goalTargetProvider(GoalType.targetWeight)),
                 ),
               ),
@@ -129,8 +128,6 @@ class ProgressScreen extends ConsumerWidget {
             style: Theme.of(context).textTheme.titleLarge,
           ),
         ),
-        const SizedBox(height: 12),
-        ProgressHighlights(weights: weights, lifts: lifts),
         const SizedBox(height: 12),
         WeightTrendCard(weights: weights),
         const SizedBox(height: 12),

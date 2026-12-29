@@ -76,6 +76,12 @@ void main() {
     expect(find.textContaining('min this week'), findsNothing);
   });
 
+  testWidgets('the water bar says what it fills towards', (tester) async {
+    await pump(tester, isEmpty: false);
+
+    expect(find.text('of 2000 ml today'), findsOneWidget);
+  });
+
   testWidgets('the week strip does not cover the streak', (tester) async {
     await pump(tester, isEmpty: false, size: const Size(320, 640));
 

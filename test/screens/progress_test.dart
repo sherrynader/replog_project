@@ -42,6 +42,14 @@ void main() {
     expect(find.text('Personal records'), findsOneWidget);
   });
 
+  testWidgets('says the weight change once, with the trend', (tester) async {
+    await pump(tester);
+
+    await tester.scrollUntilVisible(find.text('Weight trend'), 150);
+    expect(find.text('7-day average: 62.5 kg'), findsOneWidget);
+    expect(find.text('Down 1.5 kg since 1 Dec 2026'), findsOneWidget);
+  });
+
   testWidgets('draws the goal line only when there is a goal', (tester) async {
     await pump(tester);
     expect(find.text('Workouts per week. Line: goal of 4'), findsOneWidget);
@@ -121,7 +129,10 @@ void main() {
     expect(distance('chest'), closeTo(radius, 0.1)); // the most sets
     expect(distance('back'), closeTo(radius / 2, 0.1));
     expect(distance('legs'), closeTo(0, 0.1));
-    expect(find.text('Sets in 30 days. Outer ring: 20'), findsOneWidget);
+    expect(
+      find.text('Sets in the last 7 days. Outer ring: 20'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the radar asks for a workout when there is nothing', (

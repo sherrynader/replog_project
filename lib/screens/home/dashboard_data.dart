@@ -40,12 +40,12 @@ final exerciseChoicesProvider = Provider<List<ExerciseChoice>>((ref) {
   return [
     for (final exercise in ref.watch(exercisesProvider).items)
       if (!isAtHome || fitsHome(exercise.equipment))
-      if (!exercise.isArchived)
-        (
-          id: exercise.id!,
-          name: exercise.name,
-          muscleGroup: exercise.muscleGroup,
-        ),
+        if (!exercise.isArchived)
+          (
+            id: exercise.id!,
+            name: exercise.name,
+            muscleGroup: exercise.muscleGroup,
+          ),
   ];
 });
 

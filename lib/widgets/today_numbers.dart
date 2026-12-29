@@ -11,7 +11,7 @@ class TodayNumbers extends StatelessWidget {
   const TodayNumbers({
     super.key,
     required this.waterMl,
-    required this.waterShare,
+    required this.waterTarget,
     required this.minutes,
     required this.weekMinutes,
     required this.weekTarget,
@@ -22,8 +22,8 @@ class TodayNumbers extends StatelessWidget {
   final int waterMl;
   final int minutes;
 
-  /// How full the water bar is, from 0 to 1. Null without a water goal.
-  final double? waterShare;
+  /// The daily water goal in ml, or null without one.
+  final int? waterTarget;
 
   final int weekMinutes;
 
@@ -40,6 +40,24 @@ class TodayNumbers extends StatelessWidget {
       backgroundColor: AppColors.surface,
       minHeight: 6,
       borderRadius: BorderRadius.circular(3),
+    );
+  }
+
+  /// Today's water against the goal, as a bar and in words.
+  Widget? _water(BuildContext context) {
+    final target = waterTarget;
+    if (target == null) return null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _bar(waterMl / target, AppColors.teal),
+        const SizedBox(height: 4),
+        Text(
+          'of $target ml today',
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+      ],
     );
   }
 
@@ -84,9 +102,7 @@ class TodayNumbers extends StatelessWidget {
                       color: AppColors.ink,
                       onTap: onAddWater,
                     )
-                  : waterShare == null
-                  ? null
-                  : _bar(waterShare!, AppColors.teal),
+                  : _water(context),
             ),
           ),
           const SizedBox(width: 12),

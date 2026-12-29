@@ -71,6 +71,9 @@ void main() {
     expect(tester.takeException(), null);
 
     await pump(tester, const ProgressScreen(), const ListState());
+    // No weight yet, so nothing claims to be 0 kg
+    expect(find.text('Add a weight to see your trend.'), findsOneWidget);
+    expect(find.text('0 kg'), findsNothing);
     await tester.scrollUntilVisible(
       find.text('Record a workout with weights to see these.'),
       200,
