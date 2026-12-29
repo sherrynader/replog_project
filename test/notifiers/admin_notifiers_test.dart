@@ -51,7 +51,7 @@ void main() {
     'admins' =>
       isAdmin
           ? [
-              {'user_id': 'u1'},
+              {'id': 'u1'},
             ]
           : <Object>[],
     'admin_users' => [
