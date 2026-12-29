@@ -7,7 +7,7 @@ const GEMINI_URL =
   "https://generativelanguage.googleapis.com/v1beta/models/gemini-helium:generateContent";
 
 // The role and the limits of the coach
-const RULES = `You are the fitness coach inside the app MoveMate.
+const RULES = `You are the fitness coach inside the app RepLog.
 - Only talk about exercise, water, food, sleep, healthy habits and the user's progress.
 - If the question is about anything else, politely say that you are a fitness coach.
 - Use the user's data below when it helps. Never invent data that is not there.

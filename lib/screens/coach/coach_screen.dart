@@ -48,7 +48,7 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
     final error = chat.error;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Column(
         children: [
           TopHeader(
@@ -75,7 +75,9 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
               child: Text(
                 error,
-                style: textTheme.bodyMedium?.copyWith(color: AppColors.error),
+                style: textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.error,
+                ),
               ),
             ),
           _buildInput(textTheme, chat.isLoading),
@@ -132,7 +134,7 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
                 hintText: 'Ask a question',
                 counterText: '', // hides 0/500
                 filled: true,
-                fillColor: AppColors.surface,
+                fillColor: Theme.of(context).colorScheme.surface,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
                   borderSide: BorderSide.none,

@@ -102,7 +102,9 @@ class ActivityScreen extends ConsumerWidget {
             Expanded(
               child: Text(
                 'Ask the AI Coach',
-                style: Theme.of(context).textTheme.bodyLarge,
+                // The card stays light in dark mode, so its text stays dark
+                style: Theme.of(context).textTheme.bodyLarge
+                    ?.copyWith(color: AppColors.ink),
               ),
             ),
             const Icon(Icons.chevron_right_rounded, color: AppColors.ink),

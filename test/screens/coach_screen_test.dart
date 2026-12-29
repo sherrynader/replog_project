@@ -6,10 +6,12 @@ import 'package:replog/core/app_router.dart';
 import 'package:replog/core/list_state.dart';
 import 'package:replog/models/chat_message.dart';
 import 'package:replog/notifiers/coach_notifier.dart';
+import 'package:replog/screens/coach/coach_screen.dart';
 import 'package:replog/screens/home/home_theme.dart';
-import 'package:replog/screens/home/sample_data.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/logged_in.dart';
+import '../helpers/sample_data.dart';
 
 /// Answers without the internet.
 class FakeCoach extends CoachNotifier {
@@ -37,7 +39,12 @@ void main() {
 
   late FakeCoach coach;
 
-  Future<void> open(WidgetTester tester, {double textScale = 1}) async {
+  Future<void> open(
+    WidgetTester tester, {
+    double textScale = 1,
+    bool isDark = false,
+  }) async {
+    SharedPreferences.setMockInitialValues({'dark_mode': isDark});
     tester.view.physicalSize = const Size(360, 640);
     tester.view.devicePixelRatio = 1;
     tester.platformDispatcher.textScaleFactorTestValue = textScale;
@@ -94,6 +101,23 @@ void main() {
 
     expect(find.text('The coach is busy.'), findsOneWidget);
     expect(find.text('How am I doing?'), findsOneWidget);
+  });
+
+  testWidgets('is easy to read in dark mode', (tester) async {
+    await open(tester, isDark: true);
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+
+    await tester.enterText(find.byType(TextField), 'How am I doing?');
+    await tester.tap(find.byTooltip('Send'));
+    await tester.pumpAndSettle();
+    final screen = tester.element(find.byType(CoachScreen));
+    expect(Theme.of(screen).brightness, Brightness.dark);
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+
+    // The card on the Activity tab
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
   });
 
   testWidgets('is accessible and fits with large text', (tester) async {
