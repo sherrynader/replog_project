@@ -3,17 +3,28 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:replog/app.dart';
 import 'package:replog/core/app_router.dart';
+import 'package:replog/notifiers/auth_notifier.dart';
 import 'package:replog/screens/home/home_theme.dart';
+import 'package:replog/screens/home/sample_data.dart';
 
 import '../helpers/logged_in.dart';
 
 void main() {
   setUpAll(() => HomeTheme.useGoogleFonts = false);
 
-  Future<void> pumpApp(WidgetTester tester) async {
+  Future<void> pumpApp(WidgetTester tester, {bool hasData = false}) async {
     appRouter.go('/');
     await tester.pumpWidget(
-      ProviderScope(overrides: loggedIn, child: const MyApp()),
+      ProviderScope(
+        // With data, the made-up user and their goal and level come along
+        overrides: hasData
+            ? [
+                authProvider.overrideWithBuild((ref, notifier) => 'preview'),
+                ...sampleOverrides(),
+              ]
+            : loggedIn,
+        child: const MyApp(),
+      ),
     );
     await tester.pumpAndSettle();
   }
@@ -79,7 +90,7 @@ void main() {
   });
 
   testWidgets('Home opens progress and the weight sheet', (tester) async {
-    await pumpApp(tester);
+    await pumpApp(tester, hasData: true);
 
     await tester.scrollUntilVisible(find.text('See progress'), 200);
     await tester.tap(find.text('See progress'));
@@ -92,7 +103,7 @@ void main() {
   });
 
   testWidgets('Home opens the suggested workout', (tester) async {
-    await pumpApp(tester);
+    await pumpApp(tester, hasData: true);
 
     await tester.tap(find.text('Leg day'));
     await tester.pumpAndSettle();

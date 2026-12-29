@@ -6,9 +6,13 @@ import '../../core/app_colors.dart';
 import '../../core/app_dates.dart';
 import '../../core/progress_stats.dart';
 import '../../core/suggestion_rules.dart';
+import '../../models/goal.dart';
 import '../../models/weight_log.dart';
 import '../../models/workout.dart';
+import '../../notifiers/activities_notifier.dart';
+import '../../notifiers/goals_notifier.dart';
 import '../../notifiers/weight_notifier.dart';
+import '../../notifiers/workouts_notifier.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/minutes_card.dart';
@@ -20,8 +24,8 @@ import '../../widgets/stat_list.dart';
 import '../../widgets/target_weight_card.dart';
 import '../../widgets/week_chart_section.dart';
 import '../../widgets/weight_trend_card.dart';
+import 'dashboard_data.dart';
 import 'data_state.dart';
-import 'sample_data.dart';
 import 'weight_entry_sheet.dart';
 
 /// Six weeks of workouts and minutes, the weights and the best lifts.
@@ -30,15 +34,28 @@ class ProgressScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(sampleWorkoutsProvider);
+    final workouts = ref.watch(workoutsProvider);
+    final state = combinedState([
+      workouts,
+      ref.watch(activitiesProvider),
+      ref.watch(weightLogsProvider),
+      ref.watch(goalsProvider),
+    ]);
 
     return Scaffold(
       body: DataState(
         state: state,
-        onRetry: () => ref.invalidate(sampleWorkoutsProvider),
-        child: _buildContent(context, ref, state.items),
+        onRetry: () => _reload(ref),
+        child: _buildContent(context, ref, workouts.items),
       ),
     );
+  }
+
+  void _reload(WidgetRef ref) {
+    ref.read(workoutsProvider.notifier).load();
+    ref.read(activitiesProvider.notifier).load();
+    ref.read(weightLogsProvider.notifier).load();
+    ref.read(goalsProvider.notifier).load();
   }
 
   Widget _buildContent(
@@ -46,10 +63,12 @@ class ProgressScreen extends ConsumerWidget {
     WidgetRef ref,
     List<Workout> workouts,
   ) {
-    final weeks = weeklyStats(workouts, ref.watch(sampleActivitiesProvider));
+    final weeks = weeklyStats(workouts, ref.watch(activityMinutesProvider));
     final weights = ref.watch(weightLogsProvider).items;
     final lifts = bestLifts(workouts);
-    final goal = ref.watch(sampleGoalProvider);
+    final goal = ref
+        .watch(goalTargetProvider(GoalType.weeklyWorkouts))
+        ?.round();
 
     return Column(
       children: [
@@ -73,7 +92,7 @@ class ProgressScreen extends ConsumerWidget {
                   weights,
                   lifts,
                   recentSets(workouts, days: 30),
-                  ref.watch(sampleTargetWeightProvider),
+                  ref.watch(goalTargetProvider(GoalType.targetWeight)),
                 ),
               ),
             ],

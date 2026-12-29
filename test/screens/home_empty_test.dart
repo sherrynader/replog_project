@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:replog/app.dart';
 import 'package:replog/core/app_router.dart';
-import 'package:replog/core/list_state.dart';
 import 'package:replog/screens/home/home_theme.dart';
 import 'package:replog/screens/home/sample_data.dart';
 import 'package:replog/widgets/week_strip.dart';
@@ -37,12 +36,7 @@ void main() {
       ProviderScope(
         overrides: [
           ...loggedIn,
-          if (isEmpty) ...[
-            sampleWorkoutsProvider.overrideWithValue(const ListState()),
-            sampleActivitiesProvider.overrideWithValue(const []),
-            sampleWaterProvider.overrideWithValue(const []),
-            sampleGoalProvider.overrideWithValue(null),
-          ],
+          ...sampleOverrides(isEmpty: isEmpty, withUser: false),
         ],
         child: const MyApp(),
       ),

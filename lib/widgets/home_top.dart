@@ -32,6 +32,13 @@ class HomeTop extends StatelessWidget {
   final double height;
   final VoidCallback onSetGoal;
 
+  /// The name is empty until the profile has loaded.
+  String get _greeting {
+    final hello = isBack ? 'Welcome back' : 'Hi';
+    if (name.isEmpty) return isBack ? hello : '$hello there';
+    return isBack ? '$hello, $name' : '$hello $name';
+  }
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -57,7 +64,7 @@ class HomeTop extends StatelessWidget {
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        isBack ? 'Welcome back, $name' : 'Hi $name',
+                        _greeting,
                         style: textTheme.titleLarge?.copyWith(color: white),
                       ),
                     ),
@@ -66,10 +73,9 @@ class HomeTop extends StatelessWidget {
               ),
               CircleAvatar(
                 backgroundColor: white,
-                child: Text(
-                  name.isEmpty ? '' : name[0],
-                  style: textTheme.titleLarge,
-                ),
+                child: name.isEmpty
+                    ? const Icon(Icons.person_rounded, color: AppColors.ink)
+                    : Text(name[0], style: textTheme.titleLarge),
               ),
             ],
           ),

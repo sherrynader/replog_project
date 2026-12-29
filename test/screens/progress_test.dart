@@ -25,7 +25,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [sampleGoalProvider.overrideWithValue(goal)],
+        overrides: sampleOverrides(goal: goal),
         child: const MaterialApp(home: HomeTheme(child: ProgressScreen())),
       ),
     );
@@ -112,9 +112,7 @@ void main() {
     expect(find.text('30 kg'), findsNWidgets(3));
   });
 
-  testWidgets('the radar puts each dot as far out as its sets', (
-    tester,
-  ) async {
+  testWidgets('the radar puts each dot as far out as its sets', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -141,7 +139,9 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: MuscleBalanceCard(sets: {}))),
+      const MaterialApp(
+        home: Scaffold(body: MuscleBalanceCard(sets: {})),
+      ),
     );
 
     expect(find.byType(MuscleRadar), findsNothing);

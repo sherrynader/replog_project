@@ -1,68 +1,129 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/app_dates.dart';
 import '../core/list_state.dart';
 import '../models/weight_log.dart';
+import 'auth_notifier.dart';
 
 final weightLogsProvider =
     NotifierProvider<WeightNotifier, ListState<WeightLog>>(WeightNotifier.new);
 
-/// Holds the user's weight entries, newest first, one for each day.
-/// addItem, editItem and deleteItem return true when they succeed. When they
-/// fail, the message for the user is in state.error.
+/// Holds the user's weight entries, newest first, one for each day, and does
+/// every Supabase operation on them. addItem, editItem and deleteItem return
+/// true when they succeed. When they fail, the message for the user is in
+/// state.error.
 class WeightNotifier extends Notifier<ListState<WeightLog>> {
-  // Numbers new entries until the database does it.
-  int _nextId = 4;
+  String? _userId;
+
+  // Tests replace this with a client that talks to a fake server.
+  @protected
+  SupabaseClient get supabase => Supabase.instance.client;
 
   @override
   ListState<WeightLog> build() {
-    // Made-up entries until the weight_logs table is connected.
-    // TODO: watch currentUserIdProvider (Member 1) before using real data.
-    return ListState(
-      items: [
-        WeightLog(id: '3', weightKg: 62.5, logDate: DateTime(2026, 12, 26)),
-        WeightLog(id: '2', weightKg: 63, logDate: DateTime(2026, 12, 12)),
-        WeightLog(id: '1', weightKg: 64, logDate: DateTime(2026, 12, 1)),
-      ],
-    );
+    // build() runs again when the user changes, so the old list is dropped.
+    _userId = ref.watch(currentUserIdProvider);
+
+    if (_userId == null) {
+      return const ListState(); // logged out
+    }
+
+    // Start loading right after build() has returned the first state.
+    Future.microtask(load);
+    return const ListState(isLoading: true);
+  }
+
+  /// Loads the weights, newest first.
+  Future<void> load() async {
+    final userId = _userId;
+    if (!ref.mounted || userId == null) return;
+
+    state = ListState(items: state.items, isLoading: true);
+
+    try {
+      final rows = await supabase
+          .from('weight_logs')
+          .select()
+          .eq('user_id', userId)
+          .order('log_date', ascending: false);
+
+      // Ignore the answer if another user logged in while we waited.
+      if (!_isCurrentUser(userId)) return;
+      state = ListState(
+        items: [for (final row in rows) WeightLog.fromMap(row)],
+      );
+    } catch (error) {
+      debugPrint('Loading weights failed: $error');
+      _showError(userId, 'Could not load your weights. Check your internet.');
+    }
   }
 
   Future<bool> addItem(WeightLog log) async {
     if (!_isValid(log)) return false;
 
-    // Saving a day again changes that day's entry, so its id is kept
+    // Saving a day again changes that day's row instead of adding another
     final same = entryOn(state.items, log.logDate);
-    final saved = WeightLog(
-      id: same?.id ?? '${_nextId++}',
-      weightKg: log.weightKg,
-      logDate: log.logDate,
-    );
-    _show([...state.items.where((item) => item.id != saved.id), saved]);
-    return true;
+
+    return _save('Could not save your weight. Please try again.', () async {
+      if (same == null) {
+        await supabase.from('weight_logs').insert(log.toMap());
+      } else {
+        await _update(same.id!, log);
+      }
+    });
   }
 
   Future<bool> editItem(WeightLog log) async {
     if (!_isValid(log)) return false;
 
-    if (!state.items.any((item) => item.id == log.id)) {
-      state = ListState(
-        items: state.items,
-        error: 'This weight could not be found.',
-      );
+    // Moving an entry onto another day replaces what that day had
+    final replaced = [
+      for (final item in state.items)
+        if (item.id != log.id && isToday(item.logDate, now: log.logDate)) item,
+    ];
+
+    return _save('Could not save your changes. Please try again.', () async {
+      // The edit goes first, so a failure cannot lose the other entry
+      await _update(log.id!, log);
+      for (final item in replaced) {
+        await supabase.from('weight_logs').delete().eq('id', item.id!);
+      }
+    });
+  }
+
+  Future<bool> deleteItem(String id) {
+    return _save('Could not delete the weight. Please try again.', () async {
+      await supabase.from('weight_logs').delete().eq('id', id);
+    });
+  }
+
+  /// single() fails if no row was updated.
+  Future<void> _update(String id, WeightLog log) async {
+    await supabase
+        .from('weight_logs')
+        .update(log.toMap())
+        .eq('id', id)
+        .select('id')
+        .single();
+  }
+
+  /// Does one [change], then loads the list again so every screen is up to
+  /// date. Keeps the list and shows [message] when the change fails.
+  Future<bool> _save(String message, Future<void> Function() change) async {
+    final userId = _userId;
+    if (userId == null) return false;
+
+    try {
+      await change();
+    } catch (error) {
+      debugPrint('Changing weights failed: $error');
+      _showError(userId, message);
       return false;
     }
 
-    // Moving an entry onto another day replaces what that day had
-    _show([
-      for (final item in state.items)
-        if (item.id != log.id && !isToday(item.logDate, now: log.logDate)) item,
-      log,
-    ]);
-    return true;
-  }
-
-  Future<bool> deleteItem(String id) async {
-    _show(state.items.where((item) => item.id != id).toList());
+    await load();
     return true;
   }
 
@@ -70,14 +131,16 @@ class WeightNotifier extends Notifier<ListState<WeightLog>> {
     final problem = checkWeight(log.weightKg) ?? checkWeightDate(log.logDate);
     if (problem == null) return true;
 
-    state = ListState(items: state.items, error: problem);
+    _showError(_userId, problem);
     return false;
   }
 
-  /// Sorts newest first and clears any old error.
-  void _show(List<WeightLog> items) {
-    items.sort((a, b) => b.logDate.compareTo(a.logDate));
-    state = ListState(items: items);
+  bool _isCurrentUser(String? userId) => ref.mounted && userId == _userId;
+
+  /// Keeps the list and adds a message, unless the user has changed.
+  void _showError(String? userId, String message) {
+    if (!_isCurrentUser(userId)) return;
+    state = ListState(items: state.items, error: message);
   }
 }
 

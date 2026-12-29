@@ -27,10 +27,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          if (workouts != null)
-            sampleWorkoutsProvider.overrideWithValue(workouts),
-        ],
+        overrides: sampleOverrides(workouts: workouts),
         child: const MaterialApp(home: HomeTheme(child: SuggestionScreen())),
       ),
     );
@@ -38,7 +35,10 @@ void main() {
 
   test('words the reason for each case', () {
     expect(suggestionReason('chest', 0, isNewUser: true), 'Start with chest');
-    expect(suggestionReason('legs', 0, isNewUser: false), 'Time for your first leg sets');
+    expect(
+      suggestionReason('legs', 0, isNewUser: false),
+      'Time for your first leg sets',
+    );
     expect(
       suggestionReason('legs', 0, isNewUser: false, daysSince: 16),
       'Time for legs: last trained 16 days ago',
@@ -61,17 +61,16 @@ void main() {
     final handle = tester.ensureSemantics();
     await pump(tester);
 
-    expect(find.text('Time for legs: last trained 16 days ago'), findsOneWidget);
-    expect(find.bySemanticsLabel('Legs, 0 of 10 sets, suggested'), findsOneWidget);
+    expect(
+      find.text('Time for legs: last trained 16 days ago'),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel('Legs, 0 of 10 sets, suggested'),
+      findsOneWidget,
+    );
     expect(find.bySemanticsLabel('Chest, 3 of 10 sets'), findsOneWidget);
-    for (final name in [
-      'Chest',
-      'Back',
-      'Legs',
-      'Shoulders',
-      'Arms',
-      'Core',
-    ]) {
+    for (final name in ['Chest', 'Back', 'Legs', 'Shoulders', 'Arms', 'Core']) {
       expect(find.text(name), findsOneWidget);
     }
     handle.dispose();
@@ -164,10 +163,7 @@ void main() {
             title: 'Old legs',
             workoutDate: DateTime.now().subtract(const Duration(days: 30)),
             durationMin: 30,
-            exercises: [
-              done('legs-1'),
-              done('legs-2', reps: 6),
-            ],
+            exercises: [done('legs-1'), done('legs-2', reps: 6)],
           ),
           Workout(
             title: 'Older legs',
@@ -213,7 +209,10 @@ void main() {
     await tester.tap(find.text('Legs'));
     await tester.pumpAndSettle();
     expect(find.text('Leg day'), findsOneWidget);
-    expect(find.text('Time for legs: last trained 16 days ago'), findsOneWidget);
+    expect(
+      find.text('Time for legs: last trained 16 days ago'),
+      findsOneWidget,
+    );
     expect(find.text('Squat'), findsOneWidget);
     handle.dispose();
   });

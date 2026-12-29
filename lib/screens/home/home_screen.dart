@@ -4,8 +4,14 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/progress_stats.dart';
 import '../../core/suggestion_rules.dart';
+import '../../models/goal.dart';
 import '../../models/workout.dart';
+import '../../notifiers/activities_notifier.dart';
+import '../../notifiers/goals_notifier.dart';
+import '../../notifiers/profile_notifier.dart';
 import '../../notifiers/tab_index_notifier.dart';
+import '../../notifiers/water_notifier.dart';
+import '../../notifiers/workouts_notifier.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/home_top.dart';
 import '../../widgets/last_workout_card.dart';
@@ -13,8 +19,8 @@ import '../../widgets/suggestion_card.dart';
 import '../../widgets/today_numbers.dart';
 import '../../widgets/weather_tip_card.dart';
 import '../../widgets/week_strip.dart';
+import 'dashboard_data.dart';
 import 'data_state.dart';
-import 'sample_data.dart';
 
 /// The Home tab: today's numbers, this week's goal and a suggestion.
 class HomeScreen extends ConsumerWidget {
@@ -22,15 +28,28 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(sampleWorkoutsProvider);
+    final workouts = ref.watch(workoutsProvider);
+    final state = combinedState([
+      workouts,
+      ref.watch(activitiesProvider),
+      ref.watch(waterLogsProvider),
+      ref.watch(goalsProvider),
+    ]);
 
     return Scaffold(
       body: DataState(
         state: state,
-        onRetry: () => ref.invalidate(sampleWorkoutsProvider),
-        child: _buildContent(context, ref, state.items),
+        onRetry: () => _reload(ref),
+        child: _buildContent(context, ref, workouts.items),
       ),
     );
+  }
+
+  void _reload(WidgetRef ref) {
+    ref.read(workoutsProvider.notifier).load();
+    ref.read(activitiesProvider.notifier).load();
+    ref.read(waterLogsProvider.notifier).load();
+    ref.read(goalsProvider.notifier).load();
   }
 
   Widget _buildContent(
@@ -40,12 +59,16 @@ class HomeScreen extends ConsumerWidget {
   ) {
     final thisWeek = weeklyStats(
       workouts,
-      ref.watch(sampleActivitiesProvider),
+      ref.watch(activityMinutesProvider),
       weeks: 1,
     ).single;
     // Makes the block taller when the user chose a larger font size
     final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
-    final goal = ref.watch(sampleGoalProvider);
+    final goal = ref
+        .watch(goalTargetProvider(GoalType.weeklyWorkouts))
+        ?.round();
+    // The first name only. Empty while the profile is still loading
+    final name = ref.watch(profileProvider)?.fullName.split(' ').first ?? '';
     // The "Set a goal" link needs one more line
     final headerHeight = (goal == null ? 344 : 304) * textScale;
 
@@ -53,11 +76,11 @@ class HomeScreen extends ConsumerWidget {
       child: Stack(
         children: [
           HomeTop(
-            name: ref.watch(sampleProfileProvider).name,
+            name: name,
             count: thisWeek.workoutCount,
             goal: goal,
             streak: weekStreak(workouts),
-            isBack: isReturning(workouts, ref.watch(sampleActivitiesProvider)),
+            isBack: isReturning(workouts, ref.watch(activityMinutesProvider)),
             height: headerHeight,
             onSetGoal: () => context.push('/goals/form'),
           ),
@@ -79,7 +102,8 @@ class HomeScreen extends ConsumerWidget {
   ) {
     final muscle = leastTrainedMuscle(workouts);
     final sets = recentSets(workouts)[muscle]!;
-    final water = waterToday(ref.watch(sampleWaterProvider));
+    final water = waterToday(ref.watch(waterAmountsProvider));
+    final waterTarget = ref.watch(goalTargetProvider(GoalType.dailyWater));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -102,13 +126,15 @@ class HomeScreen extends ConsumerWidget {
         const SizedBox(height: 12),
         TodayNumbers(
           waterMl: water,
-          waterShare: water / ref.watch(sampleWaterTargetProvider),
+          waterShare: waterTarget == null ? null : water / waterTarget,
           minutes: activeMinutesToday(
             workouts,
-            ref.watch(sampleActivitiesProvider),
+            ref.watch(activityMinutesProvider),
           ),
           weekMinutes: weekMinutes,
-          weekTarget: ref.watch(sampleMinutesTargetProvider),
+          weekTarget: ref
+              .watch(goalTargetProvider(GoalType.weeklyActiveMinutes))
+              ?.round(),
           // Water is added with the buttons on the Activity tab
           onAddWater: () => ref.read(tabIndexProvider.notifier).select(3),
           onLogActivity: () => context.push('/activity/form'),

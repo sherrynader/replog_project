@@ -5,7 +5,8 @@ import 'card_link.dart';
 import 'number_card.dart';
 
 /// Today's water and active minutes. Water's bar is today's; the active bar is
-/// the week's, and says so. A link shows while today's number is 0.
+/// the week's, and says so. A link shows while today's number is 0. A bar
+/// needs a goal to fill towards, so there is none without one.
 class TodayNumbers extends StatelessWidget {
   const TodayNumbers({
     super.key,
@@ -21,11 +22,13 @@ class TodayNumbers extends StatelessWidget {
   final int waterMl;
   final int minutes;
 
-  /// How full the water bar is, from 0 to 1.
-  final double waterShare;
+  /// How full the water bar is, from 0 to 1. Null without a water goal.
+  final double? waterShare;
 
   final int weekMinutes;
-  final int weekTarget;
+
+  /// The weekly active minutes goal, or null without one.
+  final int? weekTarget;
 
   final VoidCallback onAddWater;
   final VoidCallback onLogActivity;
@@ -42,13 +45,19 @@ class TodayNumbers extends StatelessWidget {
 
   /// The week's minutes against the weekly target, as a bar and in words.
   Widget _week(BuildContext context) {
+    final target = weekTarget;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _bar(weekMinutes / weekTarget, AppColors.orange),
-        const SizedBox(height: 4),
+        if (target != null) ...[
+          _bar(weekMinutes / target, AppColors.orange),
+          const SizedBox(height: 4),
+        ],
         Text(
-          '$weekMinutes of $weekTarget min this week',
+          target == null
+              ? '$weekMinutes min this week'
+              : '$weekMinutes of $target min this week',
           style: Theme.of(context).textTheme.bodyMedium,
         ),
       ],
@@ -75,7 +84,9 @@ class TodayNumbers extends StatelessWidget {
                       color: AppColors.ink,
                       onTap: onAddWater,
                     )
-                  : _bar(waterShare, AppColors.teal),
+                  : waterShare == null
+                  ? null
+                  : _bar(waterShare!, AppColors.teal),
             ),
           ),
           const SizedBox(width: 12),

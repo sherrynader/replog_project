@@ -1,15 +1,60 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:replog/models/weight_log.dart';
+import 'package:replog/notifiers/auth_notifier.dart';
 import 'package:replog/notifiers/weight_notifier.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../helpers/fake_activity_server.dart';
+
+class TestWeightNotifier extends WeightNotifier {
+  TestWeightNotifier(this.client);
+
+  final SupabaseClient client;
+
+  @override
+  SupabaseClient get supabase => client;
+}
 
 void main() {
-  late ProviderContainer container;
+  late FakeActivityServer server;
+  late SupabaseClient client;
 
-  setUp(() => container = ProviderContainer.test());
+  setUp(() async {
+    server = FakeActivityServer();
+    server.tables['weight_logs'] = [];
+    await server.start();
+    client = SupabaseClient(server.url, 'test-key');
+    addTearDown(client.dispose);
+    addTearDown(server.stop);
+  });
 
-  WeightNotifier notifier() => container.read(weightLogsProvider.notifier);
-  List<WeightLog> items() => container.read(weightLogsProvider).items;
+  void seed(String id, double kg, String date, {String user = 'u1'}) {
+    server.seed('weight_logs', {'weight_kg': kg, 'log_date': date}, user: user);
+    server.tables['weight_logs']!.last['id'] = id;
+  }
+
+  /// Signs in as [user] and waits for the first load.
+  Future<ProviderContainer> start({String? user = 'u1'}) async {
+    final container = ProviderContainer.test(
+      overrides: [
+        currentUserIdProvider.overrideWithValue(user),
+        weightLogsProvider.overrideWith(() => TestWeightNotifier(client)),
+      ],
+    );
+    container.listen(weightLogsProvider, (_, _) {});
+    while (container.read(weightLogsProvider).isLoading) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+    return container;
+  }
+
+  List<double> weights(ProviderContainer container) => [
+    for (final log in container.read(weightLogsProvider).items) log.weightKg,
+  ];
+
+  WeightLog log(double kg, int day, {String? id}) =>
+      WeightLog(id: id, weightKg: kg, logDate: DateTime(2026, 12, day));
 
   test('accepts 30 to 300 kg only', () {
     expect(checkWeight(30), null);
@@ -26,49 +71,108 @@ void main() {
     expect(checkWeightDate(DateTime(2027, 1, 1), now: now), isNotNull);
   });
 
-  test('adds in date order, newest first', () async {
-    final isAdded = await notifier().addItem(
-      WeightLog(weightKg: 61, logDate: DateTime(2026, 12, 20)),
-    );
+  test('loads only this user, newest first', () async {
+    seed('a', 64, '2026-12-01');
+    seed('b', 62.5, '2026-12-26');
+    seed('c', 90, '2026-12-20', user: 'u2');
 
-    expect(isAdded, isTrue);
-    expect(items().map((log) => log.weightKg), [62.5, 61, 63, 64]);
-    expect(items()[1].id, isNotNull);
+    expect(weights(await start()), [62.5, 64]);
   });
 
-  test('refuses a wrong weight and keeps the list', () async {
-    final isAdded = await notifier().addItem(
-      WeightLog(weightKg: 10, logDate: DateTime(2026, 12, 20)),
-    );
+  test('asks for nothing when logged out', () async {
+    final container = await start(user: null);
 
-    expect(isAdded, isFalse);
-    expect(items().length, 3);
+    expect(weights(container), isEmpty);
+    expect(
+      await container.read(weightLogsProvider.notifier).deleteItem('a'),
+      isFalse,
+    );
+    expect(server.requests, isEmpty);
+  });
+
+  test('saves a new day as a new row', () async {
+    final container = await start();
+
+    final isSaved = await container
+        .read(weightLogsProvider.notifier)
+        .addItem(log(61, 20));
+
+    expect(isSaved, isTrue);
+    expect(server.tables['weight_logs']!.single['log_date'], '2026-12-20');
+    expect(weights(container), [61]);
+  });
+
+  test('saving a day again changes its row', () async {
+    seed('a', 64, '2026-12-20');
+    final container = await start();
+
+    await container.read(weightLogsProvider.notifier).addItem(log(61, 20));
+
+    expect(server.tables['weight_logs']!.length, 1);
+    expect(weights(container), [61]);
+  });
+
+  test('moving an entry onto another day replaces that day', () async {
+    seed('a', 64, '2026-12-01');
+    seed('b', 63, '2026-12-12');
+    final container = await start();
+
+    await container
+        .read(weightLogsProvider.notifier)
+        .editItem(log(65, 12, id: 'a'));
+
+    expect(weights(container), [65]);
+    expect(server.tables['weight_logs']!.single['id'], 'a');
+  });
+
+  test('deletes a row', () async {
+    seed('a', 64, '2026-12-01');
+    final container = await start();
+
+    await container.read(weightLogsProvider.notifier).deleteItem('a');
+
+    expect(server.tables['weight_logs'], isEmpty);
+    expect(weights(container), isEmpty);
+  });
+
+  test('refuses a wrong weight before sending anything', () async {
+    final container = await start();
+    server.requests.clear();
+
+    final isSaved = await container
+        .read(weightLogsProvider.notifier)
+        .addItem(log(10, 20));
+
+    expect(isSaved, isFalse);
+    expect(server.requests, isEmpty);
     expect(container.read(weightLogsProvider).error, contains('30 to 300'));
   });
 
-  test('keeps one entry per day', () async {
-    await notifier().addItem(
-      WeightLog(weightKg: 61, logDate: DateTime(2026, 12, 26, 20)),
-    );
-    expect(items().length, 3);
-    expect(items().first.id, '3'); // the same entry, changed
-    expect(items().first.weightKg, 61);
+  test('keeps the list and says so when saving fails', () async {
+    seed('a', 64, '2026-12-01');
+    final container = await start();
+    server.failures.add('POST weight_logs');
 
-    // Moving the 1 Dec entry onto 12 Dec replaces that day
-    await notifier().editItem(
-      WeightLog(id: '1', weightKg: 64, logDate: DateTime(2026, 12, 12)),
+    final isSaved = await container
+        .read(weightLogsProvider.notifier)
+        .addItem(log(61, 20));
+
+    expect(isSaved, isFalse);
+    expect(weights(container), [64]);
+    expect(
+      container.read(weightLogsProvider).error,
+      'Could not save your weight. Please try again.',
     );
-    expect(items().map((log) => log.id), ['3', '1']);
   });
 
-  test('edits and deletes an entry', () async {
-    await notifier().editItem(
-      WeightLog(id: '1', weightKg: 65, logDate: DateTime(2026, 12, 27)),
-    );
-    expect(items().first.weightKg, 65);
-    expect(items().length, 3);
+  test('says when loading fails', () async {
+    server.failures.add('GET weight_logs');
 
-    await notifier().deleteItem('1');
-    expect(items().map((log) => log.id), ['3', '2']);
+    final container = await start();
+
+    expect(
+      container.read(weightLogsProvider).error,
+      'Could not load your weights. Check your internet.',
+    );
   });
 }

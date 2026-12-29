@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:replog/core/list_state.dart';
 import 'package:replog/models/workout.dart';
+import 'package:replog/notifiers/activities_notifier.dart';
 import 'package:replog/screens/home/home_screen.dart';
 import 'package:replog/screens/home/progress_screen.dart';
 import 'package:replog/screens/home/sample_data.dart';
@@ -21,12 +22,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          sampleWorkoutsProvider.overrideWithValue(state),
-          sampleActivitiesProvider.overrideWithValue(const []),
-          sampleWaterProvider.overrideWithValue(const []),
-          sampleGoalProvider.overrideWithValue(null),
-        ],
+        overrides: sampleOverrides(workouts: state, isEmpty: true),
         child: MaterialApp(home: screen),
       ),
     );
@@ -48,6 +44,23 @@ void main() {
       expect(find.text('No internet.'), findsOneWidget);
       expect(find.text('Retry'), findsOneWidget);
     }
+  });
+
+  testWidgets('shows an error when only the activities fail', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...sampleOverrides(isEmpty: true, withActivities: false),
+          activitiesProvider.overrideWithBuild(
+            (ref, notifier) => const ListState(error: 'No activities.'),
+          ),
+        ],
+        child: const MaterialApp(home: HomeScreen()),
+      ),
+    );
+
+    expect(find.text('No activities.'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
   });
 
   testWidgets('a new user sees helpful empty cards', (tester) async {

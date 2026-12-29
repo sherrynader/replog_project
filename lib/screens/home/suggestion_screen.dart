@@ -6,13 +6,16 @@ import '../../core/app_colors.dart';
 import '../../core/suggestion_rules.dart';
 import '../../models/workout.dart';
 import '../../models/workout_exercise.dart';
+import '../../notifiers/exercises_notifier.dart';
+import '../../notifiers/profile_notifier.dart';
+import '../../notifiers/workouts_notifier.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/exercise_pick_card.dart';
 import '../../widgets/muscle_sets_card.dart';
 import '../../widgets/page_header.dart';
 import '../workouts/workout_form_screen.dart';
+import 'dashboard_data.dart';
 import 'data_state.dart';
-import 'sample_data.dart';
 
 /// Up to 4 exercises for the least-trained muscle group, or the one tapped.
 class SuggestionScreen extends ConsumerStatefulWidget {
@@ -31,28 +34,33 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(sampleWorkoutsProvider);
+    final workouts = ref.watch(workoutsProvider);
+    final state = combinedState([workouts, ref.watch(exercisesProvider)]);
 
     return Scaffold(
       body: DataState(
         state: state,
-        onRetry: () => ref.invalidate(sampleWorkoutsProvider),
-        child: _buildContent(state.items),
+        onRetry: () {
+          ref.read(workoutsProvider.notifier).load();
+          ref.read(exercisesProvider.notifier).load();
+        },
+        child: _buildContent(workouts.items),
       ),
     );
   }
 
   Widget _buildContent(List<Workout> workouts) {
-    final profile = ref.watch(sampleProfileProvider);
+    // Null while loading, which gives the beginner and stay fit numbers
+    final profile = ref.watch(profileProvider);
     final sets = recentSets(workouts);
     final suggested = leastTrainedMuscle(workouts);
     final muscle = _picked ?? suggested;
-    final library = ref.watch(sampleLibraryProvider);
+    final library = ref.watch(exerciseChoicesProvider);
     final picks = suggestWorkout(
       workouts: workouts,
       library: library,
-      fitnessGoal: profile.fitnessGoal,
-      level: profile.level,
+      fitnessGoal: profile?.fitnessGoal,
+      level: profile?.level,
       muscle: muscle,
       skipped: _skipped,
     );

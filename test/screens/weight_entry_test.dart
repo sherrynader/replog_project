@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:replog/screens/home/sample_data.dart';
 import 'package:replog/screens/home/home_theme.dart';
 import 'package:replog/screens/home/progress_screen.dart';
 
@@ -14,7 +15,10 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-      const ProviderScope(child: MaterialApp(home: ProgressScreen())),
+      ProviderScope(
+        overrides: sampleOverrides(),
+        child: const MaterialApp(home: ProgressScreen()),
+      ),
     );
     // "Add weight" is fixed at the bottom, the rows need scrolling to
     if (find.text(text).evaluate().isEmpty) {
@@ -35,7 +39,10 @@ void main() {
   testWidgets('starts at the latest weight and steps by 0.5', (tester) async {
     await openAndTap(tester, 'Add weight');
     String typed() {
-      return tester.widget<EditableText>(find.byType(EditableText)).controller.text;
+      return tester
+          .widget<EditableText>(find.byType(EditableText))
+          .controller
+          .text;
     }
 
     expect(typed(), '62.5');
@@ -71,7 +78,10 @@ void main() {
     addTearDown(tester.platformDispatcher.clearAllTestValues);
 
     await tester.pumpWidget(
-      const ProviderScope(child: MaterialApp(home: ProgressScreen())),
+      ProviderScope(
+        overrides: sampleOverrides(),
+        child: const MaterialApp(home: ProgressScreen()),
+      ),
     );
     await tester.tap(find.text('Add weight'));
     await tester.pumpAndSettle();

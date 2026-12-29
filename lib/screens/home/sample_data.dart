@@ -1,19 +1,26 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 
+import '../../core/app_dates.dart';
 import '../../core/list_state.dart';
-import '../../core/progress_stats.dart';
-import '../../core/suggestion_rules.dart';
+import '../../models/activity.dart';
+import '../../models/exercise.dart' show Exercise;
+import '../../models/goal.dart';
+import '../../models/profile.dart';
+import '../../models/water_log.dart';
+import '../../models/weight_log.dart';
 import '../../models/workout.dart';
 import '../../models/workout_exercise.dart';
+import '../../notifiers/activities_notifier.dart';
+import '../../notifiers/auth_notifier.dart';
+import '../../notifiers/exercises_notifier.dart';
+import '../../notifiers/goals_notifier.dart';
+import '../../notifiers/profile_notifier.dart';
+import '../../notifiers/water_notifier.dart';
+import '../../notifiers/weight_notifier.dart';
+import '../../notifiers/workouts_notifier.dart';
 
-/// Temporary made-up data, until the other members' providers can be used.
-/// Delete this file when each provider below has been replaced:
-///   sampleWorkoutsProvider   -> workoutsProvider (Member 3)
-///   sampleActivitiesProvider -> activitiesProvider (Member 4)
-///   sampleWaterProvider      -> waterLogsProvider (Member 4)
-///   sampleGoalProvider       -> goalsProvider (Member 4)
-///   sampleLibraryProvider    -> exercisesProvider (Member 2)
-///   sampleProfileProvider    -> profileProvider (Member 1)
+/// Made-up data for the preview and for tests, so neither needs a login or
+/// the internet. The app itself never uses it.
 
 /// [days] before today, so the numbers never go out of date.
 DateTime _daysAgo(int days) {
@@ -62,49 +69,160 @@ const Map<String, List<String>> _names = {
   'core': ['Plank', 'Crunch', 'Leg raise', 'Russian twist', 'Side plank'],
 };
 
-final sampleWorkoutsProvider = Provider<ListState<Workout>>(
-  (ref) => ListState(
-    items: [
-      _workout(0, 'Push day', 45, ['chest', 'shoulders']),
-      _workout(2, 'Back and arms', 50, ['back', 'arms']),
-      _workout(9, 'Core session', 20, ['core']),
-      _workout(16, 'Leg day', 40, ['legs']),
-    ],
-  ),
-);
+/// Puts made-up data into the providers Member 5's screens read. [isEmpty]
+/// is a brand-new user. Leave out [withUser] when the test has its own user.
+List<Override> sampleOverrides({
+  ListState<Workout>? workouts,
+  bool isEmpty = false,
+  int? goal = 4,
+  bool withUser = true,
+  bool withActivities = true,
+  bool withWorkouts = true,
+}) {
+  // Each list is empty for a new user
+  ListState<T> list<T>(List<T> items) => ListState(items: isEmpty ? [] : items);
 
-final sampleActivitiesProvider = Provider<List<DatedMinutes>>(
-  (ref) => [(date: _daysAgo(0), minutes: 42), (date: _daysAgo(8), minutes: 30)],
-);
-
-final sampleWaterProvider = Provider<List<DatedWater>>(
-  (ref) => [(date: _daysAgo(0), ml: 750), (date: _daysAgo(0), ml: 500)],
-);
-
-/// The top goal: workouts in one week. Null when the user has none.
-final sampleGoalProvider = Provider<int?>((ref) => 4);
-
-final sampleLibraryProvider = Provider<List<ExerciseChoice>>(
-  (ref) => [
-    for (final entry in _names.entries)
-      for (var i = 0; i < entry.value.length; i++)
-        (
-          id: '${entry.key}-${i + 1}',
-          name: entry.value[i],
-          muscleGroup: entry.key,
+  return [
+    if (withUser) ...[
+      // No id, so nothing tries to reach Supabase
+      currentUserIdProvider.overrideWithValue(null),
+      profileProvider.overrideWithBuild(
+        (ref, notifier) => const Profile(
+          id: 'preview',
+          fullName: 'Sara',
+          fitnessGoal: 'build_muscle',
+          level: 'beginner',
         ),
-  ],
-);
+      ),
+    ],
+    if (withWorkouts)
+      workoutsProvider.overrideWithBuild(
+        (ref, notifier) =>
+            workouts ??
+            list([
+              _workout(0, 'Push day', 45, ['chest', 'shoulders']),
+              _workout(2, 'Back and arms', 50, ['back', 'arms']),
+              _workout(9, 'Core session', 20, ['core']),
+              _workout(16, 'Leg day', 40, ['legs']),
+            ]),
+      ),
+    if (withActivities)
+      activitiesProvider.overrideWithBuild(
+        (ref, notifier) => list([_walk(0, 42), _walk(8, 30)]),
+      ),
+    waterLogsProvider.overrideWithBuild(
+      (ref, notifier) => list([
+        WaterLog(amountMl: 750, logDate: _daysAgo(0)),
+        WaterLog(amountMl: 500, logDate: _daysAgo(0)),
+      ]),
+    ),
+    goalsProvider.overrideWithBuild(
+      (ref, notifier) => ListState(
+        items: [
+          if (goal != null && !isEmpty)
+            Goal(type: GoalType.weeklyWorkouts, target: goal.toDouble()),
+          if (!isEmpty) ...const [
+            Goal(type: GoalType.weeklyActiveMinutes, target: 200),
+            Goal(type: GoalType.dailyWater, target: 2000),
+            Goal(type: GoalType.targetWeight, target: 58),
+          ],
+        ],
+      ),
+    ),
+    exercisesProvider.overrideWithBuild(
+      (ref, notifier) => ListState(
+        items: [
+          for (final entry in _names.entries)
+            for (var i = 0; i < entry.value.length; i++)
+              Exercise(
+                id: '${entry.key}-${i + 1}',
+                name: entry.value[i],
+                muscleGroup: entry.key,
+              ),
+        ],
+      ),
+    ),
+    weightLogsProvider.overrideWith(
+      () => SampleWeightNotifier(isEmpty ? const ListState() : null),
+    ),
+  ];
+}
 
-typedef SampleProfile = ({String name, String? fitnessGoal, String? level});
+Activity _walk(int daysAgo, int min) {
+  return Activity(
+    type: ActivityType.walk,
+    durationMin: min,
+    activityDate: _daysAgo(daysAgo),
+  );
+}
 
-final sampleProfileProvider = Provider<SampleProfile>(
-  (ref) => (name: 'Sara', fitnessGoal: 'build_muscle', level: 'beginner'),
-);
+/// Weights kept in memory, so the preview can add, edit and delete them.
+class SampleWeightNotifier extends WeightNotifier {
+  SampleWeightNotifier([this.start]);
 
-/// Daily water and weekly active minute targets, from goalsProvider later.
-final sampleWaterTargetProvider = Provider<int>((ref) => 2000);
-final sampleMinutesTargetProvider = Provider<int>((ref) => 200);
+  /// The entries to begin with, or null for the made-up ones.
+  final ListState<WeightLog>? start;
 
-/// The target weight in kg, from goalsProvider later. Null when there is none.
-final sampleTargetWeightProvider = Provider<double?>((ref) => 58);
+  // Numbers new entries, as the database would
+  int _nextId = 4;
+
+  @override
+  ListState<WeightLog> build() {
+    return start ??
+        ListState(
+          items: [
+            WeightLog(id: '3', weightKg: 62.5, logDate: DateTime(2026, 12, 26)),
+            WeightLog(id: '2', weightKg: 63, logDate: DateTime(2026, 12, 12)),
+            WeightLog(id: '1', weightKg: 64, logDate: DateTime(2026, 12, 1)),
+          ],
+        );
+  }
+
+  @override
+  Future<void> load() async {}
+
+  @override
+  Future<bool> addItem(WeightLog log) async {
+    if (!_isValid(log)) return false;
+
+    final same = entryOn(state.items, log.logDate);
+    final saved = WeightLog(
+      id: same?.id ?? '${_nextId++}',
+      weightKg: log.weightKg,
+      logDate: log.logDate,
+    );
+    _show([...state.items.where((item) => item.id != saved.id), saved]);
+    return true;
+  }
+
+  @override
+  Future<bool> editItem(WeightLog log) async {
+    if (!_isValid(log)) return false;
+
+    _show([
+      for (final item in state.items)
+        if (item.id != log.id && !isToday(item.logDate, now: log.logDate)) item,
+      log,
+    ]);
+    return true;
+  }
+
+  @override
+  Future<bool> deleteItem(String id) async {
+    _show(state.items.where((item) => item.id != id).toList());
+    return true;
+  }
+
+  bool _isValid(WeightLog log) {
+    final problem = checkWeight(log.weightKg) ?? checkWeightDate(log.logDate);
+    if (problem == null) return true;
+
+    state = ListState(items: state.items, error: problem);
+    return false;
+  }
+
+  void _show(List<WeightLog> items) {
+    items.sort((a, b) => b.logDate.compareTo(a.logDate));
+    state = ListState(items: items);
+  }
+}
