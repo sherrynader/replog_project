@@ -19,6 +19,7 @@ import '../../widgets/app_message.dart';
 import '../../widgets/minutes_card.dart';
 import '../../widgets/muscle_balance_card.dart';
 import '../../widgets/page_header.dart';
+import '../../widgets/saved_weights_view.dart';
 import '../../widgets/stat_list.dart';
 import '../../widgets/status_bar_color.dart';
 import '../../widgets/target_weight_card.dart';
@@ -57,14 +58,24 @@ class ProgressScreen extends ConsumerWidget {
       );
     });
 
+    final weights = ref.watch(weightLogsProvider).items;
+    // Without internet, the weights saved on the phone are still worth showing
+    final showsSaved = state.error != null && weights.isNotEmpty;
+
     return Scaffold(
       body: StatusBarColor(
         color: AppColors.ink,
-        child: DataState(
-          state: state,
-          onRetry: () => _reload(ref),
-          child: _buildContent(context, ref, ref.watch(doneWorkoutsProvider)),
-        ),
+        child: showsSaved
+            ? SavedWeightsView(weights: weights, onRetry: () => _reload(ref))
+            : DataState(
+                state: state,
+                onRetry: () => _reload(ref),
+                child: _buildContent(
+                  context,
+                  ref,
+                  ref.watch(doneWorkoutsProvider),
+                ),
+              ),
       ),
     );
   }

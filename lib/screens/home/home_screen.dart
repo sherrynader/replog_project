@@ -12,6 +12,7 @@ import '../../notifiers/goals_notifier.dart';
 import '../../notifiers/profile_notifier.dart';
 import '../../notifiers/tab_index_notifier.dart';
 import '../../notifiers/water_notifier.dart';
+import '../../notifiers/weight_notifier.dart';
 import '../../notifiers/workouts_notifier.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/home_top.dart';
@@ -44,6 +45,18 @@ class HomeScreen extends ConsumerWidget {
       body: DataState(
         state: state,
         onRetry: () => _reload(ref),
+        // Progress is only linked from Home, so it must be offered here too
+        errorAction:
+            state.error != null &&
+                ref.watch(weightLogsProvider).items.isNotEmpty
+            ? Padding(
+                padding: const EdgeInsets.all(20),
+                child: TextButton(
+                  onPressed: () => context.push('/progress'),
+                  child: const Text('Show saved weights'),
+                ),
+              )
+            : null,
         child: _buildContent(context, ref, ref.watch(doneWorkoutsProvider)),
       ),
     );

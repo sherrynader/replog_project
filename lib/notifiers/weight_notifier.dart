@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/app_dates.dart';
 import '../core/list_state.dart';
+import '../core/weight_storage.dart';
 import '../models/weight_log.dart';
 import 'auth_notifier.dart';
 
@@ -21,6 +22,10 @@ class WeightNotifier extends Notifier<ListState<WeightLog>> {
   @protected
   SupabaseClient get supabase => Supabase.instance.client;
 
+  // The copy on the phone. Tests replace this too.
+  @protected
+  WeightStorage get storage => const WeightStorage();
+
   @override
   ListState<WeightLog> build() {
     // build() runs again when the user changes, so the old list is dropped.
@@ -35,12 +40,14 @@ class WeightNotifier extends Notifier<ListState<WeightLog>> {
     return const ListState(isLoading: true);
   }
 
-  /// Loads the weights, newest first.
+  /// Shows the copy on the phone first, then loads the newest weights.
   Future<void> load() async {
     final userId = _userId;
     if (!ref.mounted || userId == null) return;
 
     state = ListState(items: state.items, isLoading: true);
+    if (state.items.isEmpty) await _showSaved(userId);
+    if (!_isCurrentUser(userId)) return;
 
     try {
       final rows = await supabase
@@ -51,12 +58,33 @@ class WeightNotifier extends Notifier<ListState<WeightLog>> {
 
       // Ignore the answer if another user logged in while we waited.
       if (!_isCurrentUser(userId)) return;
-      state = ListState(
-        items: [for (final row in rows) WeightLog.fromMap(row)],
-      );
+      final logs = [for (final row in rows) WeightLog.fromMap(row)];
+      state = ListState(items: logs);
+      await _keepCopy(userId, logs);
     } catch (error) {
       debugPrint('Loading weights failed: $error');
       _showError(userId, 'Could not load your weights. Check your internet.');
+    }
+  }
+
+  /// Shows the weights from the phone, so they can be read without internet.
+  Future<void> _showSaved(String userId) async {
+    try {
+      final saved = await storage.read(userId);
+      if (!_isCurrentUser(userId)) return;
+      state = ListState(items: saved, isLoading: true);
+    } catch (error) {
+      // The weights still load from Supabase, so no error screen is needed
+      debugPrint('Reading the saved weights failed: $error');
+    }
+  }
+
+  /// A problem here is not shown, because the weights are safe in Supabase.
+  Future<void> _keepCopy(String userId, List<WeightLog> logs) async {
+    try {
+      await storage.save(userId, logs);
+    } catch (error) {
+      debugPrint('Saving the weights on the phone failed: $error');
     }
   }
 

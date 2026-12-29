@@ -11,11 +11,15 @@ class DataState extends StatelessWidget {
     required this.state,
     required this.onRetry,
     required this.child,
+    this.errorAction,
   });
 
   final ListState<Object?> state;
   final VoidCallback onRetry;
   final Widget child;
+
+  /// Something else to offer under the error, or null.
+  final Widget? errorAction;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +36,8 @@ class DataState extends StatelessWidget {
           state.isLoading
               ? const LoadingView()
               : ErrorView(message: error!, onRetry: onRetry),
+          if (!state.isLoading && errorAction != null)
+            Align(alignment: Alignment.bottomCenter, child: errorAction),
           // Screens opened from Home still need a way back
           if (Navigator.canPop(context)) const BackButton(),
         ],
