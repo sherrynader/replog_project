@@ -86,6 +86,26 @@ void main() {
       expect(find.byType(SnackBar), findsNothing);
     });
 
+    testWidgets('a pull on ${entry.key} gives up after 10 seconds', (
+      tester,
+    ) async {
+      final activities = await open(tester, screen);
+
+      await pull(tester);
+      expect(find.byType(RefreshProgressIndicator), findsOneWidget);
+      // No answer ever comes
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RefreshProgressIndicator), findsNothing);
+      expect(find.text(text), findsOneWidget);
+      expect(
+        find.text('Could not refresh. Check your internet.'),
+        findsOneWidget,
+      );
+      activities.finish();
+    });
+
     testWidgets('a failed pull on ${entry.key} keeps the page and says so', (
       tester,
     ) async {

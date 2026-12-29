@@ -1,9 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../widgets/app_message.dart';
 
 /// Pulling down loads the screen's data again. The content stays on screen, so
-/// a message says when that did not work.
+/// a message says when that did not work, or takes more than 10 seconds.
 class PullToRefresh extends StatelessWidget {
   const PullToRefresh({
     super.key,
@@ -17,6 +19,9 @@ class PullToRefresh extends StatelessWidget {
   /// Asked after [reload], whether any list could not load.
   final bool Function() hasFailed;
 
+  /// How long the spinner waits before giving up.
+  static const timeLimit = Duration(seconds: 10);
+
   /// Something that scrolls, even when it is shorter than the screen.
   final Widget child;
 
@@ -26,8 +31,13 @@ class PullToRefresh extends StatelessWidget {
       // Starts below the status bar
       edgeOffset: MediaQuery.paddingOf(context).top,
       onRefresh: () async {
-        await reload();
-        if (!context.mounted || !hasFailed()) return;
+        var isTooSlow = false;
+        try {
+          await reload().timeout(timeLimit);
+        } on TimeoutException {
+          isTooSlow = true;
+        }
+        if (!context.mounted || !(isTooSlow || hasFailed())) return;
         showAppMessage(
           context,
           'Could not refresh. Check your internet.',
