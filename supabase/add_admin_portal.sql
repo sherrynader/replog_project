@@ -18,7 +18,15 @@ begin;
 -- Nobody can add, change or remove a row from the app, only from this editor.
 
 create table public.admins (
-  user_id uuid primary key references auth.users (id) on delete cascade
+  -- The same id as in Authentication > Users. It is the primary key, so one
+  -- account cannot be added twice. Passwords stay in Supabase Auth, never here.
+  id uuid primary key references auth.users (id) on delete cascade,
+  full_name text not null,
+  email text not null unique,
+  role text not null default 'admin' check (role = 'admin'),
+  -- Set this to false to take the admin rights away without deleting the row.
+  is_active boolean not null default true,
+  created_at timestamptz not null default now()
 );
 
 alter table public.admins enable row level security;
@@ -27,17 +35,18 @@ alter table public.admins enable row level security;
 revoke all on public.admins from anon, authenticated;
 grant select on public.admins to authenticated;
 
--- The app only asks "am I an admin?", so nobody can see who the others are.
+-- Admins see only their own row, and everyone else sees nothing.
 create policy "Read own admin row" on public.admins
   for select to authenticated
-  using (user_id = (select auth.uid()));
+  using (id = (select auth.uid()));
 
 -- The rules and functions below use this to check the person who is asking.
 create function public.is_admin() returns boolean
 language sql stable security definer set search_path = ''
 as $$
   select exists (
-    select 1 from public.admins where user_id = (select auth.uid())
+    select 1 from public.admins
+    where id = (select auth.uid()) and role = 'admin' and is_active
   );
 $$;
 
@@ -114,7 +123,7 @@ begin
   from auth.users as u
   left join public.profiles as p on p.id = u.id
   left join public.workouts as w on w.user_id = u.id
-  where not exists (select 1 from public.admins as a where a.user_id = u.id)
+  where not exists (select 1 from public.admins as a where a.id = u.id)
   group by u.id, p.id;
 end;
 $$;
@@ -149,7 +158,7 @@ begin
   with people as (
     select u.id, (u.created_at at time zone 'Africa/Cairo')::date as joined
     from auth.users as u
-    where not exists (select 1 from public.admins as a where a.user_id = u.id)
+    where not exists (select 1 from public.admins as a where a.id = u.id)
   ),
   sessions as (
     select w.id, w.user_id, w.workout_date, w.duration_min
@@ -260,9 +269,4 @@ create policy "Admins add exercise photos" on storage.objects
 
 commit;
 
--- 5. Make one account an admin ------------------------------------------------
--- In Supabase, open Authentication > Users > Add user, and choose a strong
--- password there. Never write the password in this file or in the app.
--- Then copy the User UID and run this line on its own:
---
---   insert into public.admins (user_id) values ('PASTE-THE-USER-UID-HERE');
+-- Afterwards, run make_first_admin.sql to give one account the admin role.
