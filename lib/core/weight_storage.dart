@@ -1,7 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
 import '../models/weight_log.dart';
-import 'app_dates.dart';
 
 /// Keeps a copy of the weights on the phone, so they can be read without
 /// internet. SQFlite saves them in a table, in one file on the phone.
@@ -53,19 +52,18 @@ class WeightStorage {
 
     // A transaction does everything or nothing, so the copy is never half full.
     await db.transaction((txn) async {
-      await txn.delete(
-        'weight_logs',
-        where: 'user_id = ?',
-        whereArgs: [userId],
-      );
+      // A batch sends all the rows together, which is faster for a long history
+      final batch = txn.batch();
+      batch.delete('weight_logs', where: 'user_id = ?', whereArgs: [userId]);
       for (final log in logs) {
-        await txn.insert('weight_logs', {
+        // toMap() leaves out the ids, which Supabase normally fills in
+        batch.insert('weight_logs', {
+          ...log.toMap(),
           'id': log.id,
           'user_id': userId,
-          'weight_kg': log.weightKg,
-          'log_date': toDatabaseDate(log.logDate),
         });
       }
+      await batch.commit(noResult: true);
     });
   }
 }
