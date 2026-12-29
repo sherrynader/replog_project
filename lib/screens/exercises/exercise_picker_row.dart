@@ -43,12 +43,18 @@ class ExercisePickerRow extends StatelessWidget {
                 Text(exercise.name, style: textTheme.titleLarge),
                 Text(
                   details,
-                  style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
           ),
-          const Icon(Icons.add_circle_rounded, color: AppColors.blue, size: 28),
+          Icon(
+            Icons.add_circle_rounded,
+            color: Theme.of(context).colorScheme.primary,
+            size: 28,
+          ),
         ],
       ),
     );

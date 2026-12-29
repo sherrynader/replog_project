@@ -42,11 +42,18 @@ class ExerciseListHeader extends StatelessWidget {
                     // Shrinks the title when it is too wide for one line.
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text('Exercises', style: textTheme.displaySmall),
+                      child: Text(
+                        'Exercises',
+                        style: textTheme.displaySmall?.copyWith(
+                          color: AppColors.ink,
+                        ),
+                      ),
                     ),
                     Text(
                       count == 1 ? '1 exercise' : '$count exercises',
-                      style: textTheme.bodyMedium,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: AppColors.ink,
+                      ),
                     ),
                   ],
                 ),

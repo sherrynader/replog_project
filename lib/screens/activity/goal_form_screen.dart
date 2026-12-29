@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/app_colors.dart';
 import '../../core/progress_stats.dart';
 import '../../models/goal.dart';
 import '../../notifiers/goals_notifier.dart';
@@ -118,7 +117,7 @@ class _GoalFormScreenState extends ConsumerState<GoalFormScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: SingleChildScrollView(
           child: Column(
             children: [
@@ -176,7 +175,7 @@ class _GoalFormScreenState extends ConsumerState<GoalFormScreen> {
           TextButton(
             onPressed: _isBusy ? null : _delete,
             style: TextButton.styleFrom(
-              foregroundColor: AppColors.error,
+              foregroundColor: Theme.of(context).colorScheme.error,
               textStyle: textTheme.labelLarge,
               minimumSize: const Size.fromHeight(48),
             ),

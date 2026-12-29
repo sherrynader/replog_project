@@ -21,8 +21,8 @@ class ProfileAvatar extends StatelessWidget {
       width: 128,
       height: 128,
       padding: const EdgeInsets.all(6),
-      decoration: const BoxDecoration(
-        color: AppColors.background,
+      decoration: BoxDecoration(
+        color: Theme.of(context).scaffoldBackgroundColor,
         shape: BoxShape.circle,
       ),
       // ClipOval cuts the photo into a circle
@@ -41,7 +41,8 @@ class ProfileAvatar extends StatelessWidget {
       child: FittedBox(
         child: Text(
           profile.initial,
-          style: Theme.of(context).textTheme.displaySmall,
+          style: Theme.of(context).textTheme.displaySmall
+              ?.copyWith(color: AppColors.ink),
         ),
       ),
     );

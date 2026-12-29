@@ -49,10 +49,13 @@ class WorkoutCard extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text('${workout.workoutDate.day}', style: textTheme.titleLarge),
+                Text(
+                  '${workout.workoutDate.day}',
+                  style: textTheme.titleLarge?.copyWith(color: AppColors.ink),
+                ),
                 Text(
                   _dayNames[workout.workoutDate.weekday - 1],
-                  style: textTheme.bodyMedium,
+                  style: textTheme.bodyMedium?.copyWith(color: AppColors.ink),
                 ),
               ],
             ),
@@ -72,13 +75,19 @@ class WorkoutCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   '${workout.durationMin} min, $exerciseText',
-                  style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
           ),
           const SizedBox(width: 8),
-          Icon(muscleIcon(_mainMuscle), size: 30, color: AppColors.ink),
+          Icon(
+            muscleIcon(_mainMuscle),
+            size: 30,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
         ],
       ),
     );

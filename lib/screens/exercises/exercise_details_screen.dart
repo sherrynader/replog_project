@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/app_colors.dart';
 import '../../models/exercise.dart';
 import '../../models/workout_exercise.dart';
 import '../../notifiers/exercises_notifier.dart';
@@ -39,7 +38,7 @@ class ExerciseDetailsScreen extends ConsumerWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: SingleChildScrollView(
           child: Stack(
             children: [
@@ -141,7 +140,9 @@ class ExerciseDetailsScreen extends ConsumerWidget {
         if (steps.isEmpty)
           Text(
             'No instructions added.',
-            style: textTheme.bodyLarge?.copyWith(color: AppColors.muted),
+            style: textTheme.bodyLarge?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         for (final (index, step) in steps.indexed)
           ExerciseStepCard(

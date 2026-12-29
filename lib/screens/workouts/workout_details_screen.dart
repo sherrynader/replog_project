@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/app_colors.dart';
 import '../../models/workout.dart';
 import '../../notifiers/workouts_notifier.dart';
 import '../../widgets/app_button.dart';
@@ -72,7 +71,7 @@ class _WorkoutDetailsScreenState extends ConsumerState<WorkoutDetailsScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: Column(
           children: [
             Expanded(
@@ -137,7 +136,7 @@ class _WorkoutDetailsScreenState extends ConsumerState<WorkoutDetailsScreen> {
           icon: const Icon(Icons.delete_outline_rounded),
           label: Text(_isDeleting ? 'Deleting...' : 'Delete workout'),
           style: TextButton.styleFrom(
-            foregroundColor: AppColors.error,
+            foregroundColor: Theme.of(context).colorScheme.error,
             textStyle: textTheme.labelLarge,
             minimumSize: const Size.fromHeight(56),
           ),

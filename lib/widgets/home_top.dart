@@ -75,7 +75,12 @@ class HomeTop extends StatelessWidget {
                 backgroundColor: white,
                 child: name.isEmpty
                     ? const Icon(Icons.person_rounded, color: AppColors.ink)
-                    : Text(name[0], style: textTheme.titleLarge),
+                    : Text(
+                        name[0],
+                        style: textTheme.titleLarge?.copyWith(
+                          color: AppColors.ink,
+                        ),
+                      ),
               ),
             ],
           ),

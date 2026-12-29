@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/app_colors.dart';
 import '../app_card.dart';
 
 /// The white card around a chart, with its title.
@@ -24,7 +23,9 @@ class AdminChartCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final muted = textTheme.bodyMedium?.copyWith(color: AppColors.muted);
+    final muted = textTheme.bodyMedium?.copyWith(
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
 
     return AppCard(
       child: Column(
@@ -39,7 +40,9 @@ class AdminChartCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 24),
               child: Text(
                 emptyText,
-                style: textTheme.bodyLarge?.copyWith(color: AppColors.muted),
+                style: textTheme.bodyLarge?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
                 textAlign: TextAlign.center,
               ),
             )

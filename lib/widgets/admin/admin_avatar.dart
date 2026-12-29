@@ -20,7 +20,8 @@ class AdminAvatar extends StatelessWidget {
     final letter = Center(
       child: Text(
         name.isEmpty ? '?' : name[0].toUpperCase(),
-        style: Theme.of(context).textTheme.titleLarge,
+        style: Theme.of(context).textTheme.titleLarge
+            ?.copyWith(color: AppColors.ink),
         textScaler: TextScaler.noScaling, // the circle does not grow
       ),
     );

@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/app_colors.dart';
 import '../../core/app_dates.dart';
 import '../../core/progress_stats.dart';
 import '../../models/activity.dart';
@@ -145,7 +144,7 @@ class _ActivityFormScreenState extends ConsumerState<ActivityFormScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: SingleChildScrollView(
           child: Column(
             children: [
@@ -197,7 +196,7 @@ class _ActivityFormScreenState extends ConsumerState<ActivityFormScreen> {
           icon: const Icon(Icons.calendar_today_rounded),
           label: Text(formatDate(_date)),
           style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.blue,
+            foregroundColor: Theme.of(context).colorScheme.primary,
             textStyle: textTheme.labelLarge,
             minimumSize: const Size.fromHeight(56),
             shape: RoundedRectangleBorder(
@@ -214,7 +213,7 @@ class _ActivityFormScreenState extends ConsumerState<ActivityFormScreen> {
           TextButton(
             onPressed: _isBusy ? null : _delete,
             style: TextButton.styleFrom(
-              foregroundColor: AppColors.error,
+              foregroundColor: Theme.of(context).colorScheme.error,
               textStyle: textTheme.labelLarge,
               minimumSize: const Size.fromHeight(48),
             ),

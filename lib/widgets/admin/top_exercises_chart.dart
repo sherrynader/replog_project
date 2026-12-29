@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/app_colors.dart';
 import '../../models/admin_stats.dart';
 
 /// The exercises that were logged most, each with a bar and its number.
@@ -37,8 +36,8 @@ class TopExercisesChart extends StatelessWidget {
                 widthFactor: exercise.count / most,
                 child: Container(
                   height: 12,
-                  decoration: const BoxDecoration(
-                    color: AppColors.blue,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primary,
                     borderRadius: BorderRadius.horizontal(
                       right: Radius.circular(4),
                     ),

@@ -24,7 +24,7 @@ class WorkoutHistoryScreen extends ConsumerWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: Column(
           children: [
             WorkoutHistoryHeader(workouts: workoutsState.items),
@@ -52,9 +52,9 @@ class WorkoutHistoryScreen extends ConsumerWidget {
       return Column(
         children: [
           if (workoutsState.isLoading)
-            const LinearProgressIndicator(
+            LinearProgressIndicator(
               color: AppColors.orange,
-              backgroundColor: AppColors.background,
+              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
               semanticsLabel: 'Loading',
             ),
           // The old list stays on screen when loading it again failed
@@ -89,7 +89,9 @@ class WorkoutHistoryScreen extends ConsumerWidget {
           Expanded(
             child: Text(
               message,
-              style: textTheme.bodyMedium?.copyWith(color: AppColors.error),
+              style: textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.error,
+              ),
             ),
           ),
           TextButton(

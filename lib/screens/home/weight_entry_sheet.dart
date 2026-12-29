@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/app_colors.dart';
 import '../../core/app_dates.dart';
 import '../../core/progress_stats.dart';
 import '../../models/weight_log.dart';
@@ -16,7 +15,7 @@ Future<void> showWeightEntrySheet(BuildContext context, [WeightLog? existing]) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true, // lets the sheet move above the keyboard
-    backgroundColor: AppColors.background,
+    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
     // The theme goes around the sheet, so its dialogs use it too
     builder: (context) =>
         HomeTheme(child: WeightEntrySheet(existing: existing)),

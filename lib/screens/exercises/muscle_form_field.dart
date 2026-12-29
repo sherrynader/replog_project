@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/app_colors.dart';
 import '../../models/exercise.dart';
 import 'filter_pill.dart';
 
@@ -47,7 +46,9 @@ class MuscleFormField extends StatelessWidget {
           if (field.errorText != null)
             Text(
               field.errorText!,
-              style: textTheme.bodyMedium?.copyWith(color: AppColors.error),
+              style: textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.error,
+              ),
             ),
         ],
       ),

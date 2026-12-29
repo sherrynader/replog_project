@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/app_colors.dart';
-
 /// The white search field over the edge of the orange header.
 /// The exercise list and the picker both use it.
 class ExerciseSearchField extends StatelessWidget {
@@ -19,10 +17,15 @@ class ExerciseSearchField extends StatelessWidget {
       style: textTheme.bodyLarge,
       decoration: InputDecoration(
         hintText: 'Search exercises',
-        hintStyle: textTheme.bodyLarge?.copyWith(color: AppColors.muted),
-        prefixIcon: const Icon(Icons.search_rounded, color: AppColors.muted),
+        hintStyle: textTheme.bodyLarge?.copyWith(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+        prefixIcon: Icon(
+          Icons.search_rounded,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
         filled: true,
-        fillColor: AppColors.surface,
+        fillColor: Theme.of(context).colorScheme.surface,
         constraints: const BoxConstraints(minHeight: 56),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),

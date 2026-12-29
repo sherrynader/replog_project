@@ -56,7 +56,9 @@ class WorkoutSummaryCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             notes.isEmpty ? 'No notes for this workout.' : notes,
-            style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+            style: textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),
@@ -81,9 +83,15 @@ class WorkoutSummaryCard extends StatelessWidget {
           fit: BoxFit.scaleDown,
           child: Column(
             children: [
-              Text(number, style: textTheme.titleLarge),
+              Text(
+                number,
+                style: textTheme.titleLarge?.copyWith(color: AppColors.ink),
+              ),
               const SizedBox(height: 4),
-              Text(label, style: textTheme.bodyMedium),
+              Text(
+                label,
+                style: textTheme.bodyMedium?.copyWith(color: AppColors.ink),
+              ),
             ],
           ),
         ),

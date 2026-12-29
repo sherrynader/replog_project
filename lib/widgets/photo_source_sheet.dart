@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../core/app_colors.dart';
-
 /// Asks where the photo comes from. Returns null when the user closes it.
 Future<ImageSource?> showPhotoSourceSheet(BuildContext context) {
   return showModalBottomSheet<ImageSource>(
     context: context,
-    backgroundColor: AppColors.surface,
+    backgroundColor: Theme.of(context).colorScheme.surface,
     showDragHandle: true,
     isScrollControlled: true, // as tall as large text needs
     builder: (context) {

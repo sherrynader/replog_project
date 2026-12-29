@@ -39,7 +39,7 @@ class NumberInput extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Material(
-      color: AppColors.background,
+      color: Theme.of(context).scaffoldBackgroundColor,
       borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: Semantics(
@@ -67,7 +67,9 @@ class NumberInput extends StatelessWidget {
                 ),
                 Text(
                   label,
-                  style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),

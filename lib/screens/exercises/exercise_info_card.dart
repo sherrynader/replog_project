@@ -35,7 +35,9 @@ class ExerciseInfoCard extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             label,
-            style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+            style: textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           Text(value, style: textTheme.labelLarge),
         ],

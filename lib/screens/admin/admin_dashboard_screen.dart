@@ -80,7 +80,10 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
 
   Widget _buildError(String error) {
     final style = Theme.of(context).textTheme.bodyLarge;
-    return Text(error, style: style?.copyWith(color: AppColors.error));
+    return Text(
+      error,
+      style: style?.copyWith(color: Theme.of(context).colorScheme.error),
+    );
   }
 
   List<Widget> _buildNumbers(AdminStats stats) {
@@ -114,15 +117,29 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
         ),
       ),
       _buildPair(
-        _card('New users this week', stats.newUsersThisWeek, AppColors.surface),
-        _card('Workouts this week', stats.workoutsThisWeek, AppColors.surface),
+        _card(
+          'New users this week',
+          stats.newUsersThisWeek,
+          Theme.of(context).colorScheme.surface,
+        ),
+        _card(
+          'Workouts this week',
+          stats.workoutsThisWeek,
+          Theme.of(context).colorScheme.surface,
+        ),
       ),
       _buildPair(
-        _card('Total time', stats.totalMinutes, AppColors.surface, null, 'min'),
+        _card(
+          'Total time',
+          stats.totalMinutes,
+          Theme.of(context).colorScheme.surface,
+          null,
+          'min',
+        ),
         _card(
           'Average workout',
           stats.averageMinutes,
-          AppColors.surface,
+          Theme.of(context).colorScheme.surface,
           null,
           'min',
         ),

@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/app_colors.dart';
 import '../../core/list_state.dart';
 import '../../models/exercise.dart';
 import '../../notifiers/exercises_notifier.dart';
@@ -37,7 +36,7 @@ class _ExerciseListScreenState extends ConsumerState<ExerciseListScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         // Everything scrolls together, so the list keeps enough room when the
         // keyboard is open. Each part of a CustomScrollView is a "sliver".
         body: RefreshIndicator(

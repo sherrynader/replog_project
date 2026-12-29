@@ -81,7 +81,7 @@ class AdminUserDetailsScreen extends ConsumerWidget {
                 label: user.isActive() ? 'Active' : 'Inactive',
                 color: user.isActive()
                     ? AppColors.tealTint
-                    : AppColors.background,
+                    : Theme.of(context).scaffoldBackgroundColor,
               ),
             ],
           ),
@@ -121,13 +121,19 @@ class AdminUserDetailsScreen extends ConsumerWidget {
           child: Column(
             children: [
               _buildRow(context, 'Registered', formatDate(user.registeredAt)),
-              const Divider(height: 24, color: AppColors.background),
+              Divider(
+                height: 24,
+                color: Theme.of(context).scaffoldBackgroundColor,
+              ),
               _buildRow(
                 context,
                 'Most recent workout',
                 lastWorkout == null ? 'None yet' : formatDate(lastWorkout),
               ),
-              const Divider(height: 24, color: AppColors.background),
+              Divider(
+                height: 24,
+                color: Theme.of(context).scaffoldBackgroundColor,
+              ),
               _buildRow(
                 context,
                 'Average workout',
@@ -149,7 +155,9 @@ class AdminUserDetailsScreen extends ConsumerWidget {
         Expanded(
           child: Text(
             label,
-            style: textTheme.bodyLarge?.copyWith(color: AppColors.muted),
+            style: textTheme.bodyLarge?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
         Flexible(

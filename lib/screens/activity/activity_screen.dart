@@ -30,7 +30,7 @@ class ActivityScreen extends ConsumerWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         // Everything scrolls together. Each part is a "sliver".
         body: CustomScrollView(
           slivers: [

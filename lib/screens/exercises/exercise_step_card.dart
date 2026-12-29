@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/app_colors.dart';
 import '../../widgets/app_card.dart';
 
 /// Splits instructions into steps: one for each sentence or new line.
@@ -51,7 +52,10 @@ class ExerciseStepCard extends StatelessWidget {
             CircleAvatar(
               radius: 22,
               backgroundColor: color,
-              child: Text('$number', style: textTheme.titleLarge),
+              child: Text(
+                '$number',
+                style: textTheme.titleLarge?.copyWith(color: AppColors.ink),
+              ),
             ),
             Expanded(child: Text(text, style: textTheme.bodyLarge)),
           ],

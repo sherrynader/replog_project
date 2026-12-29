@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../core/app_colors.dart';
+
 /// A coloured card with a small label and one large number.
 /// The [child], such as a progress bar or a short text, goes at the bottom.
 class NumberCard extends StatelessWidget {
@@ -23,7 +25,7 @@ class NumberCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final iconColor = Theme.of(context).colorScheme.onSurface;
+    final textColor = AppColors.textOn(color);
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -39,10 +41,15 @@ class NumberCard extends StatelessWidget {
           Row(
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 22, color: iconColor),
+                Icon(icon, size: 22, color: textColor),
                 const SizedBox(width: 8),
               ],
-              Expanded(child: Text(label, style: textTheme.bodyMedium)),
+              Expanded(
+                child: Text(
+                  label,
+                  style: textTheme.bodyMedium?.copyWith(color: textColor),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -53,15 +60,27 @@ class NumberCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [
-                Text(number, style: textTheme.displaySmall),
+                Text(
+                  number,
+                  style: textTheme.displaySmall?.copyWith(color: textColor),
+                ),
                 if (unit != null) ...[
                   const SizedBox(width: 8),
-                  Text(unit!, style: textTheme.bodyMedium),
+                  Text(
+                    unit!,
+                    style: textTheme.bodyMedium?.copyWith(color: textColor),
+                  ),
                 ],
               ],
             ),
           ),
-          if (child != null) ...[const SizedBox(height: 12), child!],
+          if (child != null) ...[
+            const SizedBox(height: 12),
+            DefaultTextStyle.merge(
+              style: TextStyle(color: textColor),
+              child: child!,
+            ),
+          ],
         ],
       ),
     );

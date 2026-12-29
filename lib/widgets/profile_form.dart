@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../core/app_colors.dart';
 import '../core/app_dates.dart';
 import '../core/validators.dart';
 import '../models/profile.dart';
@@ -199,11 +198,11 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
         borderRadius: BorderRadius.circular(18),
         child: InputDecorator(
           isEmpty: date == null,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             labelText: 'Birth date',
             suffixIcon: Icon(
               Icons.calendar_today_rounded,
-              color: AppColors.muted,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           // The empty text keeps the field as tall as the others

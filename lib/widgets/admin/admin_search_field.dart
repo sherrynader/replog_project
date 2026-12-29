@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/app_colors.dart';
-
 /// The white search field on the navy header of an admin list.
 class AdminSearchField extends StatelessWidget {
   const AdminSearchField({
@@ -23,8 +21,13 @@ class AdminSearchField extends StatelessWidget {
       style: textTheme.bodyLarge,
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: textTheme.bodyLarge?.copyWith(color: AppColors.muted),
-        prefixIcon: const Icon(Icons.search_rounded, color: AppColors.muted),
+        hintStyle: textTheme.bodyLarge?.copyWith(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+        prefixIcon: Icon(
+          Icons.search_rounded,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
       ),
     );
   }

@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../core/app_colors.dart';
 import '../../core/picture_type.dart';
 import '../photo_source_sheet.dart';
 
@@ -88,7 +87,7 @@ class _ExercisePhotoFieldState extends State<ExercisePhotoField> {
           Text(
             _error!,
             style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: AppColors.error),
+                ?.copyWith(color: Theme.of(context).colorScheme.error),
           ),
       ],
     );

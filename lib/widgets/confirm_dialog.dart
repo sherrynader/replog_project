@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../core/app_colors.dart';
-
 /// Asks the user before something is deleted.
 /// Returns true only when they tap the [confirmLabel] button.
 Future<bool> showConfirmDialog(
@@ -15,7 +13,7 @@ Future<bool> showConfirmDialog(
   final answer = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      backgroundColor: AppColors.surface,
+      backgroundColor: Theme.of(dialogContext).colorScheme.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       title: Text(title, style: textTheme.titleLarge),
       content: Text(message, style: textTheme.bodyLarge),
@@ -24,7 +22,7 @@ Future<bool> showConfirmDialog(
         TextButton(
           onPressed: () => Navigator.pop(dialogContext, false),
           style: TextButton.styleFrom(
-            foregroundColor: AppColors.ink,
+            foregroundColor: Theme.of(dialogContext).colorScheme.onSurface,
             textStyle: textTheme.labelLarge,
           ),
           child: const Text('Cancel'),
@@ -32,7 +30,7 @@ Future<bool> showConfirmDialog(
         TextButton(
           onPressed: () => Navigator.pop(dialogContext, true),
           style: TextButton.styleFrom(
-            foregroundColor: AppColors.error,
+            foregroundColor: Theme.of(dialogContext).colorScheme.error,
             textStyle: textTheme.labelLarge,
           ),
           child: Text(confirmLabel),

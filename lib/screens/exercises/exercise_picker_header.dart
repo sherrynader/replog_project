@@ -39,7 +39,8 @@ class ExercisePickerHeader extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 child: Text(
                   'Choose an exercise',
-                  style: Theme.of(context).textTheme.displaySmall,
+                  style: Theme.of(context).textTheme.displaySmall
+                      ?.copyWith(color: AppColors.ink),
                 ),
               ),
             ],

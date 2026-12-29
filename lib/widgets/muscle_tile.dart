@@ -26,8 +26,11 @@ class MuscleTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final name = muscle[0].toUpperCase() + muscle.substring(1);
+    // The orange tint stays light in dark mode, so its text stays ink
+    final textColor = isSelected ? AppColors.ink : null;
     final style = textTheme.bodyMedium?.copyWith(
       fontWeight: isSelected ? FontWeight.bold : null,
+      color: textColor,
     );
     final isReached = sets >= weeklySetTarget;
 
@@ -42,7 +45,9 @@ class MuscleTile extends StatelessWidget {
           '${isSuggested ? ', suggested' : ''}',
       excludeSemantics: true,
       child: Material(
-        color: isSelected ? AppColors.orangeTint : AppColors.background,
+        color: isSelected
+            ? AppColors.orangeTint
+            : Theme.of(context).scaffoldBackgroundColor,
         borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -70,10 +75,12 @@ class MuscleTile extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (isReached)
-                            const Icon(
+                            Icon(
                               Icons.check_rounded,
                               size: 16,
-                              color: AppColors.teal,
+                              color: isSelected
+                                  ? AppColors.teal
+                                  : Theme.of(context).colorScheme.tertiary,
                             ),
                           Text(
                             isReached ? '$sets' : '$sets/$weeklySetTarget',
@@ -88,14 +95,19 @@ class MuscleTile extends StatelessWidget {
                 LinearProgressIndicator(
                   // Never more than full
                   value: (sets / weeklySetTarget).clamp(0.0, 1.0),
-                  color: isSelected ? AppColors.orange : AppColors.blue,
-                  backgroundColor: AppColors.surface,
+                  color: isSelected
+                      ? AppColors.orange
+                      : Theme.of(context).colorScheme.primary,
+                  backgroundColor: Theme.of(context).colorScheme.surface,
                   minHeight: 8,
                   borderRadius: BorderRadius.circular(4),
                 ),
                 if (isSuggested) ...[
                   const SizedBox(height: 4),
-                  Text('Suggested', style: textTheme.bodyMedium),
+                  Text(
+                    'Suggested',
+                    style: textTheme.bodyMedium?.copyWith(color: textColor),
+                  ),
                 ],
               ],
             ),

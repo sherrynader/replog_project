@@ -55,7 +55,7 @@ class AdminExerciseCard extends StatelessWidget {
                           ? 'No equipment'
                           : exercise.equipment,
                       style: textTheme.bodyMedium?.copyWith(
-                        color: AppColors.muted,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                     Wrap(
@@ -96,7 +96,7 @@ class AdminExerciseCard extends StatelessWidget {
                       Icons.archive_rounded,
                       'Archive',
                       onArchive,
-                      color: AppColors.error,
+                      color: Theme.of(context).colorScheme.error,
                     ),
             ],
           ),
@@ -110,7 +110,7 @@ class AdminExerciseCard extends StatelessWidget {
     IconData icon,
     String label,
     VoidCallback? onPressed, {
-    Color color = AppColors.blue,
+    Color? color,
   }) {
     return TextButton.icon(
       onPressed: onPressed,
@@ -118,7 +118,7 @@ class AdminExerciseCard extends StatelessWidget {
       // Screen readers say which exercise the button belongs to
       label: Text(label, semanticsLabel: '$label ${exercise.name}'),
       style: TextButton.styleFrom(
-        foregroundColor: color,
+        foregroundColor: color ?? Theme.of(context).colorScheme.primary,
         textStyle: Theme.of(context).textTheme.bodyMedium,
         minimumSize: const Size(48, 48),
       ),

@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../core/app_colors.dart';
-
 /// A white text field with its label above and its error message below.
 /// Inside a Form, [validator] returns the error text, or null when it is fine.
 class AppTextField extends StatelessWidget {
@@ -48,19 +46,21 @@ class AppTextField extends StatelessWidget {
             style: textTheme.bodyLarge,
             decoration: InputDecoration(
               hintText: hint,
-              hintStyle: textTheme.bodyLarge?.copyWith(color: AppColors.muted),
+              hintStyle: textTheme.bodyLarge?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
               errorStyle: textTheme.bodyMedium?.copyWith(
-                color: AppColors.error,
+                color: Theme.of(context).colorScheme.error,
               ),
               errorMaxLines: 2,
               filled: true,
-              fillColor: AppColors.surface,
+              fillColor: Theme.of(context).colorScheme.surface,
               contentPadding: const EdgeInsets.all(16),
               // A line appears only when typing or when there is an error.
               enabledBorder: _border(Colors.transparent),
-              focusedBorder: _border(AppColors.blue),
-              errorBorder: _border(AppColors.error),
-              focusedErrorBorder: _border(AppColors.error),
+              focusedBorder: _border(Theme.of(context).colorScheme.primary),
+              errorBorder: _border(Theme.of(context).colorScheme.error),
+              focusedErrorBorder: _border(Theme.of(context).colorScheme.error),
             ),
           ),
         ),

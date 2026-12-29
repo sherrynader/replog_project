@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/app_colors.dart';
 import '../../models/exercise.dart';
 import '../../models/workout.dart';
 import '../../models/workout_exercise.dart';
@@ -203,7 +202,7 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: Column(
           children: [
             Expanded(
@@ -276,10 +275,13 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
           icon: const Icon(Icons.add_rounded),
           label: const Text('Add exercise'),
           style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.blue,
+            foregroundColor: Theme.of(context).colorScheme.primary,
             textStyle: textTheme.labelLarge,
             minimumSize: const Size.fromHeight(56),
-            side: const BorderSide(color: AppColors.blue, width: 2),
+            side: BorderSide(
+              color: Theme.of(context).colorScheme.primary,
+              width: 2,
+            ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),
             ),
@@ -290,7 +292,9 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
             padding: const EdgeInsets.only(top: 8),
             child: Text(
               _exercisesError!,
-              style: textTheme.bodyMedium?.copyWith(color: AppColors.error),
+              style: textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.error,
+              ),
             ),
           ),
         const SizedBox(height: 16),

@@ -13,7 +13,6 @@ class WeekStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const letters = ['S', 'S', 'M', 'T', 'W', 'T', 'F'];
-    final textTheme = Theme.of(context).textTheme;
     final start = startOfWeek(DateTime.now());
 
     return AppCard(
@@ -22,7 +21,7 @@ class WeekStrip extends StatelessWidget {
         children: [
           for (var i = 0; i < 7; i++)
             _buildDay(
-              textTheme,
+              context,
               letters[i],
               DateTime(start.year, start.month, start.day + i),
             ),
@@ -31,20 +30,31 @@ class WeekStrip extends StatelessWidget {
     );
   }
 
-  Widget _buildDay(TextTheme textTheme, String letter, DateTime day) {
+  Widget _buildDay(BuildContext context, String letter, DateTime day) {
+    final textTheme = Theme.of(context).textTheme;
     final isDone = workoutDates.any((date) => isToday(date, now: day));
 
     return Column(
       children: [
         Text(
           letter,
-          style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+          style: textTheme.bodyMedium?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 8),
         CircleAvatar(
           radius: 16,
-          backgroundColor: isDone ? AppColors.orange : AppColors.background,
-          child: Text('${day.day}', style: textTheme.bodyMedium),
+          backgroundColor: isDone
+              ? AppColors.orange
+              : Theme.of(context).scaffoldBackgroundColor,
+          child: Text(
+            '${day.day}',
+            style: textTheme.bodyMedium?.copyWith(
+              // Orange keeps its colour in dark mode, so its text stays ink
+              color: isDone ? AppColors.ink : null,
+            ),
+          ),
         ),
       ],
     );

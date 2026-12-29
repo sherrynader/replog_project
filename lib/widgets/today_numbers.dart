@@ -76,7 +76,8 @@ class TodayNumbers extends StatelessWidget {
           target == null
               ? '$weekMinutes min this week'
               : '$weekMinutes of $target min this week',
-          style: Theme.of(context).textTheme.bodyMedium,
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: AppColors.ink),
         ),
       ],
     );

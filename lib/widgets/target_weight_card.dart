@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../core/app_colors.dart';
 import '../core/progress_stats.dart';
 import '../models/weight_log.dart';
 import 'app_card.dart';
@@ -29,13 +28,13 @@ class TargetWeightCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text('Target weight', style: textTheme.titleLarge),
-          ..._buildBody(),
+          ..._buildBody(context),
         ],
       ),
     );
   }
 
-  List<Widget> _buildBody() {
+  List<Widget> _buildBody(BuildContext context) {
     final goal = target;
     if (goal == null) {
       return [CardLink(label: 'Set a target weight', onTap: onSetTarget)];
@@ -54,8 +53,8 @@ class TargetWeightCard extends StatelessWidget {
       const SizedBox(height: 8),
       LinearProgressIndicator(
         value: targetShare(start, now, goal),
-        color: AppColors.teal,
-        backgroundColor: AppColors.background,
+        color: Theme.of(context).colorScheme.tertiary,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         minHeight: 10,
         borderRadius: BorderRadius.circular(5),
       ),

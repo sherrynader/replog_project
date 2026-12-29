@@ -39,7 +39,9 @@ class GoalBar extends StatelessWidget {
             Text(progress.goal.type.label, style: textTheme.bodyMedium),
             Text(
               progress.text,
-              style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+              style: textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),

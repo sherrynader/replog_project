@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/app_colors.dart';
-
 /// One round button for choosing something, such as a muscle group.
 class FilterPill extends StatelessWidget {
   const FilterPill({
@@ -23,7 +21,9 @@ class FilterPill extends StatelessWidget {
       selected: isSelected,
       child: Material(
         // The chosen pill is ink with white text, the others are white.
-        color: isSelected ? AppColors.ink : AppColors.surface,
+        color: isSelected
+            ? Theme.of(context).colorScheme.onSurface
+            : Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(22),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -36,7 +36,9 @@ class FilterPill extends StatelessWidget {
               child: Text(
                 label,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: isSelected ? AppColors.surface : AppColors.ink,
+                  color: isSelected
+                      ? Theme.of(context).colorScheme.surface
+                      : Theme.of(context).colorScheme.onSurface,
                 ),
               ),
             ),

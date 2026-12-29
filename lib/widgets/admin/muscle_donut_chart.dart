@@ -55,7 +55,11 @@ class MuscleDonutChart extends StatelessWidget {
 
       arcs.insertAll(0, [
         // A little longer and white: the space before the next part
-        if (done < total) _buildArc(done / total + 0.008, AppColors.surface),
+        if (done < total)
+          _buildArc(
+            done / total + 0.008,
+            Theme.of(context).colorScheme.surface,
+          ),
         _buildArc(done / total, _colors[muscle]!),
       ]);
     }
@@ -66,7 +70,8 @@ class MuscleDonutChart extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           ...arcs,
-          if (muscles.length > 1) _buildArc(0.008, AppColors.surface),
+          if (muscles.length > 1)
+            _buildArc(0.008, Theme.of(context).colorScheme.surface),
           // Shrinks large text, so it stays inside the ring
           SizedBox.square(
             dimension: 72,
