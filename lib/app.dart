@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import 'core/app_router.dart';
+import 'core/app_theme.dart';
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -8,11 +10,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
-      title: 'My App',
-      theme: ThemeData(
-        colorSchemeSeed: Colors.blue,
-        useMaterial3: true,
-      ),
+      title: 'MoveMate',
+      theme: AppTheme.light,
       routerConfig: appRouter,
     );
   }

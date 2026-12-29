@@ -3,21 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:replog/app.dart';
 import 'package:replog/core/app_router.dart';
-import 'package:replog/notifiers/auth_notifier.dart';
 import 'package:replog/screens/home/home_theme.dart';
+
+import '../helpers/logged_in.dart';
 
 void main() {
   setUpAll(() => HomeTheme.useGoogleFonts = false);
 
-  /// ProviderScope is added here because main.dart does not have it yet.
   Future<void> pumpApp(WidgetTester tester) async {
     appRouter.go('/');
     await tester.pumpWidget(
-      ProviderScope(
-        // Signed out, so the tabs with real data do not need Supabase
-        overrides: [currentUserIdProvider.overrideWithValue(null)],
-        child: const MyApp(),
-      ),
+      ProviderScope(overrides: loggedIn, child: const MyApp()),
     );
     await tester.pumpAndSettle();
   }
@@ -42,7 +38,7 @@ void main() {
 
     await tester.tap(tab('Profile'));
     await tester.pumpAndSettle();
-    expect(find.text('Profile: Member 1'), findsOneWidget);
+    expect(find.text('Log out'), findsOneWidget);
 
     await tester.tap(tab('Home'));
     await tester.pumpAndSettle();

@@ -1,0 +1,56 @@
+import 'package:flutter/foundation.dart';
+import 'package:replog/models/profile.dart';
+import 'package:replog/notifiers/auth_notifier.dart';
+import 'package:replog/notifiers/profile_notifier.dart';
+
+/// Logs in and out in memory, so the screens can be tested without Supabase.
+class FakeAuthNotifier extends AuthNotifier {
+  FakeAuthNotifier({this.userId, this.error});
+
+  final String? userId;
+
+  /// The message to answer with, or null to succeed.
+  String? error;
+  int calls = 0;
+
+  @override
+  String? build() => userId;
+
+  @override
+  Future<String?> signUp({
+    required String name,
+    required String email,
+    required String password,
+  }) => _enter();
+
+  @override
+  Future<String?> logIn({required String email, required String password}) =>
+      _enter();
+
+  @override
+  Future<void> logOut() async => state = null;
+
+  Future<String?> _enter() async {
+    calls++;
+    if (error == null) state = 'u1';
+    return error;
+  }
+}
+
+/// Keeps one profile in memory.
+class FakeProfileNotifier extends ProfileNotifier {
+  FakeProfileNotifier(this.profile);
+
+  final Profile? profile;
+  Profile? saved;
+
+  @override
+  Profile? build() => profile;
+
+  @override
+  Future<String?> save(Profile profile, {Uint8List? photo}) async {
+    saved = profile;
+    state = profile;
+    return null;
+  }
+}

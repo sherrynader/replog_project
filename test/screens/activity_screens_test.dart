@@ -8,10 +8,11 @@ import 'package:replog/models/activity.dart';
 import 'package:replog/models/goal.dart';
 import 'package:replog/models/water_log.dart';
 import 'package:replog/notifiers/activities_notifier.dart';
-import 'package:replog/notifiers/auth_notifier.dart';
 import 'package:replog/notifiers/goals_notifier.dart';
 import 'package:replog/notifiers/water_notifier.dart';
 import 'package:replog/screens/home/home_theme.dart';
+
+import '../helpers/logged_in.dart';
 
 /// These keep their items in memory, so the screens need no server.
 class FakeActivities extends ActivitiesNotifier {
@@ -147,7 +148,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          currentUserIdProvider.overrideWithValue(null),
+          ...loggedIn,
           activitiesProvider.overrideWith(() => FakeActivities(activities)),
           waterLogsProvider.overrideWith(() => FakeWater(water)),
           goalsProvider.overrideWith(() => goalsNotifier),

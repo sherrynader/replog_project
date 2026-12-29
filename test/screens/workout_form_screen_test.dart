@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:replog/core/app_dates.dart';
 import 'package:replog/core/list_state.dart';
+import 'package:replog/models/workout.dart';
+import 'package:replog/models/workout_exercise.dart';
 import 'package:replog/screens/workouts/workout_form_screen.dart';
 import 'package:replog/widgets/exercise_entry_card.dart';
 import 'package:replog/widgets/number_wheel_picker.dart';
@@ -277,5 +280,108 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('132.5'), findsOneWidget);
     expect(tester.takeException(), null);
+  });
+
+  testWidgets('picks a date from last month, and Cancel keeps it', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      notifier,
+      formArgs: const WorkoutFormArgs(suggested: [squat]),
+    );
+    final now = DateTime.now();
+    final expected = DateTime(now.year, now.month - 1, 15);
+
+    await tester.tap(find.text(formatDate(now)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Previous month'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('15'));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text(formatDate(expected)), findsOneWidget);
+
+    await tester.tap(find.text(formatDate(expected)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('16'));
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text(formatDate(expected)), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'Leg day');
+    await save(tester);
+    expect(notifier.added.single.workoutDate, expected);
+  });
+
+  testWidgets('the date picker does not offer future dates', (tester) async {
+    await pumpApp(tester, notifier, formArgs: const WorkoutFormArgs());
+    await tester.tap(find.text(formatDate(DateTime.now())));
+    await tester.pumpAndSettle();
+
+    final picker = tester.widget<CalendarDatePicker>(
+      find.byType(CalendarDatePicker),
+    );
+    expect(isToday(picker.lastDate), isTrue);
+  });
+
+  testWidgets('a saved number that is not on the wheel stays the same', (
+    tester,
+  ) async {
+    const heavy = WorkoutExercise(
+      exerciseId: 'e1',
+      exerciseName: 'Squat',
+      muscleGroup: 'legs',
+      sets: 3,
+      reps: 120,
+      weightKg: 32.25,
+    );
+    final old = Workout(
+      id: '1',
+      title: 'Old day',
+      workoutDate: DateTime(2026, 11, 2),
+      durationMin: 0,
+      exercises: const [heavy],
+    );
+    await pumpApp(tester, notifier, formArgs: WorkoutFormArgs(existing: old));
+
+    // Opening each wheel and pressing Done changes nothing
+    for (final (field, message) in [
+      ('0 min', 'Now 0 min. Scroll to change it.'),
+      ('reps', 'Now 120 reps. Scroll to change it.'),
+      ('kg', 'Now 32.25 kg. Scroll to change it.'),
+    ]) {
+      await openAndScroll(tester, find.text(field), 0);
+      expect(find.text(message), findsOneWidget);
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('0 min'), findsOneWidget);
+    expect(find.text('120'), findsOneWidget);
+    expect(find.text('32.25'), findsOneWidget);
+
+    // Scrolling still chooses a new number
+    await openAndScroll(tester, find.text('kg'), 2);
+    expect(find.textContaining('Scroll to change it.'), findsNothing);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.text('33.5'), findsOneWidget);
+  });
+
+  testWidgets('screen readers know the boxes are buttons', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpApp(
+      tester,
+      notifier,
+      formArgs: const WorkoutFormArgs(suggested: [squat]),
+    );
+
+    for (final text in [formatDate(DateTime.now()), '30 min', 'sets', 'kg']) {
+      expect(
+        tester.getSemantics(find.text(text)),
+        isSemantics(isButton: true, hasTapAction: true),
+      );
+    }
+    handle.dispose();
   });
 }
