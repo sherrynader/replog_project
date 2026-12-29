@@ -62,7 +62,7 @@ class ExercisesNotifier extends Notifier<ListState<Exercise>> {
       // Ignore the answer if another user logged in while we waited.
       if (!_isCurrentUser(userId)) return;
       state = ListState(items: exercises);
-      await _changeCopy(() => storage.save(exercises));
+      await _changeCopy(() => storage.save(userId, exercises));
     } catch (error) {
       debugPrint('Loading exercises failed: $error');
       if (!_isCurrentUser(userId)) return;

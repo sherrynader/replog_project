@@ -18,7 +18,7 @@ class FakeStorage extends ExerciseStorage {
   Future<List<Exercise>> read(String userId) async => [];
 
   @override
-  Future<void> save(List<Exercise> exercises) async {}
+  Future<void> save(String userId, List<Exercise> exercises) async {}
 
   @override
   Future<void> add(Exercise exercise) async {

@@ -75,6 +75,29 @@ void main() {
     expect(workout.exercises.single.weightKg, 0);
   });
 
+  testWidgets('editing a plan keeps the day it was made', (tester) async {
+    final day = DateTime(2026, 5, 1);
+    final plan = Workout(
+      id: 'w1',
+      title: 'Leg day',
+      workoutDate: day,
+      durationMin: 0,
+      exercises: const [
+        WorkoutExercise(
+          exerciseId: 'e9',
+          exerciseName: 'Lunge',
+          muscleGroup: 'legs',
+          sets: 3,
+          reps: 10,
+          weightKg: 0,
+        ),
+      ],
+    );
+    await pumpApp(tester, notifier, formArgs: WorkoutFormArgs(existing: plan));
+    await save(tester);
+    expect(notifier.edited.single.workoutDate, day);
+  });
+
   testWidgets('Cancel and closing the wheel keep the old number', (
     tester,
   ) async {

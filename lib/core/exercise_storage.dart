@@ -71,13 +71,18 @@ class ExerciseStorage {
     await db.delete('exercises', where: 'id = ?', whereArgs: [id]);
   }
 
-  /// Replaces the whole copy with [exercises], after loading from Supabase.
-  Future<void> save(List<Exercise> exercises) async {
+  /// Replaces the copy of this user with [exercises], after loading from
+  /// Supabase. The exercises of another account on this phone are kept.
+  Future<void> save(String userId, List<Exercise> exercises) async {
     final db = await _open();
 
     // A transaction does everything or nothing, so the copy is never half full.
     await db.transaction((txn) async {
-      await txn.delete('exercises');
+      await txn.delete(
+        'exercises',
+        where: 'user_id IS NULL OR user_id = ?',
+        whereArgs: [userId],
+      );
       for (final exercise in exercises) {
         await txn.insert('exercises', _toRow(exercise));
       }

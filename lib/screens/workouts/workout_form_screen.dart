@@ -159,7 +159,10 @@ class _WorkoutFormScreenState extends ConsumerState<WorkoutFormScreen> {
     return Workout(
       id: _existing?.id,
       title: _titleController.text.trim(),
-      workoutDate: _isPlanned ? DateTime.now() : _date,
+      // Editing a plan keeps the day it was made
+      workoutDate: _isPlanned
+          ? _existing?.workoutDate ?? DateTime.now()
+          : _date,
       durationMin: _isPlanned ? 0 : _durationMin,
       notes: notes.isEmpty ? null : notes,
       exercises: exercises,
