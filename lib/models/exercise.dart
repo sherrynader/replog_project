@@ -7,6 +7,15 @@ String muscleGroupLabel(String muscleGroup) {
   return muscleGroup[0].toUpperCase() + muscleGroup.substring(1);
 }
 
+/// The endings of a link to one picture.
+const pictureEndings = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
+
+/// True for a link to one picture, false for a folder with 0.jpg and 1.jpg.
+bool isPictureLink(String url) {
+  final path = Uri.tryParse(url)?.path.toLowerCase() ?? '';
+  return pictureEndings.any(path.endsWith);
+}
+
 /// One exercise in the library: a row of the exercises table.
 class Exercise {
   const Exercise({
@@ -18,6 +27,9 @@ class Exercise {
     this.instructions = '',
     this.videoUrl,
     this.imageUrl,
+    this.description = '',
+    this.difficulty,
+    this.isArchived = false,
   });
 
   // The database creates the id, so it is null before saving.
@@ -36,8 +48,23 @@ class Exercise {
   // The demonstration video. Null when the exercise has none.
   final String? videoUrl;
 
-  // The folder with the photos 0.jpg (start) and 1.jpg (finish), or null.
+  // The folder with the photos 0.jpg (start) and 1.jpg (finish), or a link to
+  // one picture that an admin added. Null when there are no photos.
   final String? imageUrl;
+
+  // Only shared exercises have these, and only admins can change them.
+  final String description;
+  final String? difficulty; // beginner, intermediate or advanced
+
+  /// True when an admin removed it from the library. Old workouts still use it.
+  final bool isArchived;
+
+  /// The link to the first photo, or null.
+  String? get photoUrl {
+    final url = imageUrl;
+    if (url == null) return null;
+    return isPictureLink(url) ? url : '$url/0.jpg';
+  }
 
   /// True when a user added this exercise, so it can be edited or deleted.
   /// The security rules never send another user's exercises to the app.
@@ -55,6 +82,9 @@ class Exercise {
       instructions: map['instructions'] as String? ?? '',
       videoUrl: map['video_url'] as String?,
       imageUrl: map['image_url'] as String?,
+      description: map['description'] as String? ?? '',
+      difficulty: map['difficulty'] as String?,
+      isArchived: map['is_archived'] as bool? ?? false,
     );
   }
 
@@ -66,6 +96,18 @@ class Exercise {
       'muscle_group': muscleGroup,
       'equipment': equipment,
       'instructions': instructions,
+    };
+  }
+
+  /// Every value an admin can save. Without an owner, everyone can see it.
+  Map<String, dynamic> toSharedMap() {
+    return {
+      ...toMap(),
+      'user_id': null,
+      'video_url': videoUrl,
+      'image_url': imageUrl,
+      'description': description,
+      'difficulty': difficulty,
     };
   }
 }

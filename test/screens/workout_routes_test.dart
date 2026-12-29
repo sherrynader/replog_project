@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:replog/app.dart';
 import 'package:replog/core/app_router.dart';
 import 'package:replog/core/list_state.dart';
+import 'package:replog/models/exercise.dart';
+import 'package:replog/notifiers/exercises_notifier.dart';
 import 'package:replog/notifiers/workouts_notifier.dart';
 import 'package:replog/screens/home/home_theme.dart';
 import 'package:replog/widgets/exercise_entry_card.dart';
@@ -24,7 +26,24 @@ void main() {
     appRouter.go('/');
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [...loggedIn, workoutsProvider.overrideWith(() => notifier)],
+        overrides: [
+          ...loggedIn,
+          workoutsProvider.overrideWith(() => notifier),
+          // Four exercises for each muscle, so a workout can be suggested
+          exercisesProvider.overrideWithBuild(
+            (ref, notifier) => ListState(
+              items: [
+                for (final muscle in muscleGroups)
+                  for (int i = 1; i <= 4; i++)
+                    Exercise(
+                      id: '$muscle-$i',
+                      name: '$muscle $i',
+                      muscleGroup: muscle,
+                    ),
+              ],
+            ),
+          ),
+        ],
         child: const MyApp(),
       ),
     );

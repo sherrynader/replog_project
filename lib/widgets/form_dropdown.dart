@@ -11,6 +11,7 @@ class FormDropdown<T> extends StatelessWidget {
     required this.value,
     required this.items,
     required this.onChanged,
+    this.validator,
   });
 
   final String label;
@@ -18,6 +19,9 @@ class FormDropdown<T> extends StatelessWidget {
   final Map<T, String> items;
 
   final ValueChanged<T> onChanged;
+
+  /// Inside a Form, returns the error text, or null when the choice is fine.
+  final FormFieldValidator<T>? validator;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +37,7 @@ class FormDropdown<T> extends StatelessWidget {
           label: label,
           child: DropdownButtonFormField<T>(
             initialValue: value,
+            validator: validator,
             isExpanded: true,
             style: textTheme.bodyLarge,
             dropdownColor: AppColors.surface,
@@ -43,6 +48,8 @@ class FormDropdown<T> extends StatelessWidget {
               contentPadding: const EdgeInsets.all(16),
               enabledBorder: _border(Colors.transparent),
               focusedBorder: _border(AppColors.blue),
+              errorBorder: _border(AppColors.error),
+              focusedErrorBorder: _border(AppColors.error),
             ),
             items: [
               for (final item in items.entries)
