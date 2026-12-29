@@ -167,10 +167,11 @@ class _ExerciseDemoState extends ConsumerState<ExerciseDemo> {
     );
   }
 
-  /// Every sentence of the instructions becomes one numbered step.
+  /// Every sentence or line of the instructions becomes one numbered step.
   Widget _buildSteps(Exercise exercise) {
     final textTheme = Theme.of(context).textTheme;
-    final steps = exercise.instructions.split('. ');
+    // A step ends at a new line too, because admins write one on each line
+    final steps = exercise.instructions.split(RegExp(r'\. |\n'));
 
     return Padding(
       padding: const EdgeInsets.only(top: 8),

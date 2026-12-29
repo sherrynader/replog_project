@@ -13,7 +13,7 @@ class ExercisePhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final imageUrl = exercise.imageUrl;
+    final photoUrl = exercise.photoUrl;
 
     // Hero makes the photo fly from the list to the details screen.
     return Hero(
@@ -22,10 +22,10 @@ class ExercisePhoto extends StatelessWidget {
         width: double.infinity,
         height: double.infinity,
         color: muscleColor(exercise.muscleGroup),
-        child: imageUrl == null
+        child: photoUrl == null
             ? _buildIcon()
             : Image.network(
-                '$imageUrl/0.jpg',
+                photoUrl,
                 fit: BoxFit.cover,
                 cacheWidth: 800, // uses less memory than the full photo
                 frameBuilder: _fadeIn,

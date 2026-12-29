@@ -45,6 +45,8 @@ void main() {
         overrides: [
           authProvider.overrideWith(() => auth),
           profileProvider.overrideWith(() => profiles),
+          // No id, so the tabs with real data do not need Supabase
+          currentUserIdProvider.overrideWithValue(null),
         ],
         child: const MyApp(),
       ),

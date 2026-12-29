@@ -15,10 +15,8 @@ class CardLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(
-      fontWeight: FontWeight.bold,
-      color: color,
-    );
+    final textStyle = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(fontWeight: FontWeight.bold, color: color);
 
     return TextButton(
       onPressed: onTap,

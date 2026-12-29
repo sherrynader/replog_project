@@ -21,6 +21,12 @@ class AppColors {
   static const purpleTint = Color(0xFFE3DDF7);
   static const yellowTint = Color(0xFFF9E7B0);
 
+  // Only for charts that need six colours, together with blue and orange
+  static const chartTeal = Color(0xFF00908A);
+  static const chartGold = Color(0xFFC98500);
+  static const chartPurple = Color(0xFF8A5CD6);
+  static const chartPink = Color(0xFFD6437E);
+
   // Everything else
   static const background = Color(0xFFEFF2FA);
   static const surface = Color(0xFFFFFFFF);

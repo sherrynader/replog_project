@@ -17,6 +17,9 @@ class FakeAuthNotifier extends AuthNotifier {
   String? build() => userId;
 
   @override
+  String? get email => userId == null ? null : 'sara@mail.com';
+
+  @override
   Future<String?> signUp({
     required String name,
     required String email,

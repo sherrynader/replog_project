@@ -22,9 +22,8 @@ class _WeekChartSectionState extends State<WeekChartSection> {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodyMedium?.copyWith(
-      color: AppColors.surface,
-    );
+    final style = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(color: AppColors.surface);
     final selected = _tapped ?? widget.weeks.length - 1;
     final week = widget.weeks[selected];
     final word = week.workoutCount == 1 ? 'workout' : 'workouts';
