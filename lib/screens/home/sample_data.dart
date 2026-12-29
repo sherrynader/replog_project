@@ -107,26 +107,32 @@ List<Override> sampleOverrides({
             ]),
       ),
     if (withActivities)
-      activitiesProvider.overrideWithBuild(
-        (ref, notifier) => list([_walk(0, 42), _walk(8, 30)]),
+      activitiesProvider.overrideWith(
+        () => SampleActivitiesNotifier(
+          list([_walk('1', 0, 42), _walk('2', 8, 30)]),
+        ),
       ),
-    waterLogsProvider.overrideWithBuild(
-      (ref, notifier) => list([
-        WaterLog(amountMl: 750, logDate: _daysAgo(0)),
-        WaterLog(amountMl: 500, logDate: _daysAgo(0)),
-      ]),
+    waterLogsProvider.overrideWith(
+      () => SampleWaterNotifier(
+        list([
+          WaterLog(id: '1', amountMl: 750, logDate: _daysAgo(0)),
+          WaterLog(id: '2', amountMl: 500, logDate: _daysAgo(0)),
+        ]),
+      ),
     ),
-    goalsProvider.overrideWithBuild(
-      (ref, notifier) => ListState(
-        items: [
-          if (goal != null && !isEmpty)
-            Goal(type: GoalType.weeklyWorkouts, target: goal.toDouble()),
-          if (!isEmpty) ...const [
-            Goal(type: GoalType.weeklyActiveMinutes, target: 200),
-            Goal(type: GoalType.dailyWater, target: 2000),
-            Goal(type: GoalType.targetWeight, target: 58),
-          ],
-        ],
+    goalsProvider.overrideWith(
+      () => SampleGoalsNotifier(
+        list([
+          if (goal != null)
+            Goal(
+              id: '1',
+              type: GoalType.weeklyWorkouts,
+              target: goal.toDouble(),
+            ),
+          const Goal(id: '2', type: GoalType.weeklyActiveMinutes, target: 200),
+          const Goal(id: '3', type: GoalType.dailyWater, target: 2000),
+          const Goal(id: '4', type: GoalType.targetWeight, target: 58),
+        ]),
       ),
     ),
     exercisesProvider.overrideWithBuild(
@@ -148,8 +154,9 @@ List<Override> sampleOverrides({
   ];
 }
 
-Activity _walk(int daysAgo, int min) {
+Activity _walk(String id, int daysAgo, int min) {
   return Activity(
+    id: id,
     type: ActivityType.walk,
     durationMin: min,
     activityDate: _daysAgo(daysAgo),
@@ -224,5 +231,142 @@ class SampleWeightNotifier extends WeightNotifier {
   void _show(List<WeightLog> items) {
     items.sort((a, b) => b.logDate.compareTo(a.logDate));
     state = ListState(items: items);
+  }
+}
+
+// Numbers new drinks, activities and goals, as the database would
+int _nextId = 100;
+String _newId() => '${_nextId++}';
+
+/// Water kept in memory, the latest drink first, so the preview can add and
+/// undo it.
+class SampleWaterNotifier extends WaterNotifier {
+  SampleWaterNotifier(this.start);
+
+  final ListState<WaterLog> start;
+
+  @override
+  ListState<WaterLog> build() => start;
+
+  @override
+  Future<void> load() async {}
+
+  @override
+  Future<bool> addItem(WaterLog log) async {
+    final saved = WaterLog(
+      id: _newId(),
+      amountMl: log.amountMl,
+      logDate: log.logDate,
+    );
+    state = ListState(items: [saved, ...state.items]);
+    return true;
+  }
+
+  @override
+  Future<bool> deleteItem(String id) async {
+    state = ListState(
+      items: state.items.where((item) => item.id != id).toList(),
+    );
+    return true;
+  }
+}
+
+/// Activities kept in memory, newest first, so the preview can add, edit and
+/// delete them.
+class SampleActivitiesNotifier extends ActivitiesNotifier {
+  SampleActivitiesNotifier(this.start);
+
+  final ListState<Activity> start;
+
+  @override
+  ListState<Activity> build() => start;
+
+  @override
+  Future<void> load() async {}
+
+  @override
+  Future<bool> addItem(Activity activity) => _put(activity, _newId());
+
+  @override
+  Future<bool> editItem(Activity activity) => _put(activity, activity.id!);
+
+  @override
+  Future<bool> deleteItem(String id) async {
+    state = ListState(
+      items: state.items.where((item) => item.id != id).toList(),
+    );
+    return true;
+  }
+
+  Future<bool> _put(Activity activity, String id) async {
+    final problem =
+        checkDuration(activity.durationMin) ??
+        checkDistance(activity.distanceKm) ??
+        checkActivityDate(activity.activityDate);
+    if (problem != null) {
+      state = ListState(items: state.items, error: problem);
+      return false;
+    }
+
+    final saved = Activity(
+      id: id,
+      type: activity.type,
+      durationMin: activity.durationMin,
+      distanceKm: activity.distanceKm,
+      activityDate: activity.activityDate,
+    );
+    final items = [saved, ...state.items.where((item) => item.id != id)];
+    items.sort((a, b) => b.activityDate.compareTo(a.activityDate));
+    state = ListState(items: items);
+    return true;
+  }
+}
+
+/// Goals kept in memory, in the order of GoalType, so the preview can add,
+/// edit and delete them.
+class SampleGoalsNotifier extends GoalsNotifier {
+  SampleGoalsNotifier(this.start);
+
+  final ListState<Goal> start;
+
+  @override
+  ListState<Goal> build() => start;
+
+  @override
+  Future<void> load() async {}
+
+  @override
+  Future<bool> addItem(Goal goal) => _put(goal, _newId());
+
+  @override
+  Future<bool> editItem(Goal goal) => _put(goal, goal.id!);
+
+  @override
+  Future<bool> deleteItem(String id) async {
+    state = ListState(
+      items: state.items.where((item) => item.id != id).toList(),
+    );
+    return true;
+  }
+
+  Future<bool> _put(Goal goal, String id) async {
+    final isTaken = state.items.any(
+      (item) => item.type == goal.type && item.id != id,
+    );
+    final problem = isTaken
+        ? 'You already have this goal. Edit it instead.'
+        : checkTarget(goal.type, goal.target);
+    if (problem != null) {
+      state = ListState(items: state.items, error: problem);
+      return false;
+    }
+
+    final items = [
+      ...state.items.where((item) => item.id != id),
+      Goal(id: id, type: goal.type, target: goal.target),
+    ];
+    items.sort((a, b) => a.type.index.compareTo(b.type.index));
+    state = ListState(items: items);
+    return true;
   }
 }
