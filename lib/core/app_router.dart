@@ -15,6 +15,7 @@ import '../screens/admin/admin_user_details_screen.dart';
 import '../screens/admin/change_password_screen.dart';
 import '../screens/auth/auth_gate.dart';
 import '../screens/auth/register_screen.dart';
+import '../screens/coach/coach_screen.dart';
 import '../screens/exercises/exercise_details_screen.dart';
 import '../screens/exercises/exercise_form_screen.dart';
 import '../screens/exercises/exercise_picker_screen.dart';
@@ -98,6 +99,10 @@ final appRouter = GoRouter(
       path: '/goals/form',
       builder: (context, state) =>
           HomeTheme(child: GoalFormScreen(goal: state.extra as Goal?)),
+    ),
+    GoRoute(
+      path: '/coach',
+      builder: (context, state) => const HomeTheme(child: CoachScreen()),
     ),
 
     // Member 5
