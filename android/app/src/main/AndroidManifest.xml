@@ -2,7 +2,7 @@
     <!-- Supabase needs the internet in release builds too -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="replog"
+        android:label="MoveMate"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

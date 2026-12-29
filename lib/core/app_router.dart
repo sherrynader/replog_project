@@ -7,33 +7,31 @@ import '../models/workout.dart';
 import '../screens/activity/activity_form_screen.dart';
 import '../screens/activity/goal_form_screen.dart';
 import '../screens/activity/goals_screen.dart';
+import '../screens/auth/auth_gate.dart';
+import '../screens/auth/register_screen.dart';
 import '../screens/exercises/exercise_details_screen.dart';
 import '../screens/exercises/exercise_form_screen.dart';
 import '../screens/exercises/exercise_picker_screen.dart';
 import '../screens/home/home_theme.dart';
-import '../screens/home/main_shell.dart';
-import '../screens/home/placeholder_screen.dart';
 import '../screens/home/progress_screen.dart';
 import '../screens/home/suggestion_screen.dart';
+import '../screens/profile/edit_profile_screen.dart';
 import '../screens/workouts/workout_details_screen.dart';
 import '../screens/workouts/workout_form_screen.dart';
 
 /// Every route in the app. Open screens only by these paths.
-/// A PlaceholderScreen is replaced by the real screen when its owner adds it.
 /// The five tabs are not routes: they sit inside / (see MainShell).
 final appRouter = GoRouter(
   routes: [
-    // Member 1: becomes AuthGate, which shows MainShell after login
-    GoRoute(path: '/', builder: (context, state) => const MainShell()),
+    // Member 1: AuthGate shows MainShell after login
+    GoRoute(path: '/', builder: (context, state) => const AuthGate()),
     GoRoute(
       path: '/register',
-      builder: (context, state) =>
-          const PlaceholderScreen(name: 'Register', owner: 1),
+      builder: (context, state) => const RegisterScreen(),
     ),
     GoRoute(
       path: '/profile/edit',
-      builder: (context, state) =>
-          const PlaceholderScreen(name: 'Edit profile', owner: 1),
+      builder: (context, state) => const EditProfileScreen(),
     ),
 
     // Member 2

@@ -1,25 +1,113 @@
-// Starter version from Member 2. Member 1 owns this file and can edit it.
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// The id of the signed-in user, or null when nobody is signed in.
-final currentUserIdProvider = Provider<String?>((ref) {
-  final auth = Supabase.instance.client.auth;
-  final userId = auth.currentUser?.id;
+import '../core/profile_storage.dart';
 
-  // Supabase sends an event each time someone logs in or out. When the user
-  // is a different one, this provider runs again and returns the new id.
-  final subscription = auth.onAuthStateChange.listen(
-    (data) {
-      if (data.session?.user.id != userId) ref.invalidateSelf();
-    },
-    // A failed session refresh (for example, no internet) arrives as an
-    // error. Keep the current user instead of crashing.
-    onError: (Object error) {},
-  );
+final authProvider = NotifierProvider<AuthNotifier, String?>(AuthNotifier.new);
 
-  // Stop listening when the provider is closed or runs again.
-  ref.onDispose(subscription.cancel);
+/// The id of the logged-in user, or null when nobody is logged in.
+/// Every Notifier watches this, so one user's data is dropped on log out.
+final currentUserIdProvider = Provider<String?>(
+  (ref) => ref.watch(authProvider),
+);
 
-  return userId;
-});
+/// Signs users up, in and out. The state is the id of the logged-in user.
+/// signUp and logIn return null when they succeed, or the message to show.
+class AuthNotifier extends Notifier<String?> {
+  // Tests replace this with a client that talks to a fake server.
+  @protected
+  SupabaseClient get supabase => Supabase.instance.client;
+
+  @override
+  String? build() {
+    // Supabase tells us about every log in and log out, so the state is
+    // changed only here.
+    final subscription = supabase.auth.onAuthStateChange.listen(
+      (data) => state = data.session?.user.id,
+      onError: (Object error) => debugPrint('Login session problem: $error'),
+    );
+    ref.onDispose(subscription.cancel);
+
+    // Supabase saved the session on the phone, so the user stays logged in
+    return supabase.auth.currentUser?.id;
+  }
+
+  Future<String?> signUp({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final response = await supabase.auth.signUp(
+        email: email.trim(),
+        password: password,
+        // ProfileNotifier uses this name to create the profile
+        data: {'full_name': name.trim()},
+      );
+      // No session means that Confirm email is still on in Supabase
+      if (response.session == null) {
+        return 'Open the link we sent to your email, then log in.';
+      }
+      return null;
+    } catch (error) {
+      debugPrint('Sign up failed: $error');
+      return authMessage(error);
+    }
+  }
+
+  Future<String?> logIn({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      await supabase.auth.signInWithPassword(
+        email: email.trim(),
+        password: password,
+      );
+      return null;
+    } catch (error) {
+      debugPrint('Log in failed: $error');
+      return authMessage(error);
+    }
+  }
+
+  /// Logs out on this phone first, so it works without internet too.
+  Future<void> logOut() async {
+    try {
+      await supabase.auth.signOut();
+    } catch (error) {
+      debugPrint('Telling Supabase about the log out failed: $error');
+    }
+    // The next user of this phone must not find the old profile
+    await const ProfileStorage().delete();
+  }
+}
+
+/// Turns an error from Supabase into a sentence the user understands.
+String authMessage(Object error) {
+  // Supabase uses this error when it could not be reached
+  if (error is AuthRetryableFetchException) {
+    return 'Could not connect. Check your internet and try again.';
+  }
+
+  final code = error is AuthException ? error.code : null;
+  switch (code) {
+    case 'invalid_credentials':
+      return 'Wrong email or password.';
+    case 'user_already_exists':
+    case 'email_exists':
+      return 'This email already has an account. Log in instead.';
+    case 'email_not_confirmed':
+      return 'Open the link we sent to your email first.';
+    case 'email_address_invalid':
+      return 'This email cannot be used. Try another one.';
+    case 'weak_password':
+      return 'This password is too easy to guess. Try a longer one.';
+    case 'over_request_rate_limit':
+    case 'over_email_send_rate_limit':
+      return 'Too many tries. Wait a few minutes and try again.';
+    default:
+      return 'Something went wrong. Please try again.';
+  }
+}

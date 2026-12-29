@@ -4,12 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:replog/app.dart';
 import 'package:replog/core/app_router.dart';
 import 'package:replog/core/list_state.dart';
-import 'package:replog/notifiers/auth_notifier.dart';
 import 'package:replog/notifiers/workouts_notifier.dart';
 import 'package:replog/screens/home/home_theme.dart';
 import 'package:replog/widgets/exercise_entry_card.dart';
 
 import '../helpers/fake_workouts_notifier.dart';
+import '../helpers/logged_in.dart';
 import '../helpers/number_wheel.dart';
 import '../helpers/test_app.dart';
 
@@ -24,10 +24,7 @@ void main() {
     appRouter.go('/');
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          currentUserIdProvider.overrideWithValue(null),
-          workoutsProvider.overrideWith(() => notifier),
-        ],
+        overrides: [...loggedIn, workoutsProvider.overrideWith(() => notifier)],
         child: const MyApp(),
       ),
     );

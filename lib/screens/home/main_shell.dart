@@ -6,10 +6,10 @@ import '../../notifiers/tab_index_notifier.dart';
 import '../../widgets/bottom_bar.dart';
 import '../activity/activity_screen.dart';
 import '../exercises/exercise_list_screen.dart';
+import '../profile/profile_screen.dart';
 import '../workouts/workout_history_screen.dart';
 import 'home_screen.dart';
 import 'home_theme.dart';
-import 'placeholder_screen.dart';
 
 /// The signed-in app: the open tab with the bottom bar under it.
 class MainShell extends ConsumerWidget {
@@ -35,7 +35,7 @@ class MainShell extends ConsumerWidget {
             HomeTheme(child: WorkoutHistoryScreen()),
             HomeTheme(child: ExerciseListScreen()),
             HomeTheme(child: ActivityScreen()),
-            PlaceholderScreen(name: 'Profile', owner: 1),
+            ProfileScreen(),
           ],
         ),
         bottomNavigationBar: const HomeTheme(child: BottomBar()),
