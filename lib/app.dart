@@ -12,7 +12,7 @@ class MyApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
-      title: 'MoveMate',
+      title: 'RepLog',
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       // Which of the two themes is used. The switch on Profile changes it.

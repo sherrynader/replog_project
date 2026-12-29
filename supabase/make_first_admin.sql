@@ -12,15 +12,15 @@ begin;
 
 -- The id comes from Supabase Auth, so both records always match.
 insert into public.admins (id, full_name, email)
-select id, 'MoveMate Admin', email
+select id, 'RepLog Admin', email
 from auth.users
-where email = 'admin@movemate.com'
+where email = 'admin@replog.com'
 on conflict (id) do nothing;
 
 -- The app shows the name from the profile, like for every other user.
 insert into public.profiles (id, full_name)
 select id, full_name from public.admins
-where email = 'admin@movemate.com'
+where email = 'admin@replog.com'
 on conflict (id) do update set full_name = excluded.full_name
 where profiles.full_name = '';
 

@@ -1,26 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The MoveMate logo: an M that is also a dumbbell. -->
+<!-- The RepLog logo: an R inside a dumbbell. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- The middle of the M -->
+    <!-- The round part and the leg of the R -->
     <path
-        android:pathData="M39,41 L54,57 L69,41"
+        android:pathData="M45.5,35.5 L56.5,35.5 A10.5,10.5 0 0 1 56.5,56.5 L45.5,56.5 M56.5,56.5 L67.5,72"
         android:strokeColor="#FF6B3D"
-        android:strokeWidth="9"
+        android:strokeWidth="8.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
-    <!-- The large weights, which are the sides of the M -->
+    <!-- The large weight, which is the side of the R -->
     <path
-        android:pathData="M39,41 L39,67 M69,41 L69,67"
+        android:pathData="M41.5,34 L41.5,74"
         android:strokeColor="#FFFFFF"
-        android:strokeWidth="9"
+        android:strokeWidth="10"
         android:strokeLineCap="round" />
     <!-- The small weights -->
     <path
-        android:pathData="M28,48 L28,60 M80,48 L80,60"
+        android:pathData="M29,47 L29,61 M79,47 L79,61"
         android:strokeColor="#FFFFFF"
         android:strokeWidth="7"
         android:strokeLineCap="round" />

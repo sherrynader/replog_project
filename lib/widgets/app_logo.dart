@@ -11,11 +11,11 @@ class AppLogo extends StatelessWidget {
     return Row(
       children: [
         // The name beside it already says what this is
-        Image.asset('assets/logo.png', height: 32, excludeFromSemantics: true),
+        Image.asset('assets/logo.png', height: 36, excludeFromSemantics: true),
         const SizedBox(width: 12),
         Flexible(
           child: Text(
-            'MoveMate',
+            'RepLog',
             style: Theme.of(context).textTheme.titleLarge
                 ?.copyWith(color: AppColors.surface),
           ),
