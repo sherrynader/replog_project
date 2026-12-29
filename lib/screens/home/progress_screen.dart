@@ -15,6 +15,7 @@ import '../../notifiers/weight_notifier.dart';
 import '../../notifiers/workouts_notifier.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
+import '../../widgets/app_message.dart';
 import '../../widgets/minutes_card.dart';
 import '../../widgets/muscle_balance_card.dart';
 import '../../widgets/page_header.dart';
@@ -40,6 +41,21 @@ class ProgressScreen extends ConsumerWidget {
       ref.watch(weightLogsProvider),
       ref.watch(goalsProvider),
     ]);
+    // With weights already on screen, a failed reload would go unnoticed
+    ref.listen(weightLogsProvider, (previous, next) {
+      // Only a reload: the sheet shows its own saving errors
+      final didReloadFail =
+          (previous?.isLoading ?? false) &&
+          next.error != null &&
+          next.items.isNotEmpty;
+      if (!didReloadFail) return;
+      showAppMessage(
+        context,
+        next.error!,
+        isError: true,
+        isAboveAddButton: true,
+      );
+    });
 
     return Scaffold(
       body: StatusBarColor(

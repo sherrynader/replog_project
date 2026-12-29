@@ -7,6 +7,7 @@ import '../../core/progress_stats.dart';
 import '../../models/weight_log.dart';
 import '../../notifiers/weight_notifier.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/app_message.dart';
 import '../../widgets/confirm_dialog.dart';
 import 'home_theme.dart';
 
@@ -103,6 +104,7 @@ class _WeightEntrySheetState extends ConsumerState<WeightEntrySheet> {
     );
     final notifier = ref.read(weightLogsProvider.notifier);
     await _run(
+      'Weight saved',
       () => existing == null ? notifier.addItem(log) : notifier.editItem(log),
     );
   }
@@ -119,14 +121,16 @@ class _WeightEntrySheetState extends ConsumerState<WeightEntrySheet> {
     if (!isConfirmed || !mounted) return;
 
     await _run(
+      'Weight deleted',
       () => ref
           .read(weightLogsProvider.notifier)
           .deleteItem(widget.existing!.id!),
     );
   }
 
-  /// Closes the sheet when [change] succeeds, else shows why it did not.
-  Future<void> _run(Future<bool> Function() change) async {
+  /// Closes the sheet and says [done] when [change] succeeds, else shows why it
+  /// did not.
+  Future<void> _run(String done, Future<bool> Function() change) async {
     setState(() {
       _isBusy = true;
       _error = null;
@@ -135,6 +139,14 @@ class _WeightEntrySheetState extends ConsumerState<WeightEntrySheet> {
     if (!mounted) return;
 
     if (isDone) {
+      // The change is saved even when loading the list again failed
+      final isStale = ref.read(weightLogsProvider).error != null;
+      showAppMessage(
+        context,
+        isStale ? '$done, but the list could not reload.' : '$done.',
+        isError: isStale,
+        isAboveAddButton: true,
+      );
       Navigator.pop(context);
       return;
     }

@@ -173,6 +173,12 @@ class SampleWeightNotifier extends WeightNotifier {
   /// The entries to begin with, or null for the made-up ones.
   final ListState<WeightLog>? start;
 
+  /// Acts like a reload that lost the connection, keeping the entries.
+  void failReload(String message) {
+    state = ListState(items: state.items, isLoading: true);
+    state = ListState(items: state.items, error: message);
+  }
+
   // Numbers new entries, as the database would
   int _nextId = 4;
 

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/sample_data.dart';
 
+import 'package:replog/notifiers/weight_notifier.dart';
 import 'package:replog/screens/home/home_theme.dart';
 import 'package:replog/screens/home/progress_screen.dart';
 
@@ -100,6 +101,12 @@ void main() {
     await save(tester, '61.5');
 
     expect(find.text('New weight'), findsNothing);
+    expect(find.text('Weight saved.'), findsOneWidget);
+    // The message sits above the button, not over it
+    expect(
+      tester.getBottomLeft(find.text('Weight saved.')).dy,
+      lessThan(tester.getTopLeft(find.text('Add weight')).dy),
+    );
     await tester.scrollUntilVisible(find.text('61.5 kg'), 200);
   });
 
@@ -135,5 +142,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Edit weight'), findsNothing);
     expect(find.text('62.5 kg'), findsNothing);
+    expect(find.text('Weight deleted.'), findsOneWidget);
+  });
+
+  testWidgets('says when a reload fails behind the old weights', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: sampleOverrides(),
+        child: const MaterialApp(home: ProgressScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ProgressScreen)),
+    );
+    final notifier = container.read(weightLogsProvider.notifier);
+
+    (notifier as SampleWeightNotifier).failReload('Could not load.');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Could not load.'), findsOneWidget);
+    // The weights stay on screen
+    await tester.scrollUntilVisible(find.text('62.5 kg'), 200);
   });
 }
