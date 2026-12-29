@@ -16,7 +16,6 @@ import '../../notifiers/workouts_notifier.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/minutes_card.dart';
-import '../../widgets/more_detail.dart';
 import '../../widgets/muscle_balance_card.dart';
 import '../../widgets/page_header.dart';
 import '../../widgets/progress_highlights.dart';
@@ -150,26 +149,22 @@ class ProgressScreen extends ConsumerWidget {
           ],
           onRowTap: (index) => showWeightEntrySheet(context, weights[index]),
         ),
-        const SizedBox(height: 4),
-        MoreDetail(
-          children: [
-            MuscleBalanceCard(sets: muscleSets),
-            const SizedBox(height: 12),
-            MinutesCard(weeks: weeks),
-            const SizedBox(height: 12),
-            StatList(
-              title: 'Personal records',
-              emptyText: 'Record a workout with weights to see these.',
-              rows: [
-                for (final lift in lifts)
-                  StatRow(
-                    lift.exerciseName,
-                    '${formatKg(lift.weightKg)} kg',
-                    detail: formatDate(lift.date),
-                    isNew: lift.isNew,
-                  ),
-              ],
-            ),
+        const SizedBox(height: 12),
+        MuscleBalanceCard(sets: muscleSets),
+        const SizedBox(height: 12),
+        MinutesCard(weeks: weeks),
+        const SizedBox(height: 12),
+        StatList(
+          title: 'Personal records',
+          emptyText: 'Record a workout with weights to see these.',
+          rows: [
+            for (final lift in lifts)
+              StatRow(
+                lift.exerciseName,
+                '${formatKg(lift.weightKg)} kg',
+                detail: formatDate(lift.date),
+                isNew: lift.isNew,
+              ),
           ],
         ),
       ],

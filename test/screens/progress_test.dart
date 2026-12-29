@@ -32,23 +32,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Opens the cards kept behind "More detail".
-  Future<void> openDetail(WidgetTester tester) async {
-    await tester.scrollUntilVisible(find.text('More detail'), 150);
-    await tester.ensureVisible(find.text('More detail'));
-    await tester.pump();
-    await tester.tap(find.text('More detail'));
-    await tester.pumpAndSettle();
-  }
-
-  testWidgets('keeps the extra cards back until asked', (tester) async {
+  testWidgets('shows the muscle chart and records on the page', (tester) async {
     await pump(tester);
-    expect(find.text('Personal records'), findsNothing);
-    expect(find.byType(MuscleRadar), findsNothing);
+    expect(find.text('More detail'), findsNothing);
 
-    await openDetail(tester);
-    expect(find.text('Personal records'), findsOneWidget);
+    await tester.scrollUntilVisible(find.byType(MuscleRadar), 150);
     expect(find.byType(MuscleRadar), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Personal records'), 150);
+    expect(find.text('Personal records'), findsOneWidget);
   });
 
   testWidgets('draws the goal line only when there is a goal', (tester) async {
@@ -84,7 +75,6 @@ void main() {
 
   testWidgets('lists records with their date', (tester) async {
     await pump(tester);
-    await openDetail(tester);
 
     expect(find.text('Personal records'), findsOneWidget);
     expect(find.text('Bench press'), findsWidgets);
@@ -94,7 +84,6 @@ void main() {
 
   testWidgets('long lists show three rows until "See all"', (tester) async {
     await pump(tester);
-    await openDetail(tester);
     // The sample has five exercises with weights
     expect(find.text('See all 5'), findsOneWidget);
     expect(find.text('30 kg'), findsNWidgets(3));
@@ -155,7 +144,6 @@ void main() {
 
     await tester.scrollUntilVisible(find.text('Target weight'), 150);
     expect(tester.takeException(), null);
-    await openDetail(tester);
     await tester.scrollUntilVisible(find.byType(MuscleRadar), 150);
     expect(tester.takeException(), null);
     await tester.scrollUntilVisible(find.text('Personal records'), 150);

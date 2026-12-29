@@ -71,11 +71,6 @@ void main() {
     expect(tester.takeException(), null);
 
     await pump(tester, const ProgressScreen(), const ListState());
-    await tester.scrollUntilVisible(find.text('More detail'), 200);
-    await tester.ensureVisible(find.text('More detail'));
-    await tester.pump();
-    await tester.tap(find.text('More detail'));
-    await tester.pump();
     await tester.scrollUntilVisible(
       find.text('Record a workout with weights to see these.'),
       200,
