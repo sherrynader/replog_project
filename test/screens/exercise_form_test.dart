@@ -6,6 +6,7 @@ import 'package:replog/core/list_state.dart';
 import 'package:replog/models/exercise.dart';
 import 'package:replog/notifiers/exercises_notifier.dart';
 import 'package:replog/notifiers/favorites_notifier.dart';
+import 'package:replog/notifiers/workouts_notifier.dart';
 import 'package:replog/screens/exercises/exercise_details_screen.dart';
 import 'package:replog/screens/exercises/exercise_form_screen.dart';
 import 'package:replog/screens/exercises/exercise_list_screen.dart';
@@ -112,6 +113,7 @@ Future<void> pumpApp(WidgetTester tester, {double textScale = 1}) async {
     ProviderScope(
       overrides: [
         exercisesProvider.overrideWith(() => exercises),
+        workoutsProvider.overrideWithBuild((ref, _) => const ListState()),
         favoriteIdsProvider.overrideWith(() => favorites),
       ],
       child: MaterialApp.router(

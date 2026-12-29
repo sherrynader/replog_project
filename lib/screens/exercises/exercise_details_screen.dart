@@ -5,11 +5,15 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/app_colors.dart';
 import '../../models/exercise.dart';
+import '../../models/workout_exercise.dart';
 import '../../notifiers/exercises_notifier.dart';
+import '../../widgets/app_button.dart';
+import '../workouts/workout_form_screen.dart';
 import 'exercise_actions.dart';
 import 'exercise_details_header.dart';
 import 'exercise_info_card.dart';
 import 'exercise_media.dart';
+import 'exercise_record_card.dart';
 import 'exercise_step_card.dart';
 import 'muscle_style.dart';
 
@@ -31,9 +35,9 @@ class ExerciseDetailsScreen extends ConsumerWidget {
     final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
     final headerHeight = (current.name.length > 30 ? 376 : 336) * textScale;
 
-    // Dark status bar icons, because the header has a light colour.
+    // White status bar icons, because the photo is darker at the top.
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
+      value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: AppColors.background,
         body: SingleChildScrollView(
@@ -53,10 +57,15 @@ class ExerciseDetailsScreen extends ConsumerWidget {
                   spacing: 24,
                   children: [
                     _buildInfoCards(current),
+                    ExerciseRecordCard(exerciseId: current.id!),
                     // Only exercises with a photo or a video show this card.
                     if (current.imageUrl != null || current.videoUrl != null)
                       ExerciseMedia(exercise: current),
                     _buildSteps(context, current),
+                    AppButton(
+                      label: 'Start a workout with this',
+                      onPressed: () => _startWorkout(context, current),
+                    ),
                     // Starter exercises cannot be changed.
                     if (current.isMine) ExerciseActions(exercise: current),
                   ],
@@ -65,6 +74,25 @@ class ExerciseDetailsScreen extends ConsumerWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  /// Opens the workout form with this exercise already in it.
+  void _startWorkout(BuildContext context, Exercise exercise) {
+    context.push(
+      '/workouts/form',
+      extra: WorkoutFormArgs(
+        suggested: [
+          WorkoutExercise(
+            exerciseId: exercise.id,
+            exerciseName: exercise.name,
+            muscleGroup: exercise.muscleGroup,
+            sets: 3,
+            reps: 10,
+            weightKg: 0,
+          ),
+        ],
       ),
     );
   }

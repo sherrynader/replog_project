@@ -143,7 +143,8 @@ class _ExerciseListScreenState extends ConsumerState<ExerciseListScreen> {
           crossAxisCount: 2,
           crossAxisSpacing: 14,
           mainAxisSpacing: 14,
-          mainAxisExtent: 136 * textScale, // the height of a tile
+          // The photo keeps its height, and only the text part grows.
+          mainAxisExtent: ExerciseTile.photoHeight + 96 * textScale,
         ),
         itemCount: exercises.length,
         itemBuilder: (context, index) {

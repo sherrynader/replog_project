@@ -5,6 +5,7 @@ import 'package:replog/core/list_state.dart';
 import 'package:replog/models/exercise.dart';
 import 'package:replog/notifiers/exercises_notifier.dart';
 import 'package:replog/notifiers/favorites_notifier.dart';
+import 'package:replog/notifiers/workouts_notifier.dart';
 import 'package:replog/screens/exercises/exercise_details_screen.dart';
 import 'package:replog/screens/exercises/exercise_media.dart';
 import 'package:replog/widgets/exercise_pictures.dart';
@@ -47,6 +48,7 @@ Future<void> pumpDetails(
     ProviderScope(
       overrides: [
         exercisesProvider.overrideWith(FakeExercisesNotifier.new),
+        workoutsProvider.overrideWithBuild((ref, _) => const ListState()),
         favoriteIdsProvider.overrideWith(FakeFavoritesNotifier.new),
       ],
       child: MaterialApp(
