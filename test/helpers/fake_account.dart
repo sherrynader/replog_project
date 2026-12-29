@@ -46,6 +46,7 @@ class FakeProfileNotifier extends ProfileNotifier {
 
   final Profile? profile;
   Profile? saved;
+  Uint8List? savedPhoto;
 
   @override
   Profile? build() => profile;
@@ -53,6 +54,7 @@ class FakeProfileNotifier extends ProfileNotifier {
   @override
   Future<String?> save(Profile profile, {Uint8List? photo}) async {
     saved = profile;
+    savedPhoto = photo;
     state = profile;
     return null;
   }

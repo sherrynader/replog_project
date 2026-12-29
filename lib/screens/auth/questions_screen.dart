@@ -14,6 +14,8 @@ import '../../notifiers/questions_notifier.dart';
 import '../../notifiers/weight_notifier.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/option_card.dart';
+import '../../widgets/photo_question.dart';
+import '../../widgets/photo_source_sheet.dart';
 import '../../widgets/submit_button.dart';
 import '../home/home_header.dart';
 
@@ -120,6 +122,7 @@ class _QuestionsScreenState extends ConsumerState<QuestionsScreen> {
     'Where do you train?',
     'How often do you want to train?',
     'Your height and weight',
+    'Add a profile photo',
   ];
 
   final _formKey = GlobalKey<FormState>();
@@ -133,13 +136,14 @@ class _QuestionsScreenState extends ConsumerState<QuestionsScreen> {
   String? _level;
   String? _place;
   String? _days;
+  Uint8List? _photo;
 
   bool _isBusy = false; // ignores a second tap while saving
   String? _error;
 
   bool get _isLastStep => _step == _titles.length - 1;
 
-  /// The last step is optional, and the others need an answer.
+  /// The last two steps are optional, and the others need an answer.
   bool get _hasAnswer => switch (_step) {
     0 => _goal != null,
     1 => _level != null,
@@ -160,8 +164,30 @@ class _QuestionsScreenState extends ConsumerState<QuestionsScreen> {
     _error = null;
   });
 
+  void _goNext() {
+    // Only the height and weight step has a form to check
+    final form = _formKey.currentState;
+    if (form != null && !form.validate()) return;
+    setState(() => _step++);
+  }
+
+  Future<void> _pickPhoto() async {
+    try {
+      final photo = await pickProfilePhoto(context);
+      if (photo == null || !mounted) return;
+      setState(() {
+        _photo = photo;
+        _error = null;
+      });
+    } catch (error) {
+      debugPrint('Picking a photo failed: $error');
+      if (!mounted) return;
+      setState(() => _error = 'Could not open the camera or photos.');
+    }
+  }
+
   Future<void> _finish() async {
-    if (_isBusy || !_formKey.currentState!.validate()) return;
+    if (_isBusy) return;
     setState(() {
       _isBusy = true;
       _error = null;
@@ -196,6 +222,7 @@ class _QuestionsScreenState extends ConsumerState<QuestionsScreen> {
             level: _level,
             avatarUrl: old.avatarUrl,
           ),
+          photo: _photo,
         );
   }
 
@@ -321,7 +348,14 @@ class _QuestionsScreenState extends ConsumerState<QuestionsScreen> {
       1 => _buildOptions(levelOptions, _level, (value) => _level = value),
       2 => _buildOptions(placeOptions, _place, (value) => _place = value),
       3 => _buildOptions(daysOptions, _days, (value) => _days = value),
-      _ => _buildBodyForm(),
+      4 => _buildBodyForm(),
+      _ => PhotoQuestion(
+        profile:
+            ref.watch(profileProvider) ?? const Profile(id: '', fullName: ''),
+        photo: _photo,
+        onPick: _isBusy ? null : _pickPhoto,
+        onRemove: _isBusy ? null : () => setState(() => _photo = null),
+      ),
     };
   }
 
@@ -406,10 +440,7 @@ class _QuestionsScreenState extends ConsumerState<QuestionsScreen> {
             onPressed: _finish,
           )
         else
-          AppButton(
-            label: 'Next',
-            onPressed: _hasAnswer ? () => setState(() => _step++) : null,
-          ),
+          AppButton(label: 'Next', onPressed: _hasAnswer ? _goNext : null),
         if (_step > 0)
           TextButton(
             onPressed: _isBusy ? null : _goBack,

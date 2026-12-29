@@ -1,6 +1,12 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+// Comes with image_picker
+// ignore: depend_on_referenced_packages
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:replog/app.dart';
 import 'package:replog/core/app_router.dart';
 import 'package:replog/core/list_state.dart';
@@ -58,6 +64,19 @@ class FakeWeights extends WeightNotifier {
     added.add(log);
     return true;
   }
+}
+
+/// Always gives the same photo, like a user choosing it in the gallery.
+class FakePicker extends ImagePickerPlatform {
+  FakePicker(this.photo);
+
+  final Uint8List photo;
+
+  @override
+  Future<XFile?> getImageFromSource({
+    required ImageSource source,
+    ImagePickerOptions options = const ImagePickerOptions(),
+  }) async => XFile.fromData(photo);
 }
 
 const newUser = Profile(id: 'u1', fullName: 'Sara');
@@ -128,6 +147,8 @@ void main() {
     await answer(tester);
     await tester.enterText(field('Height'), '165');
     await tester.enterText(field('Weight'), '62.5');
+    await tapText(tester, 'Next');
+    expect(find.text('Add a photo'), findsOneWidget);
     await tapText(tester, 'Finish');
 
     expect(profiles.saved?.fitnessGoal, 'build_muscle');
@@ -164,14 +185,39 @@ void main() {
     await open(tester);
     await answer(tester);
     await tester.enterText(field('Weight'), '20');
-    await tapText(tester, 'Finish');
+    await tapText(tester, 'Next');
     expect(find.text('Weight must be from 30 to 300 kg.'), findsOneWidget);
     expect(profiles.saved, null);
 
     await tester.enterText(field('Weight'), '');
+    await tapText(tester, 'Next');
     await tapText(tester, 'Finish');
     expect(profiles.saved?.heightCm, null);
     expect(weights.added, isEmpty);
+  });
+
+  testWidgets('a chosen photo is shown, can be removed, and is saved', (
+    tester,
+  ) async {
+    final photo = base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNg'
+      'YGAAAAAEAAH2FzhVAAAAAElFTkSuQmCC',
+    );
+    ImagePickerPlatform.instance = FakePicker(photo);
+    await open(tester);
+    await answer(tester);
+    await tapText(tester, 'Next');
+
+    await tapText(tester, 'Add a photo');
+    await tapText(tester, 'Choose from gallery');
+    expect(find.text('Change photo'), findsOneWidget);
+    await tapText(tester, 'Remove photo');
+    expect(find.text('Add a photo'), findsOneWidget);
+
+    await tapText(tester, 'Add a photo');
+    await tapText(tester, 'Choose from gallery');
+    await tapText(tester, 'Finish');
+    expect(profiles.savedPhoto, photo);
   });
 
   testWidgets('a goal the user already has is changed, not added', (
@@ -182,6 +228,7 @@ void main() {
       saved: const [Goal(id: 'g1', type: GoalType.weeklyWorkouts, target: 2)],
     );
     await answer(tester);
+    await tapText(tester, 'Next');
     await tapText(tester, 'Finish');
 
     expect(goals.saved.single.id, 'g1');
@@ -193,6 +240,7 @@ void main() {
   ) async {
     await open(tester);
     await answer(tester);
+    await tapText(tester, 'Next');
     goals.error = 'Could not load goals. Please try again.';
     await tapText(tester, 'Finish');
     expect(find.text(goals.error!), findsOneWidget);
@@ -230,6 +278,7 @@ void main() {
   ) async {
     await open(tester, size: const Size(320, 568), textScale: 2);
     await answer(tester);
+    await tapText(tester, 'Next');
     expect(find.text('Finish'), findsOneWidget);
     expect(tester.takeException(), null);
   });
