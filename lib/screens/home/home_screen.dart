@@ -105,8 +105,18 @@ class HomeScreen extends ConsumerWidget {
     int weekMinutes,
   ) {
     final cardio = recentCardio(ref.watch(activitiesProvider).items);
-    final first = leastTrainedMuscle(workouts, cardio: cardio);
-    final second = leastTrainedMuscle(workouts, cardio: cardio, except: first);
+    final library = ref.watch(exerciseChoicesProvider);
+    final first = leastTrainedMuscle(
+      workouts,
+      cardio: cardio,
+      library: library,
+    );
+    final second = leastTrainedMuscle(
+      workouts,
+      cardio: cardio,
+      library: library,
+      except: first,
+    );
     final sets = recentSets(workouts);
     final water = waterToday(ref.watch(waterAmountsProvider));
     final waterTarget = ref.watch(goalTargetProvider(GoalType.dailyWater));

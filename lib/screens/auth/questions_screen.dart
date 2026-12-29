@@ -13,6 +13,7 @@ import '../../notifiers/profile_notifier.dart';
 import '../../notifiers/questions_notifier.dart';
 import '../../notifiers/weight_notifier.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/equipment_picker.dart';
 import '../../widgets/option_card.dart';
 import '../../widgets/photo_question.dart';
 import '../../widgets/photo_source_sheet.dart';
@@ -120,6 +121,7 @@ class _QuestionsScreenState extends ConsumerState<QuestionsScreen> {
     'What is your goal?',
     'What is your level?',
     'Where do you train?',
+    'What equipment can you use?',
     'How often do you want to train?',
     'Your height and weight',
     'Add a profile photo',
@@ -143,12 +145,12 @@ class _QuestionsScreenState extends ConsumerState<QuestionsScreen> {
 
   bool get _isLastStep => _step == _titles.length - 1;
 
-  /// The last two steps are optional, and the others need an answer.
+  /// Equipment, height and weight, and the photo can stay empty.
   bool get _hasAnswer => switch (_step) {
     0 => _goal != null,
     1 => _level != null,
     2 => _place != null,
-    3 => _days != null,
+    4 => _days != null,
     _ => true,
   };
 
@@ -207,7 +209,6 @@ class _QuestionsScreenState extends ConsumerState<QuestionsScreen> {
   Future<String?> _save() async {
     if (!await _saveWeeklyGoal()) return ref.read(goalsProvider).error;
     if (!await _saveWeight()) return ref.read(weightLogsProvider).error;
-    await ref.read(equipmentProvider.notifier).choose(_place!);
 
     final old = ref.read(profileProvider)!;
     return ref
@@ -346,9 +347,14 @@ class _QuestionsScreenState extends ConsumerState<QuestionsScreen> {
     return switch (_step) {
       0 => _buildOptions(goalOptions, _goal, (value) => _goal = value),
       1 => _buildOptions(levelOptions, _level, (value) => _level = value),
-      2 => _buildOptions(placeOptions, _place, (value) => _place = value),
-      3 => _buildOptions(daysOptions, _days, (value) => _days = value),
-      4 => _buildBodyForm(),
+      2 => _buildOptions(placeOptions, _place, (value) {
+        _place = value;
+        // Saved now, because the next step shows the equipment of this place
+        ref.read(equipmentProvider.notifier).choose(value);
+      }),
+      3 => const EquipmentPicker(),
+      4 => _buildOptions(daysOptions, _days, (value) => _days = value),
+      5 => _buildBodyForm(),
       _ => PhotoQuestion(
         profile:
             ref.watch(profileProvider) ?? const Profile(id: '', fullName: ''),

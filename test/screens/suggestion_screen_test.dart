@@ -220,15 +220,37 @@ void main() {
     expect(find.text('Leg press'), findsNothing);
     expect(find.text('Walking lunge'), findsOneWidget);
     expect(
-      find.text('Only 1 leg exercise fits home. Add your own in Exercises.'),
+      find.text(
+        'Only 1 leg exercise fits your equipment. Add your own in Exercises.',
+      ),
       findsOneWidget,
     );
 
-    // A fresh start of the app still has Home chosen
+    // Adding the machine brings its exercise back
+    await tester.tap(find.text('My equipment: Dumbbells'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Other machines'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('My equipment: Dumbbells, Other machines'),
+      findsOneWidget,
+    );
+    expect(find.text('Leg press'), findsOneWidget);
+
+    // The equipment of the gym is another list
+    await tester.tap(find.text('Gym'));
+    await tester.pumpAndSettle();
+    expect(find.text('My equipment: all'), findsOneWidget);
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+
+    // A fresh start of the app still has Home and its equipment chosen
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
     expect(find.text('Walking lunge'), findsOneWidget);
-    expect(find.text('Leg press'), findsNothing);
+    expect(find.text('Leg press'), findsOneWidget);
   });
 
   testWidgets('a run today moves the suggestion off legs', (tester) async {

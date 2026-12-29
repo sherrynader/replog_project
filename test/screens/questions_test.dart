@@ -17,6 +17,7 @@ import 'package:replog/notifiers/admin_role_notifier.dart';
 import 'package:replog/notifiers/auth_notifier.dart';
 import 'package:replog/notifiers/equipment_notifier.dart';
 import 'package:replog/notifiers/goals_notifier.dart';
+import 'package:replog/notifiers/my_equipment_notifier.dart';
 import 'package:replog/notifiers/profile_notifier.dart';
 import 'package:replog/notifiers/weight_notifier.dart';
 import 'package:replog/screens/home/home_theme.dart';
@@ -130,12 +131,17 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Answers the first four questions and stops on height and weight.
+  /// Answers the first five questions and stops on height and weight.
   Future<void> answer(WidgetTester tester) async {
-    for (final option in ['Build muscle', 'Advanced', 'Home', '4 days']) {
+    for (final option in ['Build muscle', 'Advanced', 'Home']) {
       await tapText(tester, option);
       await tapText(tester, 'Next');
     }
+    // Dumbbells are chosen already
+    await tapText(tester, 'Bench');
+    await tapText(tester, 'Next');
+    await tapText(tester, '4 days');
+    await tapText(tester, 'Next');
   }
 
   Finder field(String label) => find.widgetWithText(TextFormField, label);
@@ -162,7 +168,9 @@ void main() {
     expect(find.text('workouts this week'), findsOneWidget);
 
     final app = tester.element(find.byType(MyApp));
-    expect(ProviderScope.containerOf(app).read(equipmentProvider), 'home');
+    final container = ProviderScope.containerOf(app);
+    expect(container.read(equipmentProvider), 'home');
+    expect(container.read(myEquipmentProvider), {'dumbbell', 'bench'});
   });
 
   testWidgets('Next needs an answer, and Back keeps it', (tester) async {

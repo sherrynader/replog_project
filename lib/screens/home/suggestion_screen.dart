@@ -3,16 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/app_colors.dart';
+import '../../core/equipment_rules.dart';
 import '../../core/suggestion_rules.dart';
 import '../../models/workout.dart';
 import '../../models/workout_exercise.dart';
 import '../../notifiers/activities_notifier.dart';
 import '../../notifiers/equipment_notifier.dart';
 import '../../notifiers/exercises_notifier.dart';
+import '../../notifiers/my_equipment_notifier.dart';
 import '../../notifiers/profile_notifier.dart';
 import '../../notifiers/workouts_notifier.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/choice_pills.dart';
+import '../../widgets/equipment_picker.dart';
 import '../../widgets/exercise_pick_card.dart';
 import '../../widgets/muscle_sets_card.dart';
 import '../../widgets/page_header.dart';
@@ -83,9 +86,13 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
     final profile = ref.watch(profileProvider);
     final sets = recentSets(workouts);
     final cardio = recentCardio(ref.watch(activitiesProvider).items);
-    final suggested = leastTrainedMuscle(workouts, cardio: cardio);
-    final muscle = _picked ?? suggested;
     final library = ref.watch(exerciseChoicesProvider);
+    final suggested = leastTrainedMuscle(
+      workouts,
+      cardio: cardio,
+      library: library,
+    );
+    final muscle = _picked ?? suggested;
     final picks = suggestWorkout(
       workouts: workouts,
       library: library,
@@ -185,7 +192,12 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
 
   Widget _buildPlace(String muscle, int count) {
     final place = ref.watch(equipmentProvider);
-    final note = placeNote(muscle, count, isAtHome: place == 'home');
+    final mine = ref.watch(myEquipmentProvider);
+    final note = equipmentNote(
+      muscle,
+      count,
+      hasAll: mine.length == equipmentNames.length,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -199,6 +211,14 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
             setState(() => _skipped = const []);
             ref.read(equipmentProvider.notifier).choose(chosen);
           },
+        ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => showEquipmentSheet(context),
+            icon: const Icon(Icons.tune_rounded),
+            label: Text('My equipment: ${equipmentText(mine)}'),
+          ),
         ),
         if (note != null) Text(note),
       ],
