@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_colors.dart';
+import '../models/exercise.dart';
 import '../screens/exercises/muscle_style.dart';
 
 /// Two photos of an exercise next to each other: how it starts and finishes.
+/// An exercise from an admin can have one picture instead.
 class ExercisePictures extends StatelessWidget {
   const ExercisePictures({
     super.key,
@@ -11,12 +13,16 @@ class ExercisePictures extends StatelessWidget {
     required this.muscleGroup,
   });
 
-  /// The folder that holds the photos 0.jpg and 1.jpg.
+  /// The folder that holds the photos 0.jpg and 1.jpg, or one picture.
   final String folderUrl;
   final String muscleGroup;
 
   @override
   Widget build(BuildContext context) {
+    if (isPictureLink(folderUrl)) {
+      return _buildPicture(context, folderUrl, 'Demonstration');
+    }
+
     return Row(
       children: [
         Expanded(child: _buildPicture(context, '$folderUrl/0.jpg', 'Start')),
@@ -41,7 +47,9 @@ class ExercisePictures extends StatelessWidget {
                 url,
                 fit: BoxFit.cover,
                 cacheWidth: 500, // uses less memory than the full photo
-                semanticLabel: '$label position',
+                semanticLabel: label == 'Demonstration'
+                    ? label
+                    : '$label position',
                 // Without internet, the icon of the muscle group is shown
                 errorBuilder: (context, error, stackTrace) => Icon(
                   muscleIcon(muscleGroup),

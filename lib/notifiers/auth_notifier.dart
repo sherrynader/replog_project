@@ -72,6 +72,33 @@ class AuthNotifier extends Notifier<String?> {
     }
   }
 
+  /// The email of the logged-in user, or null.
+  String? get email => supabase.auth.currentUser?.email;
+
+  /// Changes the password. It logs in with the [current] one first, so nobody
+  /// can change it on a phone that was left open.
+  Future<String?> changePassword({
+    required String current,
+    required String newPassword,
+  }) async {
+    final email = this.email;
+    if (email == null) return 'Please log in again.';
+
+    final error = await logIn(email: email, password: current);
+    if (error == 'Wrong email or password.') {
+      return 'Your current password is wrong.';
+    }
+    if (error != null) return error;
+
+    try {
+      await supabase.auth.updateUser(UserAttributes(password: newPassword));
+      return null;
+    } catch (error) {
+      debugPrint('Changing the password failed: $error');
+      return authMessage(error);
+    }
+  }
+
   /// Logs out on this phone first, so it works without internet too.
   Future<void> logOut() async {
     try {
@@ -102,6 +129,8 @@ String authMessage(Object error) {
       return 'Open the link we sent to your email first.';
     case 'email_address_invalid':
       return 'This email cannot be used. Try another one.';
+    case 'same_password':
+      return 'The new password must be different from the old one.';
     case 'weak_password':
       return 'This password is too easy to guess. Try a longer one.';
     case 'over_request_rate_limit':

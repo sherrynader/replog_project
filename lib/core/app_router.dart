@@ -1,12 +1,18 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../models/activity.dart';
 import '../models/exercise.dart';
 import '../models/goal.dart';
 import '../models/workout.dart';
+import '../notifiers/admin_role_notifier.dart';
 import '../screens/activity/activity_form_screen.dart';
 import '../screens/activity/goal_form_screen.dart';
 import '../screens/activity/goals_screen.dart';
+import '../screens/admin/admin_exercise_form_screen.dart';
+import '../screens/admin/admin_user_details_screen.dart';
+import '../screens/admin/change_password_screen.dart';
 import '../screens/auth/auth_gate.dart';
 import '../screens/auth/register_screen.dart';
 import '../screens/exercises/exercise_details_screen.dart';
@@ -18,6 +24,12 @@ import '../screens/home/suggestion_screen.dart';
 import '../screens/profile/edit_profile_screen.dart';
 import '../screens/workouts/workout_details_screen.dart';
 import '../screens/workouts/workout_form_screen.dart';
+
+/// Sends everyone who is not an admin back to the first screen.
+String? _adminsOnly(BuildContext context, GoRouterState state) {
+  final container = ProviderScope.containerOf(context, listen: false);
+  return container.read(roleProvider) == UserRole.admin ? null : '/';
+}
 
 /// Every route in the app. Open screens only by these paths.
 /// The five tabs are not routes: they sit inside / (see MainShell).
@@ -96,6 +108,25 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/suggestion',
       builder: (context, state) => const HomeTheme(child: SuggestionScreen()),
+    ),
+
+    // Admin Portal. The four admin tabs sit inside / too (see AdminShell).
+    GoRoute(
+      path: '/admin/user',
+      redirect: _adminsOnly,
+      builder: (context, state) =>
+          AdminUserDetailsScreen(userId: state.extra as String?),
+    ),
+    GoRoute(
+      path: '/admin/exercise',
+      redirect: _adminsOnly,
+      builder: (context, state) =>
+          AdminExerciseFormScreen(exercise: state.extra as Exercise?),
+    ),
+    GoRoute(
+      path: '/admin/password',
+      redirect: _adminsOnly,
+      builder: (context, state) => const ChangePasswordScreen(),
     ),
   ],
 );

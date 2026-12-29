@@ -40,31 +40,35 @@ class _ExerciseListScreenState extends ConsumerState<ExerciseListScreen> {
         backgroundColor: AppColors.background,
         // Everything scrolls together, so the list keeps enough room when the
         // keyboard is open. Each part of a CustomScrollView is a "sliver".
-        body: CustomScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          slivers: [
-            SliverToBoxAdapter(
-              child: ExerciseListHeader(
-                count: exercisesState.items.length,
-                onSearchChanged: (text) => setState(() => _search = text),
-                onAdd: () => context.push('/exercises/form'),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: MuscleFilterRow(
-                  muscle: _muscle,
-                  favoritesOnly: _favoritesOnly,
-                  onChanged: (muscle, favoritesOnly) => setState(() {
-                    _muscle = muscle;
-                    _favoritesOnly = favoritesOnly;
-                  }),
+        body: RefreshIndicator(
+          onRefresh: ref.read(exercisesProvider.notifier).load,
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            slivers: [
+              SliverToBoxAdapter(
+                child: ExerciseListHeader(
+                  count: filterExercises(exercisesState.items).length,
+                  onSearchChanged: (text) => setState(() => _search = text),
+                  onAdd: () => context.push('/exercises/form'),
                 ),
               ),
-            ),
-            _buildBody(exercisesState, favoriteIds),
-          ],
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: MuscleFilterRow(
+                    muscle: _muscle,
+                    favoritesOnly: _favoritesOnly,
+                    onChanged: (muscle, favoritesOnly) => setState(() {
+                      _muscle = muscle;
+                      _favoritesOnly = favoritesOnly;
+                    }),
+                  ),
+                ),
+              ),
+              _buildBody(exercisesState, favoriteIds),
+            ],
+          ),
         ),
       ),
     );

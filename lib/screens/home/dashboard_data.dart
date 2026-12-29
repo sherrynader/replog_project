@@ -37,11 +37,12 @@ final goalTargetProvider = Provider.family<double?, GoalType>((ref, type) {
 final exerciseChoicesProvider = Provider<List<ExerciseChoice>>(
   (ref) => [
     for (final exercise in ref.watch(exercisesProvider).items)
-      (
-        id: exercise.id!,
-        name: exercise.name,
-        muscleGroup: exercise.muscleGroup,
-      ),
+      if (!exercise.isArchived)
+        (
+          id: exercise.id!,
+          name: exercise.name,
+          muscleGroup: exercise.muscleGroup,
+        ),
   ],
 );
 

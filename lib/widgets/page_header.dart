@@ -17,6 +17,7 @@ class PageHeader extends StatelessWidget {
 
   final Color color;
   final Color laneColor;
+
   /// Leave out to make the block as tall as its content.
   final double? height;
   final String heading;
