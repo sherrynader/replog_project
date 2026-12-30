@@ -82,4 +82,48 @@ void main() {
     );
     expect(tester.takeException(), null);
   });
+
+  const stalled = ListState<Workout>(isLoading: true);
+
+  testWidgets('a stalled request does not hide the saved weights', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: sampleOverrides(workouts: stalled),
+        child: const MaterialApp(home: ProgressScreen()),
+      ),
+    );
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 10));
+    expect(find.textContaining('saved on this phone'), findsOneWidget);
+
+    // Trying again waits again, then gives the weights back
+    await tester.tap(find.text('Try again'));
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10));
+    expect(find.textContaining('saved on this phone'), findsOneWidget);
+  });
+
+  testWidgets('a stalled Home offers Retry and the saved weights', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: sampleOverrides(workouts: stalled),
+        child: const MaterialApp(home: HomeScreen()),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 10));
+
+    expect(
+      find.text('This is taking too long. Check your internet.'),
+      findsOneWidget,
+    );
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Show saved weights'), findsOneWidget);
+  });
 }

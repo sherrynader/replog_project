@@ -70,9 +70,9 @@ class ProgressScreen extends ConsumerWidget {
           // Without internet, the weights saved on the phone are worth showing
           fallback: weights.isEmpty
               ? null
-              : SavedWeightsView(
+              : (retry) => SavedWeightsView(
                   weights: weights,
-                  onRetry: () => _reload(ref),
+                  onRetry: retry,
                   onSeeAll: () =>
                       showWeightHistorySheet(context, canEdit: false),
                 ),

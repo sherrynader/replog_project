@@ -8,7 +8,7 @@ import 'page_header.dart';
 import 'stat_list.dart';
 import 'weight_trend_card.dart';
 
-/// Progress without internet: the weights saved on the phone, to read only.
+/// Progress when it cannot load: the weights saved on the phone, to read only.
 /// The rest of the screen needs data that is not kept on the phone.
 class SavedWeightsView extends StatelessWidget {
   const SavedWeightsView({
@@ -36,7 +36,7 @@ class SavedWeightsView extends StatelessWidget {
           laneColor: AppColors.inkLane,
           heading: 'Progress',
           child: Text(
-            'No internet. These are the weights saved on this phone.',
+            'The rest could not load. These are the weights saved on this phone.',
             style: textTheme.bodyMedium?.copyWith(color: AppColors.surface),
           ),
         ),
