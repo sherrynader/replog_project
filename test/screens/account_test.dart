@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:replog/app.dart';
 import 'package:replog/core/app_router.dart';
+import 'package:replog/core/validators.dart';
 import 'package:replog/models/profile.dart';
 import 'package:replog/notifiers/auth_notifier.dart';
 import 'package:replog/notifiers/profile_notifier.dart';
@@ -107,14 +108,60 @@ void main() {
 
     await tester.enterText(field('Full name'), 'Sara Ahmed');
     await tester.enterText(field('Email'), 'sara@mail.com');
-    final password = field('Password, 8 characters or more');
-    await tester.enterText(password, 'password1');
-    await tester.enterText(field('Repeat password'), 'password2');
+    await tester.enterText(field('Password'), 'password1');
+    await tapButton(tester, 'Create account');
+    expect(find.text('Use at least 10 characters'), findsOneWidget);
+
+    await tester.enterText(field('Password'), 'Blue7River!Moon');
+    await tester.enterText(field('Repeat password'), 'Blue7River!Mood');
     await tapButton(tester, 'Create account');
     expect(find.text('The passwords do not match'), findsOneWidget);
 
-    await tester.enterText(field('Repeat password'), 'password1');
+    await tester.enterText(field('Repeat password'), 'Blue7River!Moon');
     await tapButton(tester, 'Create account');
+    expect(find.text('workouts this week'), findsOneWidget);
+  });
+
+  testWidgets('Register can fill in a strong password', (tester) async {
+    await open(tester, FakeAuthNotifier());
+    appRouter.push('/register');
+    await tester.pumpAndSettle();
+
+    final suggest = find.text('Suggest a strong password');
+    await tester.ensureVisible(suggest);
+    await tester.tap(suggest);
+    await tester.pumpAndSettle();
+    await tapButton(tester, 'Use this password');
+
+    String text(String label) =>
+        tester.widget<TextFormField>(field(label)).controller!.text;
+    expect(checkPassword(text('Password')), null);
+    expect(text('Repeat password'), text('Password'));
+  });
+
+  testWidgets('Forgot password asks for the code, then opens Home', (
+    tester,
+  ) async {
+    final auth = FakeAuthNotifier();
+    await open(tester, auth);
+    await tester.enterText(field('Email'), 'sara@mail.com');
+    await tester.ensureVisible(find.text('Forgot password?'));
+    await tester.tap(find.text('Forgot password?'));
+    await tester.pumpAndSettle();
+
+    // The email from Login is already there
+    await tapButton(tester, 'Send code');
+    expect(find.textContaining('If sara@mail.com'), findsOneWidget);
+
+    await tapButton(tester, 'Save new password');
+    expect(find.text('Enter the code from the email'), findsOneWidget);
+    expect(auth.resetTo, null);
+
+    await tester.enterText(field('Code from the email'), '123456');
+    await tester.enterText(field('New password'), 'Blue7River!Moon');
+    await tester.enterText(field('Repeat new password'), 'Blue7River!Moon');
+    await tapButton(tester, 'Save new password');
+    expect(auth.resetTo, 'Blue7River!Moon');
     expect(find.text('workouts this week'), findsOneWidget);
   });
 
@@ -161,7 +208,13 @@ void main() {
   });
 
   // 2.0 is the largest text Android offers. Any overflow fails the test.
-  for (final path in ['welcome', '/', '/register', '/profile/edit']) {
+  for (final path in [
+    'welcome',
+    '/',
+    '/register',
+    '/forgot-password',
+    '/profile/edit',
+  ]) {
     testWidgets('$path fits a small phone with the largest text', (
       tester,
     ) async {

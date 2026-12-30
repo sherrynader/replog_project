@@ -19,14 +19,20 @@ class AuthNotifier extends Notifier<String?> {
   @protected
   SupabaseClient get supabase => Supabase.instance.client;
 
+  /// The email whose reset code was right, until the new password is saved.
+  String? _checkedEmail;
+
+  /// True while a forgotten password is being reset. The right code logs the
+  /// user in, but the app must not open before the new password is saved.
+  bool _isResetting = false;
+
   @override
   String? build() {
     // Supabase tells us about every log in and log out, so the state is
     // changed only here.
-    final subscription = supabase.auth.onAuthStateChange.listen(
-      (data) => state = data.session?.user.id,
-      onError: (Object error) => debugPrint('Login session problem: $error'),
-    );
+    final subscription = supabase.auth.onAuthStateChange.listen((data) {
+      if (!_isResetting) state = data.session?.user.id;
+    }, onError: (Object error) => debugPrint('Login session problem: $error'));
     ref.onDispose(subscription.cancel);
 
     // Supabase saved the session on the phone, so the user stays logged in
@@ -99,6 +105,64 @@ class AuthNotifier extends Notifier<String?> {
     }
   }
 
+  /// Emails a code for choosing a new password. For safety, Supabase does not
+  /// say whether the email has an account.
+  Future<String?> sendResetCode(String email) async {
+    try {
+      await supabase.auth.resetPasswordForEmail(email.trim());
+      return null;
+    } catch (error) {
+      debugPrint('Sending the reset code failed: $error');
+      return authMessage(error);
+    }
+  }
+
+  /// Checks the [code] from the email, then saves [newPassword].
+  /// When it succeeds, the user is logged in.
+  Future<String?> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    final address = email.trim();
+    _isResetting = true;
+    try {
+      // A code works once. When only the password was refused, the user can
+      // try another password without a new code.
+      if (_checkedEmail != address) {
+        await supabase.auth.verifyOTP(
+          email: address,
+          token: code.trim(),
+          type: OtpType.recovery,
+        );
+        _checkedEmail = address;
+      }
+      await supabase.auth.updateUser(UserAttributes(password: newPassword));
+    } catch (error) {
+      debugPrint('Resetting the password failed: $error');
+      // The user left the screen while we waited, so nobody will finish this
+      if (!_isResetting) {
+        _checkedEmail = null;
+        await logOut();
+      }
+      return authMessage(error);
+    }
+
+    _checkedEmail = null;
+    _isResetting = false;
+    state = supabase.auth.currentUser?.id;
+    return null;
+  }
+
+  /// Stops a reset that was not finished. Without this, a user with the right
+  /// code but no new password would stay logged in.
+  Future<void> cancelReset() async {
+    if (!_isResetting) return;
+    if (_checkedEmail != null) await logOut();
+    _checkedEmail = null;
+    _isResetting = false;
+  }
+
   /// Logs out on this phone first, so it works without internet too.
   Future<void> logOut() async {
     try {
@@ -133,6 +197,10 @@ String authMessage(Object error) {
       return 'The new password must be different from the old one.';
     case 'weak_password':
       return 'This password is too easy to guess. Try a longer one.';
+    case 'otp_expired':
+      return 'This code is wrong or too old. Check it, or send a new one.';
+    case 'email_address_not_authorized':
+      return 'The app cannot send emails to this address yet.';
     case 'over_request_rate_limit':
     case 'over_email_send_rate_limit':
       return 'Too many tries. Wait a few minutes and try again.';

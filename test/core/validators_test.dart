@@ -23,10 +23,40 @@ void main() {
     }
   });
 
-  test('a new password has at least 8 characters', () {
+  test('a new password follows every rule', () {
     expect(checkPassword(''), 'Enter a password');
-    expect(checkPassword('1234567'), 'Use at least 8 characters');
-    expect(checkPassword('12345678'), null);
+    expect(checkPassword('Ab1!'), 'Use at least 10 characters');
+    expect(checkPassword('BLUE7RIVER!MOON'), 'Add a small letter');
+    expect(checkPassword('blue7river!moon'), 'Add a capital letter');
+    expect(checkPassword('BlueRiver!Moon'), 'Add a number');
+    expect(checkPassword('Blue7RiverMoon'), 'Add a symbol, such as ! @ # ?');
+    expect(checkPassword('Blue7River!Moon'), null);
+    expect(checkPassword('Aa1!${'x7' * 40}'), 'Use at most 72 characters');
+  });
+
+  test('a new password cannot be easy to guess', () {
+    for (final easy in ['Password123!', 'Qwerty!2026x', 'Aaaaaa!2468']) {
+      expect(
+        checkPassword(easy),
+        'This password is too easy to guess',
+        reason: easy,
+      );
+    }
+    expect(
+      checkPassword('Nourhan!2468', email: 'nourhan@mail.com'),
+      'Do not use your email in the password',
+    );
+    expect(checkPassword('Nourhan!2468', email: 'sara@mail.com'), null);
+  });
+
+  test('the reset code has 6 to 10 numbers', () {
+    expect(checkResetCode(''), 'Enter the code from the email');
+    for (final wrong in ['12345', '12345678901', '12a456']) {
+      expect(checkResetCode(wrong), isNotNull, reason: wrong);
+    }
+    for (final right in ['123456', ' 12345678 ']) {
+      expect(checkResetCode(right), null, reason: right);
+    }
   });
 
   test('both passwords must match', () {

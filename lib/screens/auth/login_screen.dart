@@ -112,12 +112,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             PasswordField(
               controller: _passwordController,
               label: 'Password',
-              // Only a new password has to be 8 characters
+              // Only a new password has to follow the rules
               validator: (text) =>
                   (text ?? '').isEmpty ? 'Enter your password' : null,
               onSubmitted: _logIn,
             ),
-            const SizedBox(height: 24),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: _isBusy
+                    ? null
+                    : () => context.push(
+                        '/forgot-password',
+                        extra: _emailController.text.trim(),
+                      ),
+                child: const Text('Forgot password?'),
+              ),
+            ),
+            const SizedBox(height: 12),
             SubmitButton(
               label: 'Log in',
               isBusy: _isBusy,

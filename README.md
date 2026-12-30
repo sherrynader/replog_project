@@ -17,6 +17,15 @@ A fitness tracker for Android, made with Flutter and Supabase.
 2. Connect an Android phone or start an emulator.
 3. Run `flutter run`.
 
+## Emails for Forgot password
+
+The app sends a code by email. This needs two settings in Supabase:
+
+1. Authentication > SMTP Settings: turn on custom SMTP. Without it, only
+   members of the Supabase team get emails.
+2. Authentication > Email Templates > Reset password: paste
+   `supabase/reset_password_email.html`.
+
 ## Folders
 
 - `lib/core`: rules, colours, theme and navigation

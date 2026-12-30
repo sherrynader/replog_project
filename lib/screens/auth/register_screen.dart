@@ -6,7 +6,7 @@ import '../../core/app_colors.dart';
 import '../../core/validators.dart';
 import '../../notifiers/auth_notifier.dart';
 import '../../widgets/page_header.dart';
-import '../../widgets/password_field.dart';
+import '../../widgets/new_password_fields.dart';
 import '../../widgets/submit_button.dart';
 
 /// Creates an account and logs the new user in.
@@ -119,19 +119,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               decoration: const InputDecoration(labelText: 'Email'),
             ),
             const SizedBox(height: 12),
-            PasswordField(
-              controller: _passwordController,
-              label: 'Password, 8 characters or more',
-              isNew: true,
-              validator: checkPassword,
-            ),
-            const SizedBox(height: 12),
-            PasswordField(
-              controller: _repeatController,
-              label: 'Repeat password',
-              isNew: true,
-              validator: (text) =>
-                  checkSamePassword(text, _passwordController.text),
+            NewPasswordFields(
+              password: _passwordController,
+              repeat: _repeatController,
+              email: () => _emailController.text,
               onSubmitted: _register,
             ),
             const SizedBox(height: 24),

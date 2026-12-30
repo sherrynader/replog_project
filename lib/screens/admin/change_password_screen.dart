@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/app_colors.dart';
-import '../../core/validators.dart';
 import '../../notifiers/auth_notifier.dart';
 import '../../widgets/app_message.dart';
+import '../../widgets/new_password_fields.dart';
 import '../../widgets/page_header.dart';
 import '../../widgets/password_field.dart';
 import '../../widgets/submit_button.dart';
@@ -97,17 +97,12 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
             validator: (text) =>
                 (text ?? '').isEmpty ? 'Enter your current password' : null,
           ),
-          PasswordField(
-            controller: _new,
-            label: 'New password, 8 characters or more',
-            isNew: true,
-            validator: checkPassword,
-          ),
-          PasswordField(
-            controller: _repeat,
-            label: 'Repeat new password',
-            isNew: true,
-            validator: (text) => checkSamePassword(text, _new.text),
+          NewPasswordFields(
+            password: _new,
+            repeat: _repeat,
+            label: 'New password',
+            repeatLabel: 'Repeat new password',
+            email: () => ref.read(authProvider.notifier).email ?? '',
             onSubmitted: _save,
           ),
           const SizedBox(height: 12),

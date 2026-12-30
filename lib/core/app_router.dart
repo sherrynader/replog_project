@@ -14,6 +14,7 @@ import '../screens/admin/admin_exercise_form_screen.dart';
 import '../screens/admin/admin_user_details_screen.dart';
 import '../screens/admin/change_password_screen.dart';
 import '../screens/auth/auth_gate.dart';
+import '../screens/auth/forgot_password_screen.dart';
 import '../screens/auth/register_screen.dart';
 import '../screens/coach/coach_screen.dart';
 import '../screens/exercises/exercise_details_screen.dart';
@@ -42,6 +43,12 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/register',
       builder: (context, state) => const RegisterScreen(),
+    ),
+    GoRoute(
+      path: '/forgot-password',
+      // The email typed on Login, so it is not typed twice
+      builder: (context, state) =>
+          ForgotPasswordScreen(email: state.extra as String? ?? ''),
     ),
     GoRoute(
       path: '/profile/edit',

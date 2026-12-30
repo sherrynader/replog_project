@@ -30,6 +30,22 @@ class FakeAuthNotifier extends AuthNotifier {
   Future<String?> logIn({required String email, required String password}) =>
       _enter();
 
+  /// The new password that was saved by a reset.
+  String? resetTo;
+
+  @override
+  Future<String?> sendResetCode(String email) async => error;
+
+  @override
+  Future<String?> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    if (error == null) resetTo = newPassword;
+    return _enter();
+  }
+
   @override
   Future<void> logOut() async => state = null;
 
